@@ -2,13 +2,13 @@
 
 <!-- Include start contributing -->
 
-The HyperVE team appreciates contributions to the project, through pull requests, issues on the [GitHub repository](https://github.com/lxc/incus/issues), or discussions or questions on the [forum](https://discuss.linuxcontainers.org).
+The HyperVE team appreciates contributions to the project, through pull requests, issues on the [GitHub repository](https://github.com/bimacoding/incus/issues), or discussions or questions on the [forum](https://discuss.linuxcontainers.org).
 
 Check the following guidelines before contributing to the project.
 
 ## Code of Conduct
 
-When contributing, you must adhere to the Code of Conduct, which is available at: [`https://github.com/lxc/incus/blob/main/CODE_OF_CONDUCT.md`](https://github.com/lxc/incus/blob/main/CODE_OF_CONDUCT.md)
+When contributing, you must adhere to the Code of Conduct, which is available at: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
 
 ## License and copyright
 
@@ -99,7 +99,7 @@ immediately reported to `security@linuxcontainers.org`.
 ## Pull requests
 
 Changes to this project should be proposed as pull requests on GitHub
-at: [`https://github.com/lxc/incus`](https://github.com/lxc/incus)
+at: [`https://github.com/bimacoding/incus`](https://github.com/bimacoding/incus)
 
 Proposed changes will then go through review there and once approved,
 be merged in the main branch.
@@ -202,4 +202,4 @@ even when part of a larger set. You may find `git commit -s` useful.
 
 ## More information
 
-For more information, see [Contributing](https://github.com/bimacoding/incus/docs/main/contributing/) in the documentation.
+For more information, see [Contributing](doc/contributing.md) in the documentation.
