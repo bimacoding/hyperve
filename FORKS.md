@@ -6,6 +6,8 @@ Related HyperVE/LXC/cowsql repositories were forked to the same GitHub account s
 
 Go module path for this tree is `github.com/bimacoding/hyperve/v7`. Dependency forks are pulled via `go.mod` `replace` and Makefile/CI clone URLs.
 
+Build instructions (client anywhere, daemon on Linux): [BUILD.md](BUILD.md) and `scripts/build-daemon-linux.sh`.
+
 ## Core (used to build/run HyperVE)
 
 | Fork | Upstream | Used by this tree |
