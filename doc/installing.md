@@ -426,7 +426,7 @@ integration into Linux distributions are not covered here and may be covered in 
 future.
 
 ```bash
-git clone https://github.com/bimacoding/incus
+git clone https://github.com/bimacoding/hyperve
 cd hyperve
 ```
 

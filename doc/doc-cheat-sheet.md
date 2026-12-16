@@ -151,10 +151,10 @@ For external links, use only the URL, or Markdown syntax if you want to override
 
 * - Input
   - Output
-* - `https://github.com/bimacoding/incus`
-  - [{spellexception}`https://github.com/bimacoding/incus`](https://github.com/bimacoding/incus)
-* - `[HyperVE](https://github.com/bimacoding/incus)`
-  - [HyperVE](https://github.com/bimacoding/incus)
+* - `https://github.com/bimacoding/hyperve`
+  - [{spellexception}`https://github.com/bimacoding/hyperve`](https://github.com/bimacoding/hyperve)
+* - `[HyperVE](https://github.com/bimacoding/hyperve)`
+  - [HyperVE](https://github.com/bimacoding/hyperve)
 ```
 
 To display a URL as text and prevent it from being linked, add a `<span></span>`:
@@ -164,8 +164,8 @@ To display a URL as text and prevent it from being linked, add a `<span></span>`
 
 * - Input
   - Output
-* - `https:/<span></span>/github.com/bimacoding/incus`
-  - {spellexception}`https:/<span></span>/github.com/bimacoding/incus`
+* - `https:/<span></span>/github.com/bimacoding/hyperve`
+  - {spellexception}`https:/<span></span>/github.com/bimacoding/hyperve`
 
 ```
 
@@ -465,18 +465,18 @@ Adhere to the following conventions:
 * - Input
   - Output
 * - ```
-    ![Alt text](https://github.com/bimacoding/incus/docs/main/_static/tag.png)
+    ![Alt text](https://github.com/bimacoding/hyperve/docs/main/_static/tag.png)
     ```
-  - ![Alt text](https://github.com/bimacoding/incus/docs/main/_static/tag.png)
+  - ![Alt text](https://github.com/bimacoding/hyperve/docs/main/_static/tag.png)
 * - ````
-    ```{figure} https://github.com/bimacoding/incus/docs/main/_static/tag.png
+    ```{figure} https://github.com/bimacoding/hyperve/docs/main/_static/tag.png
        :width: 100px
        :alt: Alt text
 
        Figure caption
     ```
     ````
-  - ```{figure} https://github.com/bimacoding/incus/docs/main/_static/tag.png
+  - ```{figure} https://github.com/bimacoding/hyperve/docs/main/_static/tag.png
        :width: 100px
        :alt: Alt text
 

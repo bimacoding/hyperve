@@ -17,22 +17,22 @@ See the documentation under `doc/` to get started.
 ## Project history
 HyperVE is based on [Incus](https://github.com/lxc/incus), a community fork of Canonical's LXD following [Canonical's takeover](https://linuxcontainers.org/lxd/) of the LXD project from the Linux Containers community.
 
-This repository is the HyperVE rebrand maintained at [bimacoding/incus](https://github.com/bimacoding/incus), released under the [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0).
+This repository is the HyperVE rebrand maintained at [bimacoding/hyperve](https://github.com/bimacoding/hyperve), released under the [Apache 2.0 license](https://www.apache.org/licenses/LICENSE-2.0).
 
 ## Get started
 
 See [Getting started](doc/tutorial/first_steps.md) for installation instructions and first steps.
 
 - Release announcements: [`https://discuss.linuxcontainers.org/c/news/`](https://discuss.linuxcontainers.org/c/news/)
-- Release tarballs: [`https://github.com/bimacoding/incus/releases/`](https://github.com/bimacoding/incus/releases/)
+- Release tarballs: [`https://github.com/bimacoding/hyperve/releases/`](https://github.com/bimacoding/hyperve/releases/)
 - Documentation: [`doc/`](doc/)
 
 ## Status
 
 Type                | Service               | Status
 ---                 | ---                   | ---
-Tests               | GitHub                | [![Build Status](https://github.com/bimacoding/incus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bimacoding/incus/actions?query=event%3Apush+branch%3Amain)
-Repository          | GitHub                | [`bimacoding/incus`](https://github.com/bimacoding/incus)
+Tests               | GitHub                | [![Build Status](https://github.com/bimacoding/hyperve/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bimacoding/hyperve/actions?query=event%3Apush+branch%3Amain)
+Repository          | GitHub                | [`bimacoding/hyperve`](https://github.com/bimacoding/hyperve)
 
 ## Security
 
@@ -64,7 +64,7 @@ The following channels are available for you to interact with the HyperVE commun
 
 ### Bug reports
 
-You can file bug reports and feature requests at: [`https://github.com/bimacoding/incus/issues/new`](https://github.com/bimacoding/incus/issues/new)
+You can file bug reports and feature requests at: [`https://github.com/bimacoding/hyperve/issues/new`](https://github.com/bimacoding/hyperve/issues/new)
 
 ### Community support
 

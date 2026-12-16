@@ -451,7 +451,7 @@ database, so you can possibly inspect it for further recovery.
 You'll be able to permanently delete from the database all information about
 former cluster members by running "hyperve cluster remove <member-name> --force".
 
-See https://github.com/bimacoding/incus/docs/main/howto/cluster_recover/#recover-from-quorum-loss for more info.
+See https://github.com/bimacoding/hyperve/docs/main/howto/cluster_recover/#recover-from-quorum-loss for more info.
 
 Do you want to proceed? (yes/no): `)
 	input, _ := reader.ReadString('\n')

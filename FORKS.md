@@ -1,6 +1,6 @@
 # Managed forks
 
-HyperVE (this tree) is [bimacoding/incus](https://github.com/bimacoding/incus), a fork of [lxc/incus](https://github.com/lxc/incus).
+HyperVE (this tree) is [bimacoding/hyperve](https://github.com/bimacoding/hyperve), a fork of [lxc/incus](https://github.com/lxc/incus).
 
 Related HyperVE/LXC/cowsql repositories were forked to the same GitHub account so they can be managed independently of upstream.
 
@@ -10,7 +10,7 @@ Go module import paths (`github.com/lxc/...`, `github.com/cowsql/...`) are uncha
 
 | Fork | Upstream | Used by this tree |
 | --- | --- | --- |
-| [bimacoding/incus](https://github.com/bimacoding/incus) | lxc/incus | This repository |
+| [bimacoding/hyperve](https://github.com/bimacoding/hyperve) | lxc/incus | This repository |
 | [bimacoding/lxc](https://github.com/bimacoding/lxc) | lxc/lxc | CI (`.github/actions/build-lxc`) |
 | [bimacoding/lxcfs](https://github.com/bimacoding/lxcfs) | lxc/lxcfs | CI (optional LXCFS) |
 | [bimacoding/go-lxc](https://github.com/bimacoding/go-lxc) | lxc/go-lxc | `go.mod` replace |

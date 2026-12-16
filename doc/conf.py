@@ -199,7 +199,7 @@ exclude_patterns = ['html', 'README.md', '.sphinx', 'config_options_cheat_sheet.
 
 # Open Graph configuration
 
-ogp_site_url = "https://github.com/bimacoding/incus/docs/main/"
+ogp_site_url = "https://github.com/bimacoding/hyperve/docs/main/"
 ogp_site_name = "HyperVE documentation"
 ogp_image = "https://linuxcontainers.org/static/img/containers.png"
 

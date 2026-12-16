@@ -367,7 +367,7 @@ func (s *Server) dispatch(ctx context.Context, conn net.Conn, data []byte) error
 			"vendor":     "HyperVE",
 			"product":    "HyperVE metrics",
 			"version":    version.Version,
-			"url":        "https://github.com/bimacoding/incus/",
+			"url":        "https://github.com/bimacoding/hyperve/",
 			"interfaces": []string{"org.varlink.service", "io.systemd.Metrics"},
 		}})
 	case "org.varlink.service.GetInterfaceDescription":

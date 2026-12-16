@@ -30,5 +30,5 @@ security issue, especially if somehow facilitated by HyperVE.
 
 ## Reporting security issues
 
-Security issues can be reported through GitHub at: https://github.com/bimacoding/incus/security/advisories/new
+Security issues can be reported through GitHub at: https://github.com/bimacoding/hyperve/security/advisories/new
 For upstream Incus issues, see also: https://github.com/lxc/incus/security/advisories/new

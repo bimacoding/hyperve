@@ -2,7 +2,7 @@
 
 <!-- Include start contributing -->
 
-The HyperVE team appreciates contributions to the project, through pull requests, issues on the [GitHub repository](https://github.com/bimacoding/incus/issues), or discussions or questions on the [forum](https://discuss.linuxcontainers.org).
+The HyperVE team appreciates contributions to the project, through pull requests, issues on the [GitHub repository](https://github.com/bimacoding/hyperve/issues), or discussions or questions on the [forum](https://discuss.linuxcontainers.org).
 
 Check the following guidelines before contributing to the project.
 
@@ -99,7 +99,7 @@ immediately reported to `security@linuxcontainers.org`.
 ## Pull requests
 
 Changes to this project should be proposed as pull requests on GitHub
-at: [`https://github.com/bimacoding/incus`](https://github.com/bimacoding/incus)
+at: [`https://github.com/bimacoding/hyperve`](https://github.com/bimacoding/hyperve)
 
 Proposed changes will then go through review there and once approved,
 be merged in the main branch.

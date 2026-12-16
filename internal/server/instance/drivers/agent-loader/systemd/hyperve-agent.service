@@ -1,6 +1,6 @@
 [Unit]
 Description=HyperVE - agent
-Documentation=https://github.com/bimacoding/incus/docs/main/
+Documentation=https://github.com/bimacoding/hyperve/docs/main/
 Before=multi-user.target cloud-init.target cloud-init.service cloud-init-local.service
 DefaultDependencies=no
 

@@ -94,7 +94,7 @@
       "targetBlank": true,
       "title": "Documentation",
       "type": "link",
-      "url": "https://github.com/bimacoding/incus/docs/main/"
+      "url": "https://github.com/bimacoding/hyperve/docs/main/"
     }
   ],
   "liveNow": false,
