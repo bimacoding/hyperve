@@ -7,12 +7,12 @@ import (
 	"net"
 	"net/http"
 
-	internalInstance "github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/internal/server/cluster"
-	"github.com/lxc/incus/v7/internal/server/instance"
-	"github.com/lxc/incus/v7/internal/server/request"
-	"github.com/lxc/incus/v7/internal/server/response"
-	"github.com/lxc/incus/v7/shared/api"
+	internalInstance "github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // swagger:operation POST /1.0/instances/{name}/port-forward instances instance_port_forward_post

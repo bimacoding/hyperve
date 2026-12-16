@@ -19,9 +19,9 @@ import (
 	"github.com/zitadel/oidc/v3/pkg/oidc"
 	"github.com/zitadel/oidc/v3/pkg/op"
 
-	"github.com/lxc/incus/v7/internal/server/request"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // Verifier holds all information needed to verify an access token offline.

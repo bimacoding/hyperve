@@ -16,7 +16,7 @@ import (
 	ovsdbClient "github.com/ovn-kubernetes/libovsdb/client"
 	ovsdbModel "github.com/ovn-kubernetes/libovsdb/model"
 
-	ovnSB "github.com/lxc/incus/v7/internal/server/network/ovn/schema/ovn-sb"
+	ovnSB "github.com/bimacoding/hyperve/v7/internal/server/network/ovn/schema/ovn-sb"
 )
 
 // SB client.

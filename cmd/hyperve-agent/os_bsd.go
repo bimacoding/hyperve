@@ -17,10 +17,10 @@ import (
 	"github.com/creack/pty"
 	"golang.org/x/sys/unix"
 
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/revert"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
 )
 
 func parseBytes(b []byte) string {

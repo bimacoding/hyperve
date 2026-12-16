@@ -6,7 +6,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // Count returns the number of rows in the given table.

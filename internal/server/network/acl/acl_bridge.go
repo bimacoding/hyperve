@@ -3,9 +3,9 @@ package acl
 import (
 	"fmt"
 
-	"github.com/lxc/incus/v7/internal/server/instance"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // BridgeUpdateACLs reloads the bridged and routed NIC devices that have the changed ACL applied.

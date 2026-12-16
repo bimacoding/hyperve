@@ -11,8 +11,8 @@ import (
 	ovsModel "github.com/ovn-kubernetes/libovsdb/model"
 	"github.com/ovn-kubernetes/libovsdb/ovsdb"
 
-	ovnNB "github.com/lxc/incus/v7/internal/server/network/ovn/schema/ovn-nb"
-	ovnSB "github.com/lxc/incus/v7/internal/server/network/ovn/schema/ovn-sb"
+	ovnNB "github.com/bimacoding/hyperve/v7/internal/server/network/ovn/schema/ovn-nb"
+	ovnSB "github.com/bimacoding/hyperve/v7/internal/server/network/ovn/schema/ovn-sb"
 )
 
 // GetLogicalRouterPortActiveChassisHostname gets the hostname of the chassis managing the logical router port.

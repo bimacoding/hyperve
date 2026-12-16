@@ -9,7 +9,7 @@ import (
 	"os/exec"
 	"strconv"
 
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // xzMemoryLimit caps the decompression memory, the file decides the dictionary size.

@@ -7,9 +7,9 @@ import (
 
 	"github.com/shirou/gopsutil/v4/host"
 
-	"github.com/lxc/incus/v7/internal/server/metrics"
-	"github.com/lxc/incus/v7/internal/server/response"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/server/metrics"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 var metricsCmd = APIEndpoint{

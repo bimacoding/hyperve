@@ -18,15 +18,15 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/sys/unix"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/linux"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/archive"
-	"github.com/lxc/incus/v7/shared/ask"
-	"github.com/lxc/incus/v7/shared/logger"
-	localtls "github.com/lxc/incus/v7/shared/tls"
-	"github.com/lxc/incus/v7/shared/util"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/archive"
+	"github.com/bimacoding/hyperve/v7/shared/ask"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // Migrator defines the methods required to perform a migration.

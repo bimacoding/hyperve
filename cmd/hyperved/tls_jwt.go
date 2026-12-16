@@ -6,9 +6,9 @@ import (
 	"slices"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/server/certificate"
-	"github.com/lxc/incus/v7/internal/server/response"
-	localUtil "github.com/lxc/incus/v7/internal/server/util"
+	"github.com/bimacoding/hyperve/v7/internal/server/certificate"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	localUtil "github.com/bimacoding/hyperve/v7/internal/server/util"
 )
 
 // tlsJWTCookie returns the cookie carrying a TLS JWT, an empty token clears it.

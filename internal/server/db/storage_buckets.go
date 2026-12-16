@@ -12,10 +12,10 @@ import (
 
 	cowsqlDriver "github.com/cowsql/go-cowsql/driver"
 
-	"github.com/lxc/incus/v7/internal/server/db/query"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/query"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // StorageBucketFilter used for filtering storage buckets with GetStorageBuckets().

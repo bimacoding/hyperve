@@ -9,11 +9,11 @@ import (
 	"github.com/stretchr/testify/suite"
 	"golang.org/x/sys/unix"
 
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/db/cluster"
-	"github.com/lxc/incus/v7/internal/server/sys"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/idmap"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/sys"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/idmap"
 )
 
 func mockStartDaemon() (*Daemon, error) {

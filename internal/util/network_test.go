@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/lxc/incus/v7/internal/ports"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/internal/ports"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
 )
 
 func TestCanonicalNetworkAddress(t *testing.T) {

@@ -22,7 +22,7 @@ import (
 	"github.com/opencontainers/umoci/oci/casext/mediatype"
 	"github.com/opencontainers/umoci/oci/layer"
 
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 func init() {

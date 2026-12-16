@@ -10,16 +10,16 @@ import (
 	"slices"
 	"strings"
 
-	internalInstance "github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/internal/server/auth"
-	"github.com/lxc/incus/v7/internal/server/instance"
-	"github.com/lxc/incus/v7/internal/server/lifecycle"
-	"github.com/lxc/incus/v7/internal/server/request"
-	"github.com/lxc/incus/v7/internal/server/response"
-	"github.com/lxc/incus/v7/internal/server/storage"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/revert"
+	internalInstance "github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/auth"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/lifecycle"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	"github.com/bimacoding/hyperve/v7/internal/server/storage"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
 )
 
 var instanceLogCmd = APIEndpoint{

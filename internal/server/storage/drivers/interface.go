@@ -4,14 +4,14 @@ import (
 	"io"
 	"net/url"
 
-	"github.com/lxc/incus/v7/internal/instancewriter"
-	"github.com/lxc/incus/v7/internal/server/backup"
-	"github.com/lxc/incus/v7/internal/server/migration"
-	"github.com/lxc/incus/v7/internal/server/operations"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/revert"
+	"github.com/bimacoding/hyperve/v7/internal/instancewriter"
+	"github.com/bimacoding/hyperve/v7/internal/server/backup"
+	"github.com/bimacoding/hyperve/v7/internal/server/migration"
+	"github.com/bimacoding/hyperve/v7/internal/server/operations"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
 )
 
 // driver is the extended internal interface.

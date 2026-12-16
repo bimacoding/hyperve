@@ -7,7 +7,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/lxc/incus/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/internal/version"
 )
 
 // Object is a string alias that represents an authorization object. These are formatted strings that

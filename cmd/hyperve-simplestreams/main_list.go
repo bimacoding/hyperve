@@ -6,8 +6,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	cli "github.com/lxc/incus/v7/shared/cmd"
-	"github.com/lxc/incus/v7/shared/simplestreams"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
+	"github.com/bimacoding/hyperve/v7/shared/simplestreams"
 )
 
 type cmdList struct {

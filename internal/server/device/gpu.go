@@ -3,9 +3,9 @@ package device
 import (
 	"fmt"
 
-	"github.com/lxc/incus/v7/internal/server/device/config"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/validate"
+	"github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/validate"
 )
 
 func gpuValidationRules(requiredFields []string, optionalFields []string) map[string]func(value string) error {

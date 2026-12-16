@@ -7,11 +7,11 @@ import (
 	"strings"
 	"sync"
 
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
-	"github.com/lxc/incus/v7/internal/server/instance"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // UnixEvent represents the properties of a Unix device inotify event.

@@ -7,9 +7,9 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/lxc/incus/v7/internal/linux"
-	"github.com/lxc/incus/v7/internal/server/endpoints/listeners"
-	"github.com/lxc/incus/v7/internal/server/request"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/internal/server/endpoints/listeners"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
 )
 
 // ErrNotUnixSocket is returned when the underlying connection isn't a unix socket.

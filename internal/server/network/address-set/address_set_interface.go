@@ -1,9 +1,9 @@
 package addressset
 
 import (
-	"github.com/lxc/incus/v7/internal/server/cluster/request"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/cluster/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // NetworkAddressSet represents a network address set.

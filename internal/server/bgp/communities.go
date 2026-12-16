@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lxc/incus/v7/shared/validate"
+	"github.com/bimacoding/hyperve/v7/shared/validate"
 )
 
 // ParseCommunities parses a comma separated list of standard communities (ASN:value).

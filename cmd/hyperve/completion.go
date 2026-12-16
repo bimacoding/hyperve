@@ -10,8 +10,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 func (g *cmdGlobal) cmpClusterGroupNames(toComplete string) ([]string, cobra.ShellCompDirective) {

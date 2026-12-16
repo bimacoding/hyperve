@@ -11,14 +11,14 @@ import (
 
 	"go.starlark.net/starlark"
 
-	"github.com/lxc/incus/v7/internal/server/instance/drivers/cfg"
-	"github.com/lxc/incus/v7/internal/server/instance/drivers/qmp"
-	scriptletLoad "github.com/lxc/incus/v7/internal/server/scriptlet/load"
-	"github.com/lxc/incus/v7/internal/server/scriptlet/log"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/scriptlet"
-	"github.com/lxc/incus/v7/shared/uefi"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/drivers/cfg"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/drivers/qmp"
+	scriptletLoad "github.com/bimacoding/hyperve/v7/internal/server/scriptlet/load"
+	"github.com/bimacoding/hyperve/v7/internal/server/scriptlet/log"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/scriptlet"
+	"github.com/bimacoding/hyperve/v7/shared/uefi"
 )
 
 // marshalQEMUConf marshals a configuration into a []map[string]any.

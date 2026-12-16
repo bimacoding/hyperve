@@ -6,8 +6,8 @@ import (
 	"maps"
 	"sync"
 
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // Cache represents an thread-safe in-memory cache of the certificates in the database.

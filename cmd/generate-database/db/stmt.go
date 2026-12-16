@@ -12,9 +12,9 @@ import (
 
 	"golang.org/x/tools/go/packages"
 
-	"github.com/lxc/incus/v7/cmd/generate-database/file"
-	"github.com/lxc/incus/v7/cmd/generate-database/lex"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/cmd/generate-database/file"
+	"github.com/bimacoding/hyperve/v7/cmd/generate-database/lex"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // Stmt generates a particular database query statement.

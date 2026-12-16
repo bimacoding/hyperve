@@ -4,7 +4,7 @@ HyperVE (this tree) is [bimacoding/hyperve](https://github.com/bimacoding/hyperv
 
 Related HyperVE/LXC/cowsql repositories were forked to the same GitHub account so they can be managed independently of upstream.
 
-Go module import paths (`github.com/lxc/...`, `github.com/cowsql/...`) are unchanged. `go.mod` `replace` directives and clone URLs in Makefile/CI point at these forks.
+Go module path for this tree is `github.com/bimacoding/hyperve/v7`. Dependency forks are pulled via `go.mod` `replace` and Makefile/CI clone URLs.
 
 ## Core (used to build/run HyperVE)
 

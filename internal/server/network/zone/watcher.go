@@ -9,12 +9,12 @@ import (
 
 	"k8s.io/utils/inotify"
 
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/network"
-	"github.com/lxc/incus/v7/internal/server/state"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/network"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // StartLeasesWatcher monitors dnsmasq lease and static host files for changes

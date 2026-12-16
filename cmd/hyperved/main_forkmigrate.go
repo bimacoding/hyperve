@@ -9,7 +9,7 @@ import (
 	liblxc "github.com/lxc/go-lxc"
 	"github.com/spf13/cobra"
 
-	"github.com/lxc/incus/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
 )
 
 type cmdForkmigrate struct {

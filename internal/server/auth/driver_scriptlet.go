@@ -5,12 +5,12 @@ import (
 	"crypto/x509"
 	"net/http"
 
-	"github.com/lxc/incus/v7/internal/server/auth/common"
-	"github.com/lxc/incus/v7/internal/server/certificate"
-	authScriptlet "github.com/lxc/incus/v7/internal/server/scriptlet/auth"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/internal/server/auth/common"
+	"github.com/bimacoding/hyperve/v7/internal/server/certificate"
+	authScriptlet "github.com/bimacoding/hyperve/v7/internal/server/scriptlet/auth"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // Scriptlet represents a scriptlet authorizer.

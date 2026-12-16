@@ -3,7 +3,7 @@ package color
 import (
 	"github.com/fatih/color"
 
-	"github.com/lxc/incus/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
 )
 
 // CommandHeader formats a command help section header.

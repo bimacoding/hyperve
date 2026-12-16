@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // Device represents an instance device.

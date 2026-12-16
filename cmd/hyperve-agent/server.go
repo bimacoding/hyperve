@@ -10,11 +10,11 @@ import (
 	"net/http"
 	"time"
 
-	internalIO "github.com/lxc/incus/v7/internal/io"
-	"github.com/lxc/incus/v7/internal/server/response"
-	localUtil "github.com/lxc/incus/v7/internal/server/util"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	internalIO "github.com/bimacoding/hyperve/v7/internal/io"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	localUtil "github.com/bimacoding/hyperve/v7/internal/server/util"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 func restServer(tlsConfig *tls.Config, cert *x509.Certificate, debug bool, d *Daemon) *http.Server {

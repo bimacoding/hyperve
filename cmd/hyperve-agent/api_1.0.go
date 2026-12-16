@@ -10,15 +10,15 @@ import (
 	"path/filepath"
 	"time"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/ports"
-	"github.com/lxc/incus/v7/internal/server/response"
-	localvsock "github.com/lxc/incus/v7/internal/server/vsock"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/api"
-	agentAPI "github.com/lxc/incus/v7/shared/api/agent"
-	"github.com/lxc/incus/v7/shared/logger"
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/ports"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	localvsock "github.com/bimacoding/hyperve/v7/internal/server/vsock"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	agentAPI "github.com/bimacoding/hyperve/v7/shared/api/agent"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 var api10Cmd = APIEndpoint{

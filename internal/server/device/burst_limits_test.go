@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
 )
 
 func TestDiskParseLimits(t *testing.T) {

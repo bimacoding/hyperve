@@ -3,7 +3,7 @@ package device
 import (
 	"strings"
 
-	"github.com/lxc/incus/v7/shared/validate"
+	"github.com/bimacoding/hyperve/v7/shared/validate"
 )
 
 // gpuValidMigUUID validates Nvidia MIG (Multi Instance GPU) UUID with or without "MIG-" prefix.

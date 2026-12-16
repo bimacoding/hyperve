@@ -3,13 +3,13 @@ package drivers
 import (
 	"io"
 
-	"github.com/lxc/incus/v7/internal/instancewriter"
-	"github.com/lxc/incus/v7/internal/server/backup"
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
-	"github.com/lxc/incus/v7/internal/server/migration"
-	"github.com/lxc/incus/v7/internal/server/operations"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/revert"
+	"github.com/bimacoding/hyperve/v7/internal/instancewriter"
+	"github.com/bimacoding/hyperve/v7/internal/server/backup"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	"github.com/bimacoding/hyperve/v7/internal/server/migration"
+	"github.com/bimacoding/hyperve/v7/internal/server/operations"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
 )
 
 type mock struct {

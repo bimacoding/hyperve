@@ -11,16 +11,16 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/server/instance"
-	"github.com/lxc/incus/v7/internal/server/instance/drivers/qemudefault"
-	"github.com/lxc/incus/v7/internal/server/instance/drivers/qmp"
-	"github.com/lxc/incus/v7/internal/server/instance/instancetype"
-	"github.com/lxc/incus/v7/internal/server/metrics"
-	"github.com/lxc/incus/v7/internal/server/network"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/resources"
-	"github.com/lxc/incus/v7/shared/units"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/drivers/qemudefault"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/drivers/qmp"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/instancetype"
+	"github.com/bimacoding/hyperve/v7/internal/server/metrics"
+	"github.com/bimacoding/hyperve/v7/internal/server/network"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/resources"
+	"github.com/bimacoding/hyperve/v7/shared/units"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 func (d *qemu) getQemuMetrics() (*metrics.MetricSet, error) {

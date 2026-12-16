@@ -9,8 +9,8 @@ import (
 	"strings"
 	"unicode"
 
-	internalInstance "github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/shared/util"
+	internalInstance "github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // Map is a structured map of config keys to config values.

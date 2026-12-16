@@ -10,10 +10,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lxc/incus/v7/internal/linux"
-	"github.com/lxc/incus/v7/internal/server/instance/drivers/qemudefault"
-	"github.com/lxc/incus/v7/internal/server/instance/drivers/qmp"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/drivers/qemudefault"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/drivers/qmp"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // qemuMachineTypeRegex matches the plain machine type names QEMU uses, keeping options out of the boot state.

@@ -477,21 +477,21 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/lxc/incus/v7/internal/linux"
-	"github.com/lxc/incus/v7/internal/netutils"
-	"github.com/lxc/incus/v7/internal/server/cgroup"
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
-	"github.com/lxc/incus/v7/internal/server/project"
-	"github.com/lxc/incus/v7/internal/server/state"
-	localUtil "github.com/lxc/incus/v7/internal/server/util"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/api"
-	_ "github.com/lxc/incus/v7/shared/cgo" // Used by cgo
-	"github.com/lxc/incus/v7/shared/idmap"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/osarch"
-	"github.com/lxc/incus/v7/shared/subprocess"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/internal/netutils"
+	"github.com/bimacoding/hyperve/v7/internal/server/cgroup"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	"github.com/bimacoding/hyperve/v7/internal/server/project"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	localUtil "github.com/bimacoding/hyperve/v7/internal/server/util"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	_ "github.com/bimacoding/hyperve/v7/shared/cgo" // Used by cgo
+	"github.com/bimacoding/hyperve/v7/shared/idmap"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/osarch"
+	"github.com/bimacoding/hyperve/v7/shared/subprocess"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 const (

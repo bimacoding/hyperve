@@ -5,10 +5,10 @@ import (
 	"fmt"
 	"strconv"
 
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
-	pcidev "github.com/lxc/incus/v7/internal/server/device/pci"
-	"github.com/lxc/incus/v7/shared/units"
-	"github.com/lxc/incus/v7/shared/validate"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	pcidev "github.com/bimacoding/hyperve/v7/internal/server/device/pci"
+	"github.com/bimacoding/hyperve/v7/shared/units"
+	"github.com/bimacoding/hyperve/v7/shared/validate"
 )
 
 // rebarValidationRules adds the resizable BAR options of a PCI passthrough device to the rules.

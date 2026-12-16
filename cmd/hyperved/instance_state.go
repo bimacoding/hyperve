@@ -7,14 +7,14 @@ import (
 	"net/http"
 	"time"
 
-	internalInstance "github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/internal/server/db/operationtype"
-	"github.com/lxc/incus/v7/internal/server/instance"
-	"github.com/lxc/incus/v7/internal/server/operations"
-	"github.com/lxc/incus/v7/internal/server/request"
-	"github.com/lxc/incus/v7/internal/server/response"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/api"
+	internalInstance "github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/operationtype"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/operations"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // swagger:operation GET /1.0/instances/{name}/state instances instance_state_get

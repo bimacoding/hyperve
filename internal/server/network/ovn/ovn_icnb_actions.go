@@ -14,7 +14,7 @@ import (
 	ovsdbClient "github.com/ovn-kubernetes/libovsdb/client"
 	"github.com/ovn-kubernetes/libovsdb/ovsdb"
 
-	ovnICNB "github.com/lxc/incus/v7/internal/server/network/ovn/schema/ovn-ic-nb"
+	ovnICNB "github.com/bimacoding/hyperve/v7/internal/server/network/ovn/schema/ovn-ic-nb"
 )
 
 // CreateTransitSwitch creates a new managed transit switch.

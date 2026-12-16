@@ -8,10 +8,10 @@ import (
 	"github.com/cowsql/go-cowsql/cluster"
 	cowsqltls "github.com/cowsql/go-cowsql/cluster/tls"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/logger"
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // Notifier is a function that invokes the given function against each node in

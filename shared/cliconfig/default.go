@@ -1,7 +1,7 @@
 package cliconfig
 
 import (
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // LocalRemote is the default local remote (over the unix socket).

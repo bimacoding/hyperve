@@ -10,9 +10,9 @@ import (
 
 	"github.com/spf13/cobra"
 
-	cli "github.com/lxc/incus/v7/shared/cmd"
-	"github.com/lxc/incus/v7/shared/simplestreams"
-	"github.com/lxc/incus/v7/shared/util"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
+	"github.com/bimacoding/hyperve/v7/shared/simplestreams"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 type cmdVerify struct {

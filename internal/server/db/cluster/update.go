@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
-	internalInstance "github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/internal/server/db/query"
-	"github.com/lxc/incus/v7/internal/server/db/schema"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/osarch"
+	internalInstance "github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/query"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/schema"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/osarch"
 )
 
 // Schema for the cluster database.

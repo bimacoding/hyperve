@@ -13,12 +13,12 @@ import (
 	"github.com/sirupsen/logrus"
 	"golang.org/x/net/idna"
 
-	internalInstance "github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/internal/server/config"
-	"github.com/lxc/incus/v7/internal/server/db"
-	scriptletLoad "github.com/lxc/incus/v7/internal/server/scriptlet/load"
-	"github.com/lxc/incus/v7/shared/util"
-	"github.com/lxc/incus/v7/shared/validate"
+	internalInstance "github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/config"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	scriptletLoad "github.com/bimacoding/hyperve/v7/internal/server/scriptlet/load"
+	"github.com/bimacoding/hyperve/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/shared/validate"
 )
 
 // Config holds cluster-wide configuration values.

@@ -10,8 +10,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/subprocess"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/subprocess"
 )
 
 var (

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"sort"
 
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // ErrHostIDIsSubID indicates that an expected host ID is part of a subid range.

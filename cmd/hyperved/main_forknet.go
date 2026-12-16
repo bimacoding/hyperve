@@ -258,14 +258,14 @@ import (
 	"golang.org/x/net/bpf"
 	"golang.org/x/sys/unix"
 
-	"github.com/lxc/incus/v7/internal/netutils"
-	instanceDrivers "github.com/lxc/incus/v7/internal/server/instance/drivers"
-	"github.com/lxc/incus/v7/internal/server/ip"
-	"github.com/lxc/incus/v7/internal/server/network"
-	_ "github.com/lxc/incus/v7/shared/cgo" // Used by cgo
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/subprocess"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/internal/netutils"
+	instanceDrivers "github.com/bimacoding/hyperve/v7/internal/server/instance/drivers"
+	"github.com/bimacoding/hyperve/v7/internal/server/ip"
+	"github.com/bimacoding/hyperve/v7/internal/server/network"
+	_ "github.com/bimacoding/hyperve/v7/shared/cgo" // Used by cgo
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/subprocess"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 type cmdForknet struct {

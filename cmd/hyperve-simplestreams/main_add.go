@@ -17,14 +17,14 @@ import (
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v4"
 
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/archive"
-	cli "github.com/lxc/incus/v7/shared/cmd"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/osarch"
-	"github.com/lxc/incus/v7/shared/simplestreams"
-	"github.com/lxc/incus/v7/shared/util"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/archive"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/osarch"
+	"github.com/bimacoding/hyperve/v7/shared/simplestreams"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 type cmdAdd struct {

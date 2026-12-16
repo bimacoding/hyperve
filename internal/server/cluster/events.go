@@ -9,14 +9,14 @@ import (
 
 	cowsqldb "github.com/cowsql/go-cowsql/cluster/db"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/events"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/revert"
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/events"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // eventHubMinHosts is the minimum number of members that must have the event-hub role to trigger switching into

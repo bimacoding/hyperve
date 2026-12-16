@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/url"
 
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // GetNetworkForwardAddresses returns a list of network forward listen addresses.

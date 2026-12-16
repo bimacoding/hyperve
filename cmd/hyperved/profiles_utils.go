@@ -8,17 +8,17 @@ import (
 	"slices"
 	"strings"
 
-	internalInstance "github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/db/cluster"
-	"github.com/lxc/incus/v7/internal/server/device"
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
-	"github.com/lxc/incus/v7/internal/server/instance"
-	"github.com/lxc/incus/v7/internal/server/instance/instancetype"
-	"github.com/lxc/incus/v7/internal/server/project"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
+	internalInstance "github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/device"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/instancetype"
+	"github.com/bimacoding/hyperve/v7/internal/server/project"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 func doProfileUpdate(ctx context.Context, s *state.State, p api.Project, profileName string, profile *api.Profile, req api.ProfilePut) error {

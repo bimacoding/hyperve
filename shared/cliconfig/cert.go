@@ -11,9 +11,9 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
-	"github.com/lxc/incus/v7/shared/logger"
-	localtls "github.com/lxc/incus/v7/shared/tls"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // HasClientCertificate will return true if a client certificate has already been generated.

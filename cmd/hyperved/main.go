@@ -6,13 +6,13 @@ import (
 	cowsql "github.com/cowsql/go-cowsql"
 	"github.com/spf13/cobra"
 
-	"github.com/lxc/incus/v7/internal/rsync"
-	"github.com/lxc/incus/v7/internal/server/daemon"
-	"github.com/lxc/incus/v7/internal/server/events"
-	"github.com/lxc/incus/v7/internal/server/operations"
-	"github.com/lxc/incus/v7/internal/server/response"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/rsync"
+	"github.com/bimacoding/hyperve/v7/internal/server/daemon"
+	"github.com/bimacoding/hyperve/v7/internal/server/events"
+	"github.com/bimacoding/hyperve/v7/internal/server/operations"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 type cmdGlobal struct {

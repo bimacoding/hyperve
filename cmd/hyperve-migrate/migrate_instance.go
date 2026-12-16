@@ -12,14 +12,14 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/ask"
-	cli "github.com/lxc/incus/v7/shared/cmd"
-	"github.com/lxc/incus/v7/shared/osarch"
-	"github.com/lxc/incus/v7/shared/revert"
-	"github.com/lxc/incus/v7/shared/units"
-	"github.com/lxc/incus/v7/shared/util"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/ask"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
+	"github.com/bimacoding/hyperve/v7/shared/osarch"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
+	"github.com/bimacoding/hyperve/v7/shared/units"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // InstanceMigration handles the migration logic for an instance.

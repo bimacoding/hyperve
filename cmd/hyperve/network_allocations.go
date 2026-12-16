@@ -9,11 +9,11 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/lxc/incus/v7/cmd/hyperve/color"
-	u "github.com/lxc/incus/v7/cmd/hyperve/usage"
-	"github.com/lxc/incus/v7/internal/i18n"
-	"github.com/lxc/incus/v7/shared/api"
-	cli "github.com/lxc/incus/v7/shared/cmd"
+	"github.com/bimacoding/hyperve/v7/cmd/hyperve/color"
+	u "github.com/bimacoding/hyperve/v7/cmd/hyperve/usage"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
 )
 
 type cmdNetworkListAllocations struct {

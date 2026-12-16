@@ -8,9 +8,9 @@ import (
 	"slices"
 	"strings"
 
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 var checkedKeys = []string{

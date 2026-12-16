@@ -7,10 +7,10 @@ import (
 
 	goselinux "github.com/opencontainers/selinux/go-selinux"
 
-	"github.com/lxc/incus/v7/internal/server/db/cluster"
-	"github.com/lxc/incus/v7/internal/server/db/warningtype"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/warningtype"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // initSELinux detects SELinux state and configures instance type mappings.

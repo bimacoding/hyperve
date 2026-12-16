@@ -13,15 +13,15 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/linux"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/idmap"
-	"github.com/lxc/incus/v7/shared/revert"
-	"github.com/lxc/incus/v7/shared/subprocess"
-	localtls "github.com/lxc/incus/v7/shared/tls"
-	"github.com/lxc/incus/v7/shared/util"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/idmap"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
+	"github.com/bimacoding/hyperve/v7/shared/subprocess"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 func serverIsConfigured(client hyperve.InstanceServer) (bool, error) {

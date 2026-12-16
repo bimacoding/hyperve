@@ -9,13 +9,13 @@ import (
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
 
-	"github.com/lxc/incus/v7/cmd/hyperve/color"
-	u "github.com/lxc/incus/v7/cmd/hyperve/usage"
-	"github.com/lxc/incus/v7/internal/i18n"
-	"github.com/lxc/incus/v7/internal/recover"
-	"github.com/lxc/incus/v7/shared/api"
-	cli "github.com/lxc/incus/v7/shared/cmd"
-	"github.com/lxc/incus/v7/shared/validate"
+	"github.com/bimacoding/hyperve/v7/cmd/hyperve/color"
+	u "github.com/bimacoding/hyperve/v7/cmd/hyperve/usage"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/internal/recover"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
+	"github.com/bimacoding/hyperve/v7/shared/validate"
 )
 
 type cmdAdminRecover struct {

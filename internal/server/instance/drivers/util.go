@@ -15,19 +15,19 @@ import (
 
 	yaml "go.yaml.in/yaml/v4"
 
-	internalInstance "github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/internal/linux"
-	"github.com/lxc/incus/v7/internal/server/cluster"
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/instance/drivers/cfg"
-	"github.com/lxc/incus/v7/internal/server/instance/drivers/qmp"
-	"github.com/lxc/incus/v7/internal/server/instance/instancetype"
-	"github.com/lxc/incus/v7/internal/server/state"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/resources"
-	"github.com/lxc/incus/v7/shared/units"
+	internalInstance "github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/internal/server/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/drivers/cfg"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/drivers/qmp"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/instancetype"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/resources"
+	"github.com/bimacoding/hyperve/v7/shared/units"
 )
 
 // GetClusterCPUFlags returns the list of shared CPU flags across.

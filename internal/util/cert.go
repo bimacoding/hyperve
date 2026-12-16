@@ -5,8 +5,8 @@ import (
 	"os"
 	"path/filepath"
 
-	localtls "github.com/lxc/incus/v7/shared/tls"
-	"github.com/lxc/incus/v7/shared/util"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // LoadCert reads the server certificate from the given var dir.

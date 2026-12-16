@@ -5,7 +5,7 @@ package cliconfig
 import (
 	"errors"
 
-	hyperve "github.com/lxc/incus/v7/client"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
 )
 
 func (c *Config) handleKeepAlive(remote Remote, name string) (hyperve.InstanceServer, error) {

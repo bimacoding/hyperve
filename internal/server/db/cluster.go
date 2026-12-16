@@ -7,10 +7,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/lxc/incus/v7/internal/server/db/cluster"
-	"github.com/lxc/incus/v7/internal/server/db/query"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/query"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // ClusterGroupToAPI is a convenience to convert a ClusterGroup db struct into

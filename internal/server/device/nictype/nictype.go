@@ -6,11 +6,11 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/lxc/incus/v7/internal/server/db"
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
-	"github.com/lxc/incus/v7/internal/server/project"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	"github.com/bimacoding/hyperve/v7/internal/server/project"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // NICType resolves the NIC Type for the supplied NIC device config.

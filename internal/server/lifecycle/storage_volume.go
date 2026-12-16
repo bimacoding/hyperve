@@ -3,9 +3,9 @@ package lifecycle
 import (
 	"strings"
 
-	"github.com/lxc/incus/v7/internal/server/operations"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/operations"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // Internal copy of the volume interface.

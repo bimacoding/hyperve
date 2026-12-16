@@ -5,12 +5,12 @@ import (
 	"errors"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/server/db"
-	dbCluster "github.com/lxc/incus/v7/internal/server/db/cluster"
-	"github.com/lxc/incus/v7/internal/server/db/warningtype"
-	instanceDrivers "github.com/lxc/incus/v7/internal/server/instance/drivers"
-	"github.com/lxc/incus/v7/internal/server/instance/instancetype"
-	systemdreport "github.com/lxc/incus/v7/internal/server/systemd-report"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	dbCluster "github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/warningtype"
+	instanceDrivers "github.com/bimacoding/hyperve/v7/internal/server/instance/drivers"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/instancetype"
+	systemdreport "github.com/bimacoding/hyperve/v7/internal/server/systemd-report"
 )
 
 func (d *Daemon) systemdReportSnapshot(ctx context.Context) (systemdreport.Snapshot, error) {

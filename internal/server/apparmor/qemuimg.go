@@ -13,10 +13,10 @@ import (
 	"strconv"
 	"strings"
 
-	internalIO "github.com/lxc/incus/v7/internal/io"
-	"github.com/lxc/incus/v7/internal/server/sys"
-	"github.com/lxc/incus/v7/shared/ioprogress"
-	"github.com/lxc/incus/v7/shared/subprocess"
+	internalIO "github.com/bimacoding/hyperve/v7/internal/io"
+	"github.com/bimacoding/hyperve/v7/internal/server/sys"
+	"github.com/bimacoding/hyperve/v7/shared/ioprogress"
+	"github.com/bimacoding/hyperve/v7/shared/subprocess"
 )
 
 type nullWriteCloser struct {

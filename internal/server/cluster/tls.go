@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"net/http"
 
-	localUtil "github.com/lxc/incus/v7/internal/server/util"
-	"github.com/lxc/incus/v7/shared/logger"
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	localUtil "github.com/bimacoding/hyperve/v7/internal/server/util"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // CheckCert checks certificate access, returns true if certificate is trusted.

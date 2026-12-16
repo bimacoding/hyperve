@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strconv"
 
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // ParseFileHeaders extracts the file ownership, type, mode and operation type from HTTP headers.

@@ -14,14 +14,14 @@ import (
 	"sync"
 	"time"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	clusterRequest "github.com/lxc/incus/v7/internal/server/cluster/request"
-	"github.com/lxc/incus/v7/internal/server/request"
-	localUtil "github.com/lxc/incus/v7/internal/server/util"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/tcp"
-	"github.com/lxc/incus/v7/shared/util"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	clusterRequest "github.com/bimacoding/hyperve/v7/internal/server/cluster/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
+	localUtil "github.com/bimacoding/hyperve/v7/internal/server/util"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/tcp"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 var debug bool

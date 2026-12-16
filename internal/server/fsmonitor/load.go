@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/lxc/incus/v7/internal/linux"
-	"github.com/lxc/incus/v7/internal/server/fsmonitor/drivers"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/internal/server/fsmonitor/drivers"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // New creates a new FSMonitor instance.

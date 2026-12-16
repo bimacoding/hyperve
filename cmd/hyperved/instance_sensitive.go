@@ -4,9 +4,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/lxc/incus/v7/internal/server/auth"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/auth"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // instanceSensitivePrefixes are the instance config keys (also found in profiles) that commonly hold secrets.

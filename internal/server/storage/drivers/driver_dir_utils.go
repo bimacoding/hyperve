@@ -3,10 +3,10 @@ package drivers
 import (
 	"errors"
 
-	"github.com/lxc/incus/v7/internal/server/storage/quota"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/revert"
-	"github.com/lxc/incus/v7/shared/units"
+	"github.com/bimacoding/hyperve/v7/internal/server/storage/quota"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
+	"github.com/bimacoding/hyperve/v7/shared/units"
 )
 
 // withoutGetVolID returns a copy of this struct but with a volIDFunc which will cause quotas to be skipped.

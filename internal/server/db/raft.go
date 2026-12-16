@@ -11,8 +11,8 @@ import (
 	"github.com/cowsql/go-cowsql/client"
 	cowsqldb "github.com/cowsql/go-cowsql/cluster/db"
 
-	"github.com/lxc/incus/v7/internal/server/db/query"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/query"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // RaftNode holds information about a single node in the cowsql raft cluster.

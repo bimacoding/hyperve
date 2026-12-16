@@ -1,7 +1,7 @@
 package dns
 
 import (
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // Zone represents a DNS zone configuration and its content.

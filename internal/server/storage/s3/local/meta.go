@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // metaSuffix is appended to the data filename to form the metadata.

@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/revert"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // ErrDeviceIsUSB is returned when dealing with a USB device.

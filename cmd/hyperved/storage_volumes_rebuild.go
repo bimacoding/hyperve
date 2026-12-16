@@ -8,17 +8,17 @@ import (
 	"net/http"
 	"slices"
 
-	internalInstance "github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/internal/server/auth"
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/db/operationtype"
-	"github.com/lxc/incus/v7/internal/server/operations"
-	"github.com/lxc/incus/v7/internal/server/project"
-	"github.com/lxc/incus/v7/internal/server/request"
-	"github.com/lxc/incus/v7/internal/server/response"
-	storagePools "github.com/lxc/incus/v7/internal/server/storage"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/api"
+	internalInstance "github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/auth"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/operationtype"
+	"github.com/bimacoding/hyperve/v7/internal/server/operations"
+	"github.com/bimacoding/hyperve/v7/internal/server/project"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	storagePools "github.com/bimacoding/hyperve/v7/internal/server/storage"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 var storagePoolVolumeTypeRebuildCmd = APIEndpoint{

@@ -8,9 +8,9 @@ import (
 
 	"github.com/fatih/color"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	cliColor "github.com/lxc/incus/v7/cmd/hyperve/color"
-	"github.com/lxc/incus/v7/internal/i18n"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	cliColor "github.com/bimacoding/hyperve/v7/cmd/hyperve/color"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
 )
 
 // makeList is a helper function building list atoms.

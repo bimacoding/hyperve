@@ -1,8 +1,8 @@
 package main
 
 import (
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/shared/api"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 func createContainer(c hyperve.InstanceServer, fingerprint string, name string, privileged bool) error {

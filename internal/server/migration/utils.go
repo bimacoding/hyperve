@@ -3,7 +3,7 @@ package migration
 import (
 	"fmt"
 
-	"github.com/lxc/incus/v7/internal/migration"
+	"github.com/bimacoding/hyperve/v7/internal/migration"
 )
 
 // IndexHeaderVersion version of the index header to be sent/recv.

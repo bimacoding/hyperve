@@ -13,17 +13,17 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	internalInstance "github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/internal/server/instance"
-	"github.com/lxc/incus/v7/internal/server/lifecycle"
-	"github.com/lxc/incus/v7/internal/server/request"
-	"github.com/lxc/incus/v7/internal/server/response"
-	"github.com/lxc/incus/v7/internal/server/state"
-	storagePools "github.com/lxc/incus/v7/internal/server/storage"
-	localUtil "github.com/lxc/incus/v7/internal/server/util"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	internalInstance "github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/lifecycle"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	storagePools "github.com/bimacoding/hyperve/v7/internal/server/storage"
+	localUtil "github.com/bimacoding/hyperve/v7/internal/server/util"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // swagger:operation GET /1.0/instances/{name}/metadata instances instance_metadata_get

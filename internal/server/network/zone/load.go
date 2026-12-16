@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"net/http"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	serverCluster "github.com/lxc/incus/v7/internal/server/cluster"
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/db/cluster"
-	"github.com/lxc/incus/v7/internal/server/project"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/api"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	serverCluster "github.com/bimacoding/hyperve/v7/internal/server/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/project"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // LoadByName loads and initializes a Network zone from the database by name.

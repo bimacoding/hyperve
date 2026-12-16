@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"os"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/server/cluster"
-	"github.com/lxc/incus/v7/internal/server/state"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/logger"
-	hypervetls "github.com/lxc/incus/v7/shared/tls"
-	"github.com/lxc/incus/v7/shared/util"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/server/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	hypervetls "github.com/bimacoding/hyperve/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // ClusterCertFilename describes the filename of the new certificate which is stored in case it

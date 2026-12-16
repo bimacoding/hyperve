@@ -5,16 +5,16 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/lifecycle"
-	"github.com/lxc/incus/v7/internal/server/project"
-	"github.com/lxc/incus/v7/internal/server/request"
-	"github.com/lxc/incus/v7/internal/server/response"
-	"github.com/lxc/incus/v7/internal/server/state"
-	storagePools "github.com/lxc/incus/v7/internal/server/storage"
-	storageDrivers "github.com/lxc/incus/v7/internal/server/storage/drivers"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/revert"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/lifecycle"
+	"github.com/bimacoding/hyperve/v7/internal/server/project"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	storagePools "github.com/bimacoding/hyperve/v7/internal/server/storage"
+	storageDrivers "github.com/bimacoding/hyperve/v7/internal/server/storage/drivers"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
 )
 
 func storagePoolVolumeTypeFileHandler(d *Daemon, r *http.Request) response.Response {

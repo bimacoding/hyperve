@@ -8,7 +8,7 @@ import (
 	"golang.org/x/text/cases"
 	"golang.org/x/text/language"
 
-	"github.com/lxc/incus/v7/shared/osarch"
+	"github.com/bimacoding/hyperve/v7/shared/osarch"
 )
 
 // UserAgent contains a string suitable as a user-agent.

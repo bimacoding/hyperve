@@ -8,9 +8,9 @@ import (
 	"net/http/httputil"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/server/auth"
-	"github.com/lxc/incus/v7/internal/server/response"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/server/auth"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // osProxyTransport is shared by all requests to HyperVEOS so that its connections are reused.

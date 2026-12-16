@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lxc/incus/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
 )
 
 // CGroup represents the main cgroup abstraction.

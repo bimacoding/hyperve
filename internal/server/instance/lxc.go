@@ -8,7 +8,7 @@ import (
 
 	liblxc "github.com/lxc/go-lxc"
 
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // NewLXCContainer returns the go-lxc struct for the named container.

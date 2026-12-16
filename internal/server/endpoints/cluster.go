@@ -5,10 +5,10 @@ import (
 	"net"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/ports"
-	"github.com/lxc/incus/v7/internal/server/endpoints/listeners"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/ports"
+	"github.com/bimacoding/hyperve/v7/internal/server/endpoints/listeners"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // ClusterAddress returns the cluster address of the cluster endpoint, or an

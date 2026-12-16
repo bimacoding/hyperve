@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/db/cluster"
-	"github.com/lxc/incus/v7/internal/server/db/warningtype"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/warningtype"
 )
 
 // ResolveWarningsByNodeOlderThan resolves all warnings on the given node which are older than the provided time.

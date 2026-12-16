@@ -3,8 +3,8 @@ package project_test
 import (
 	"fmt"
 
-	"github.com/lxc/incus/v7/internal/server/project"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/project"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 func ExampleInstance() {

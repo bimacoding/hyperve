@@ -1,8 +1,8 @@
 package simplestreams
 
 import (
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/osarch"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/osarch"
 )
 
 var nativeName, _ = osarch.ArchitectureGetLocal()

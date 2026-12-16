@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	config "github.com/lxc/incus/v7/shared/cliconfig"
+	config "github.com/bimacoding/hyperve/v7/shared/cliconfig"
 )
 
 type aliasTestcase struct {

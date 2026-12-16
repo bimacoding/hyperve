@@ -1,8 +1,8 @@
 package drivers
 
 import (
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 var drivers = map[string]func() driver{

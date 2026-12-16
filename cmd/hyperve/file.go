@@ -15,17 +15,17 @@ import (
 	"github.com/pkg/sftp"
 	"github.com/spf13/cobra"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/cmd/hyperve/color"
-	u "github.com/lxc/incus/v7/cmd/hyperve/usage"
-	"github.com/lxc/incus/v7/internal/i18n"
-	internalIO "github.com/lxc/incus/v7/internal/io"
-	cli "github.com/lxc/incus/v7/shared/cmd"
-	"github.com/lxc/incus/v7/shared/ioprogress"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/termios"
-	"github.com/lxc/incus/v7/shared/units"
-	"github.com/lxc/incus/v7/shared/util"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/cmd/hyperve/color"
+	u "github.com/bimacoding/hyperve/v7/cmd/hyperve/usage"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	internalIO "github.com/bimacoding/hyperve/v7/internal/io"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
+	"github.com/bimacoding/hyperve/v7/shared/ioprogress"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/termios"
+	"github.com/bimacoding/hyperve/v7/shared/units"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 const (

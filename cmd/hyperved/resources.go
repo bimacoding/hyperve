@@ -3,11 +3,11 @@ package main
 import (
 	"net/http"
 
-	"github.com/lxc/incus/v7/internal/server/auth"
-	"github.com/lxc/incus/v7/internal/server/response"
-	storagePools "github.com/lxc/incus/v7/internal/server/storage"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/resources"
+	"github.com/bimacoding/hyperve/v7/internal/server/auth"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	storagePools "github.com/bimacoding/hyperve/v7/internal/server/storage"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/resources"
 )
 
 var api10ResourcesCmd = APIEndpoint{

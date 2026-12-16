@@ -8,11 +8,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/linux"
-	"github.com/lxc/incus/v7/internal/server/endpoints/listeners"
-	"github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/logger"
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/internal/server/endpoints/listeners"
+	"github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // Config holds various configuration values that affect endpoints initialization.

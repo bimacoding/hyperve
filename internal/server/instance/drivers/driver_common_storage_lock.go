@@ -5,10 +5,10 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/server/instance"
-	storagePools "github.com/lxc/incus/v7/internal/server/storage"
-	storageDrivers "github.com/lxc/incus/v7/internal/server/storage/drivers"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	storagePools "github.com/bimacoding/hyperve/v7/internal/server/storage"
+	storageDrivers "github.com/bimacoding/hyperve/v7/internal/server/storage/drivers"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // storageLock tracks a pending switch of an instance's storage locks to exclusive.

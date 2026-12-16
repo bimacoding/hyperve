@@ -13,17 +13,17 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/hyperveos"
-	"github.com/lxc/incus/v7/internal/linux"
-	"github.com/lxc/incus/v7/internal/server/cgroup"
-	"github.com/lxc/incus/v7/internal/server/db/cluster"
-	localUtil "github.com/lxc/incus/v7/internal/server/util"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/idmap"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/osarch"
-	"github.com/lxc/incus/v7/shared/subprocess"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/internal/hyperveos"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/internal/server/cgroup"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	localUtil "github.com/bimacoding/hyperve/v7/internal/server/util"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/idmap"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/osarch"
+	"github.com/bimacoding/hyperve/v7/shared/subprocess"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // InotifyTargetInfo records the inotify information associated with a given

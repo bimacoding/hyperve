@@ -12,12 +12,12 @@ import (
 	liblxc "github.com/lxc/go-lxc"
 	"github.com/spf13/cobra"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/i18n"
-	"github.com/lxc/incus/v7/shared/api"
-	cli "github.com/lxc/incus/v7/shared/cmd"
-	"github.com/lxc/incus/v7/shared/osarch"
-	"github.com/lxc/incus/v7/shared/util"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
+	"github.com/bimacoding/hyperve/v7/shared/osarch"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 type cmdMigrate struct {

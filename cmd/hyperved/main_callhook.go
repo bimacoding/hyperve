@@ -10,8 +10,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
 )
 
 type cmdCallhook struct {

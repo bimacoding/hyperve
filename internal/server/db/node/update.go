@@ -9,12 +9,12 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lxc/incus/v7/internal/server/db/query"
-	"github.com/lxc/incus/v7/internal/server/db/schema"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/units"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/query"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/schema"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/units"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // Schema for the local database.

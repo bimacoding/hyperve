@@ -14,15 +14,15 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	internalInstance "github.com/lxc/incus/v7/internal/instance"
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/instance"
-	"github.com/lxc/incus/v7/internal/server/locking"
-	"github.com/lxc/incus/v7/internal/server/project"
-	storageDrivers "github.com/lxc/incus/v7/internal/server/storage/drivers"
-	"github.com/lxc/incus/v7/shared/idmap"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	internalInstance "github.com/bimacoding/hyperve/v7/internal/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/locking"
+	"github.com/bimacoding/hyperve/v7/internal/server/project"
+	storageDrivers "github.com/bimacoding/hyperve/v7/internal/server/storage/drivers"
+	"github.com/bimacoding/hyperve/v7/shared/idmap"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // idMapper translates on-disk ownership from the instance rootfs into on-disk ownership for the volume.

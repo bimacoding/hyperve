@@ -9,10 +9,10 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/lxc/incus/v7/cmd/hyperve/color"
-	"github.com/lxc/incus/v7/internal/i18n"
-	cli "github.com/lxc/incus/v7/shared/cmd"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/cmd/hyperve/color"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 type cmdAdminCluster struct {

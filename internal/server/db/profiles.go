@@ -7,9 +7,9 @@ import (
 	"fmt"
 	"maps"
 
-	"github.com/lxc/incus/v7/internal/server/db/cluster"
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // GetProfileNames returns the names of all profiles in the given project.

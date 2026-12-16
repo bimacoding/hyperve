@@ -5,8 +5,8 @@ package cluster
 import (
 	"time"
 
-	"github.com/lxc/incus/v7/internal/server/db/warningtype"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/warningtype"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // Code generation directives.

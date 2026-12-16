@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
 )
 
 func TestUSBMatchEvent(t *testing.T) {

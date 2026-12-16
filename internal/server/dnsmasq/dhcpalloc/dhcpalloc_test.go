@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/lxc/incus/v7/internal/iprange"
+	"github.com/bimacoding/hyperve/v7/internal/iprange"
 )
 
 func Test_DHCPValidIP(t *testing.T) {

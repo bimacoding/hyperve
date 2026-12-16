@@ -10,12 +10,12 @@ import (
 	"strings"
 	"unicode"
 
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
-	"github.com/lxc/incus/v7/internal/server/project"
-	"github.com/lxc/incus/v7/internal/server/sys"
-	localUtil "github.com/lxc/incus/v7/internal/server/util"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/util"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	"github.com/bimacoding/hyperve/v7/internal/server/project"
+	"github.com/bimacoding/hyperve/v7/internal/server/sys"
+	localUtil "github.com/bimacoding/hyperve/v7/internal/server/util"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // Internal copy of the device interface.

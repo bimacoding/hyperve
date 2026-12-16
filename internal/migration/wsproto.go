@@ -8,7 +8,7 @@ import (
 	"github.com/gorilla/websocket"
 	"google.golang.org/protobuf/proto"
 
-	internalIO "github.com/lxc/incus/v7/internal/io"
+	internalIO "github.com/bimacoding/hyperve/v7/internal/io"
 )
 
 // MessageMaxSize is the maximum size of a single migration protocol message.

@@ -9,9 +9,9 @@ import (
 	"github.com/cowsql/go-cowsql/cluster/options"
 	cowsqltls "github.com/cowsql/go-cowsql/cluster/tls"
 
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // NewGateway instantiates a new cluster gateway.

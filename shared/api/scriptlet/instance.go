@@ -1,7 +1,7 @@
 package scriptlet
 
 import (
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // InstancePlacementReasonNew is when a new instance request is received.

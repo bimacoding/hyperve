@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/lxc/incus/v7/internal/filter"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/filter"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 func TestMatch_Instance(t *testing.T) {

@@ -4,13 +4,13 @@ import (
 	"fmt"
 	"os"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/cmd/hyperve/color"
-	"github.com/lxc/incus/v7/internal/i18n"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/api"
-	cli "github.com/lxc/incus/v7/shared/cmd"
-	"github.com/lxc/incus/v7/shared/revert"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/cmd/hyperve/color"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
 )
 
 // nearLiveMoveDeleteSnapshot removes a pre-copy snapshot.

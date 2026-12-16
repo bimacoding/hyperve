@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/lxc/incus/v7/internal/server/db/query"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/query"
 )
 
 // Any error happening when beginning the transaction will be propagated.

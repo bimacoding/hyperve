@@ -9,9 +9,9 @@ import (
 	"github.com/cowsql/go-cowsql/client"
 	"github.com/stretchr/testify/require"
 
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/util"
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/util"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // Set the cluster.https_address config key to the given address, and insert the

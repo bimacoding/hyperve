@@ -14,9 +14,9 @@ import (
 	"github.com/spf13/pflag"
 	"golang.org/x/tools/go/packages"
 
-	"github.com/lxc/incus/v7/cmd/generate-database/db"
-	"github.com/lxc/incus/v7/cmd/generate-database/file"
-	"github.com/lxc/incus/v7/cmd/generate-database/lex"
+	"github.com/bimacoding/hyperve/v7/cmd/generate-database/db"
+	"github.com/bimacoding/hyperve/v7/cmd/generate-database/file"
+	"github.com/bimacoding/hyperve/v7/cmd/generate-database/lex"
 )
 
 // Return a new db command.

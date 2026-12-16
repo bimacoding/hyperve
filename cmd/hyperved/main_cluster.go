@@ -15,15 +15,15 @@ import (
 	"go.yaml.in/yaml/v4"
 	"golang.org/x/sys/unix"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/ports"
-	"github.com/lxc/incus/v7/internal/server/cluster"
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/node"
-	"github.com/lxc/incus/v7/internal/server/sys"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	cli "github.com/lxc/incus/v7/shared/cmd"
-	"github.com/lxc/incus/v7/shared/termios"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/ports"
+	"github.com/bimacoding/hyperve/v7/internal/server/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/node"
+	"github.com/bimacoding/hyperve/v7/internal/server/sys"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
+	"github.com/bimacoding/hyperve/v7/shared/termios"
 )
 
 type cmdAdmin struct {

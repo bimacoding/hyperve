@@ -3,7 +3,7 @@ package scriptlet
 import (
 	"sync"
 
-	"github.com/lxc/incus/v7/internal/server/project"
+	"github.com/bimacoding/hyperve/v7/internal/server/project"
 )
 
 // pendingPlacement records an instance move that has been decided but not completed.

@@ -6,12 +6,12 @@ import (
 	"net/http"
 	"strings"
 
-	clusterConfig "github.com/lxc/incus/v7/internal/server/cluster/config"
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/node"
-	"github.com/lxc/incus/v7/internal/server/request"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/proxy"
+	clusterConfig "github.com/bimacoding/hyperve/v7/internal/server/cluster/config"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/node"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/proxy"
 )
 
 func daemonConfigRender(s *state.State) (map[string]string, error) {

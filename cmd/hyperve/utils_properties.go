@@ -10,7 +10,7 @@ import (
 
 	"github.com/go-viper/mapstructure/v2"
 
-	"github.com/lxc/incus/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
 )
 
 // stringToTimeHookFunc is a custom decoding hook that converts string values to time.Time using the given layout.

@@ -16,13 +16,13 @@ import (
 
 	cowsqldb "github.com/cowsql/go-cowsql/cluster/db"
 
-	"github.com/lxc/incus/v7/internal/server/certificate"
-	"github.com/lxc/incus/v7/internal/server/db/cluster"
-	"github.com/lxc/incus/v7/internal/server/db/query"
-	localUtil "github.com/lxc/incus/v7/internal/server/util"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/osarch"
+	"github.com/bimacoding/hyperve/v7/internal/server/certificate"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/query"
+	localUtil "github.com/bimacoding/hyperve/v7/internal/server/util"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/osarch"
 )
 
 // ClusterRole represents the role of a member in a cluster.

@@ -13,13 +13,13 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	internalIO "github.com/lxc/incus/v7/internal/io"
-	"github.com/lxc/incus/v7/internal/linux"
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/idmap"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	internalIO "github.com/bimacoding/hyperve/v7/internal/io"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/idmap"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // unixDefaultMode default mode to create unix devices with if not specified in device config.

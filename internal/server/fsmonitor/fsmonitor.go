@@ -1,8 +1,8 @@
 package fsmonitor
 
 import (
-	"github.com/lxc/incus/v7/internal/server/fsmonitor/drivers"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/server/fsmonitor/drivers"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 type fsMonitor struct {

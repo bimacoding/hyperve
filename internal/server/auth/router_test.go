@@ -12,11 +12,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/lxc/incus/v7/internal/server/auth/common"
-	"github.com/lxc/incus/v7/internal/server/certificate"
-	"github.com/lxc/incus/v7/internal/server/request"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/server/auth/common"
+	"github.com/bimacoding/hyperve/v7/internal/server/certificate"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // testCache returns a certificate cache seeded with the given certificates.

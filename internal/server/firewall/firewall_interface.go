@@ -3,7 +3,7 @@ package firewall
 import (
 	"net"
 
-	"github.com/lxc/incus/v7/internal/server/firewall/drivers"
+	"github.com/bimacoding/hyperve/v7/internal/server/firewall/drivers"
 )
 
 // FirewallRules represents a set of firewall rules.

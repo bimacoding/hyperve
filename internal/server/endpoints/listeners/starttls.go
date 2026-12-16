@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/server/util"
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/internal/server/util"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // StarttlsListener is a variation of the standard tls.Listener that supports

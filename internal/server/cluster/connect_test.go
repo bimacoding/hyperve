@@ -8,7 +8,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/lxc/incus/v7/internal/server/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/request"
 )
 
 // TestSetRequestorHeaders checks that the original requestor is kept across cluster members.

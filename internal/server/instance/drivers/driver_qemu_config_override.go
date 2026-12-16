@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lxc/incus/v7/internal/server/instance/drivers/cfg"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/drivers/cfg"
 )
 
 // sectionContent represents the content of a section, without its name.

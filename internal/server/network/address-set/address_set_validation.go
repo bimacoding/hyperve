@@ -3,8 +3,8 @@ package addressset
 import (
 	"fmt"
 
-	"github.com/lxc/incus/v7/shared/util"
-	"github.com/lxc/incus/v7/shared/validate"
+	"github.com/bimacoding/hyperve/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/shared/validate"
 )
 
 // ValidName checks the address set name is valid.

@@ -10,14 +10,14 @@ import (
 
 	"github.com/google/uuid"
 
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
-	pcidev "github.com/lxc/incus/v7/internal/server/device/pci"
-	"github.com/lxc/incus/v7/internal/server/instance"
-	"github.com/lxc/incus/v7/internal/server/instance/instancetype"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/resources"
-	"github.com/lxc/incus/v7/shared/revert"
-	"github.com/lxc/incus/v7/shared/util"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	pcidev "github.com/bimacoding/hyperve/v7/internal/server/device/pci"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/instancetype"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/resources"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 var gpuMdevMu sync.Mutex

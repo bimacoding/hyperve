@@ -8,8 +8,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/lxc/incus/v7/cmd/generate-database/lex"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/cmd/generate-database/lex"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // Mapping holds information for mapping database tables to a Go structure.

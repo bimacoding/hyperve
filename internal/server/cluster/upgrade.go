@@ -15,11 +15,11 @@ import (
 	cowsqlapi "github.com/cowsql/go-cowsql/cluster/api"
 	cowsqldb "github.com/cowsql/go-cowsql/cluster/db"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/subprocess"
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/subprocess"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // The API endpoint path that gets routed to a cowsql server handler for

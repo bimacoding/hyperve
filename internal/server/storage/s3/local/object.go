@@ -17,8 +17,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/server/storage/s3"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/server/storage/s3"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // objectWriteMu serializes conditional write checks with object publication so

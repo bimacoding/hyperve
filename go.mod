@@ -1,4 +1,4 @@
-module github.com/lxc/incus/v7
+module github.com/bimacoding/hyperve/v7
 
 go 1.26.10
 
@@ -34,9 +34,9 @@ require (
 	github.com/jaypipes/pcidb v1.1.1
 	github.com/jochenvg/go-udev v0.0.0-20240801134859-b65ed646224b
 	github.com/kballard/go-shellquote v0.0.0-20180428030007-95032a82bc51
-	github.com/klauspost/pgzip v1.3.0
+	github.com/klauspost/pgzip v1.3.1
 	github.com/lxc/go-lxc v0.0.0-20260316180011-3af4ce000ed7
-	github.com/lxc/incus-os/incus-osd v0.0.0-20261209124123-9c3a5b6c88ce
+	github.com/lxc/incus-os/incus-osd v0.0.0-20261216142427-83b2d6d6b221
 	github.com/mattn/go-colorable v0.1.16
 	github.com/mattn/go-runewidth v0.0.33
 	github.com/mattn/go-sqlite3 v1.14.53
@@ -69,7 +69,7 @@ require (
 	go.starlark.net v0.0.0-20261204002516-d911e04ae551
 	go.yaml.in/yaml/v4 v4.0.0
 	golang.org/x/crypto v0.61.0
-	golang.org/x/exp v0.0.0-20261211212107-2c960c75c82f
+	golang.org/x/exp v0.0.0-20261214193729-c46b427933ef
 	golang.org/x/net v0.65.0
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/sync v0.25.0
@@ -86,7 +86,7 @@ replace github.com/vishvananda/netlink v1.3.1 => github.com/bensmrs/netlink v1.3
 
 replace github.com/lxc/go-lxc => github.com/bimacoding/go-lxc v0.0.0-20260316180011-3af4ce000ed7
 
-replace github.com/lxc/incus-os/incus-osd => github.com/bimacoding/incus-os/incus-osd v0.0.0-20261209124123-9c3a5b6c88ce
+replace github.com/lxc/incus-os/incus-osd => github.com/bimacoding/incus-os/incus-osd v0.0.0-20261216142427-83b2d6d6b221
 
 replace github.com/cowsql/go-cowsql => github.com/bimacoding/go-cowsql v0.0.0-20261209203005-4a9078a8ba12
 
@@ -139,7 +139,7 @@ require (
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
 	github.com/jkeiser/iter v0.0.0-20200628201005-c8aa0ae784d1 // indirect
 	github.com/k-sone/critbitgo v1.4.0 // indirect
-	github.com/klauspost/compress v1.20.5 // indirect
+	github.com/klauspost/compress v1.21.0 // indirect
 	github.com/kr/fs v0.1.0 // indirect
 	github.com/leodido/go-urn v1.5.0 // indirect
 	github.com/lufia/plan9stats v0.0.0-20261101121723-be84dd9509a0 // indirect
@@ -177,7 +177,7 @@ require (
 	github.com/tklauser/numcpus v0.12.0 // indirect
 	github.com/u-root/uio v0.0.0-20240224005618-d2acac8f3701 // indirect
 	github.com/urfave/cli v1.22.17 // indirect
-	github.com/vbatts/go-mtree v0.7.0 // indirect
+	github.com/vbatts/go-mtree v0.8.0 // indirect
 	github.com/vishvananda/netns v0.0.5 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
 	github.com/zitadel/schema v1.3.2 // indirect

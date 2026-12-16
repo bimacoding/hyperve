@@ -3,8 +3,8 @@
 package linux
 
 import (
-	"github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // AvailableStorageDrivers returns a list of storage drivers that are available.

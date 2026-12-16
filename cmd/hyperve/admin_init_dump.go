@@ -7,9 +7,9 @@ import (
 
 	yaml "go.yaml.in/yaml/v4"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/i18n"
-	"github.com/lxc/incus/v7/shared/api"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 func (c *cmdAdminInit) runDump(d hyperve.InstanceServer) error {

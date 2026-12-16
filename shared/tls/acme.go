@@ -16,8 +16,8 @@ import (
 
 	"golang.org/x/net/idna"
 
-	"github.com/lxc/incus/v7/shared/subprocess"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/shared/subprocess"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // CertificateNeedsUpdate returns true if the domain doesn't match the certificate's DNS names

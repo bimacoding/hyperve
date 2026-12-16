@@ -3,7 +3,7 @@ package main
 import (
 	"net/http"
 
-	"github.com/lxc/incus/v7/internal/server/response"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
 )
 
 // APIEndpoint represents a URL in our API.

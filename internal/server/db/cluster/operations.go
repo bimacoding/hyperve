@@ -3,7 +3,7 @@
 package cluster
 
 import (
-	"github.com/lxc/incus/v7/internal/server/db/operationtype"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/operationtype"
 )
 
 // Code generation directives.

@@ -9,13 +9,13 @@ import (
 	"strings"
 	"time"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/server/daemon"
-	"github.com/lxc/incus/v7/internal/server/device/config"
-	localUtil "github.com/lxc/incus/v7/internal/server/util"
-	api "github.com/lxc/incus/v7/shared/api/guest"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/server/daemon"
+	"github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	localUtil "github.com/bimacoding/hyperve/v7/internal/server/util"
+	api "github.com/bimacoding/hyperve/v7/shared/api/guest"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // DevHyperVEServer creates an http.Server capable of handling requests against the

@@ -6,8 +6,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/units"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/units"
 )
 
 // DeviceTotalMemory returns the total amount of memory on the system (in bytes).

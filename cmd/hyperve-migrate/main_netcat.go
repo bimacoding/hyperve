@@ -8,8 +8,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/lxc/incus/v7/internal/eagain"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/internal/eagain"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 type cmdNetcat struct {

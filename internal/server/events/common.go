@@ -5,9 +5,9 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/cancel"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/cancel"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // eventQueueSize is how many events may be pending delivery to a listener before it gets dropped.

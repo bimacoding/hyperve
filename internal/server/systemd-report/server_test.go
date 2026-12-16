@@ -12,8 +12,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	systemdreport "github.com/lxc/incus/v7/internal/server/systemd-report"
-	"github.com/lxc/incus/v7/internal/version"
+	systemdreport "github.com/bimacoding/hyperve/v7/internal/server/systemd-report"
+	"github.com/bimacoding/hyperve/v7/internal/version"
 )
 
 func listMetrics(t *testing.T, path string) map[string]float64 {

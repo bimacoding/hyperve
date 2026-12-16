@@ -5,8 +5,8 @@ import (
 
 	"github.com/mdlayher/vsock"
 
-	"github.com/lxc/incus/v7/internal/server/endpoints/listeners"
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/internal/server/endpoints/listeners"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 func createVsockListener(cert *localtls.CertInfo) (net.Listener, error) {

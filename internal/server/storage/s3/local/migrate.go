@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // minioSubdir is the legacy directory containing data managed by an embedded

@@ -380,7 +380,7 @@ import (
 	"github.com/spf13/cobra"
 
 	// Used by cgo.
-	_ "github.com/lxc/incus/v7/shared/cgo"
+	_ "github.com/bimacoding/hyperve/v7/shared/cgo"
 )
 
 type cmdForkexec struct {

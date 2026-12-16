@@ -24,15 +24,15 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/crypto/ssh"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	u "github.com/lxc/incus/v7/cmd/hyperve/usage"
-	"github.com/lxc/incus/v7/internal/i18n"
-	"github.com/lxc/incus/v7/shared/api"
-	config "github.com/lxc/incus/v7/shared/cliconfig"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/termios"
-	localtls "github.com/lxc/incus/v7/shared/tls"
-	"github.com/lxc/incus/v7/shared/util"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	u "github.com/bimacoding/hyperve/v7/cmd/hyperve/usage"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	config "github.com/bimacoding/hyperve/v7/shared/cliconfig"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/termios"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // Date layout to be used throughout the client.

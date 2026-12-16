@@ -6,10 +6,10 @@ import (
 	"encoding/pem"
 	"fmt"
 
-	"github.com/lxc/incus/v7/internal/server/certificate"
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/internal/server/db/cluster"
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/internal/server/certificate"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // ClusterResources represents non-cowsql related cluster resources.

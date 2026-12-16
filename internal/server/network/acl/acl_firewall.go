@@ -4,13 +4,13 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/lxc/incus/v7/internal/server/db"
-	dbCluster "github.com/lxc/incus/v7/internal/server/db/cluster"
-	firewallDrivers "github.com/lxc/incus/v7/internal/server/firewall/drivers"
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	dbCluster "github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	firewallDrivers "github.com/bimacoding/hyperve/v7/internal/server/firewall/drivers"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // FirewallApplyACLRules applies ACL rules to network firewall.

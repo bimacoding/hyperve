@@ -11,10 +11,10 @@ import (
 
 	"github.com/flosch/pongo2/v6"
 
-	scriptletLoad "github.com/lxc/incus/v7/internal/server/scriptlet/load"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/units"
-	"github.com/lxc/incus/v7/shared/validate"
+	scriptletLoad "github.com/bimacoding/hyperve/v7/internal/server/scriptlet/load"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/units"
+	"github.com/bimacoding/hyperve/v7/shared/validate"
 )
 
 // IsSnapshotPattern checks that a snapshot name pattern is a valid template.

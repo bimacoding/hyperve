@@ -4,10 +4,10 @@ import (
 	"net/http"
 	"net/http/pprof"
 
-	"github.com/lxc/incus/v7/internal/server/auth"
-	"github.com/lxc/incus/v7/internal/server/instance/operationlock"
-	"github.com/lxc/incus/v7/internal/server/locking"
-	"github.com/lxc/incus/v7/internal/server/response"
+	"github.com/bimacoding/hyperve/v7/internal/server/auth"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance/operationlock"
+	"github.com/bimacoding/hyperve/v7/internal/server/locking"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
 )
 
 var internalDebugPprofCmd = APIEndpoint{

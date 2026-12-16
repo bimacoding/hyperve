@@ -1,7 +1,7 @@
 package instancetype
 
 import (
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
 )
 
 // VMAgentMount defines mounts to perform inside VM via agent.

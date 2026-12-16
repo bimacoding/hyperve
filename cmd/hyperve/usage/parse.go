@@ -11,10 +11,10 @@ import (
 	"github.com/mattn/go-runewidth"
 	"github.com/spf13/cobra"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	cliColor "github.com/lxc/incus/v7/cmd/hyperve/color"
-	"github.com/lxc/incus/v7/internal/i18n"
-	"github.com/lxc/incus/v7/shared/cliconfig"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	cliColor "github.com/bimacoding/hyperve/v7/cmd/hyperve/color"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/shared/cliconfig"
 )
 
 // Config is the type of parser configurations.

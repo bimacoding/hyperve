@@ -5,8 +5,8 @@ package version
 import (
 	"strings"
 
-	"github.com/lxc/incus/v7/internal/linux"
-	"github.com/lxc/incus/v7/shared/osarch"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/shared/osarch"
 )
 
 func getPlatformVersionStrings() []string {

@@ -6,8 +6,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/shared/logger"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 type cmdWaitready struct {

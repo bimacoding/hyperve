@@ -6,7 +6,7 @@ import (
 	"reflect"
 	"strconv"
 
-	"github.com/lxc/incus/v7/shared/units"
+	"github.com/bimacoding/hyperve/v7/shared/units"
 )
 
 func parseMetadata(metadata any) (map[string]any, error) {

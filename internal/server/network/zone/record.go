@@ -11,10 +11,10 @@ import (
 
 	"github.com/miekg/dns"
 
-	"github.com/lxc/incus/v7/internal/server/cluster/request"
-	"github.com/lxc/incus/v7/internal/server/db"
-	dbCluster "github.com/lxc/incus/v7/internal/server/db/cluster"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/cluster/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	dbCluster "github.com/bimacoding/hyperve/v7/internal/server/db/cluster"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // AddRecord adds a new DNS record to the network zone.

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"os"
 
-	"github.com/lxc/incus/v7/shared/simplestreams"
+	"github.com/bimacoding/hyperve/v7/shared/simplestreams"
 )
 
 func writeIndex(products *simplestreams.Products) error {

@@ -8,10 +8,10 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/lxc/incus/v7/shared/cancel"
-	"github.com/lxc/incus/v7/shared/ioprogress"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/units"
+	"github.com/bimacoding/hyperve/v7/shared/cancel"
+	"github.com/bimacoding/hyperve/v7/shared/ioprogress"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/units"
 )
 
 // ErrNotFound is used to explicitly signal error cases, where a resource

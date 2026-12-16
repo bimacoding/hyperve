@@ -11,7 +11,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"github.com/lxc/incus/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
 )
 
 func (c *cmdConsole) getTERM() (string, bool) {

@@ -12,9 +12,9 @@ import (
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 
-	cliColor "github.com/lxc/incus/v7/cmd/hyperve/color"
-	"github.com/lxc/incus/v7/internal/i18n"
-	cli "github.com/lxc/incus/v7/shared/cmd"
+	cliColor "github.com/bimacoding/hyperve/v7/cmd/hyperve/color"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	cli "github.com/bimacoding/hyperve/v7/shared/cmd"
 )
 
 type listColumn[T any] struct {

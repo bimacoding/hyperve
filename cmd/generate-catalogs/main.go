@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/lxc/incus/v7/internal/i18n/catalog"
+	"github.com/bimacoding/hyperve/v7/internal/i18n/catalog"
 )
 
 func main() {

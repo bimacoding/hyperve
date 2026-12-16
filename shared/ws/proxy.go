@@ -3,8 +3,8 @@ package ws
 import (
 	"github.com/gorilla/websocket"
 
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/util"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/util"
 )
 
 // Proxy mirrors the traffic between two websockets.

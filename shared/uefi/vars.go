@@ -3,7 +3,7 @@ package uefi
 import (
 	"encoding/json"
 
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 func getDissector(guid string, name string) dissector {

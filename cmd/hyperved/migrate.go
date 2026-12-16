@@ -15,14 +15,14 @@ import (
 	"github.com/gorilla/websocket"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/lxc/incus/v7/internal/jmap"
-	"github.com/lxc/incus/v7/internal/migration"
-	"github.com/lxc/incus/v7/internal/server/instance"
-	localMigration "github.com/lxc/incus/v7/internal/server/migration"
-	"github.com/lxc/incus/v7/internal/server/operations"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/idmap"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/jmap"
+	"github.com/bimacoding/hyperve/v7/internal/migration"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	localMigration "github.com/bimacoding/hyperve/v7/internal/server/migration"
+	"github.com/bimacoding/hyperve/v7/internal/server/operations"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/idmap"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 type migrationFields struct {

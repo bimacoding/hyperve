@@ -10,7 +10,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	hyperve "github.com/lxc/incus/v7/client"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
 )
 
 type cmdShutdown struct {

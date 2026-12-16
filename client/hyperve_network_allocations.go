@@ -1,7 +1,7 @@
 package hyperve
 
 import (
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // GetNetworkAllocations returns a list of Network allocations for a specific project.

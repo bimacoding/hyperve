@@ -12,9 +12,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/server/state"
-	"github.com/lxc/incus/v7/shared/api"
-	hypervetls "github.com/lxc/incus/v7/shared/tls"
+	"github.com/bimacoding/hyperve/v7/internal/server/state"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	hypervetls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // WebhookLogger represents a webhook logger.

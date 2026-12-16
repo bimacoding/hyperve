@@ -20,7 +20,7 @@ import (
 	"github.com/gorilla/websocket"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/lxc/incus/v7/internal/migration"
+	"github.com/bimacoding/hyperve/v7/internal/migration"
 )
 
 func main() {

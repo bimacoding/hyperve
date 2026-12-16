@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"reflect"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/migration"
-	"github.com/lxc/incus/v7/shared/api"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/migration"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 func transferRootfs(dst hyperve.InstanceServer, op hyperve.Operation, rootfs string, rsyncArgs string) error {

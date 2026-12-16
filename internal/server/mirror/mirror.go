@@ -13,7 +13,7 @@ import (
 
 	"k8s.io/utils/inotify"
 
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // Mirror replicates the files of a local directory into a persistent directory.

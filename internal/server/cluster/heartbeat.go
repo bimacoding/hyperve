@@ -7,7 +7,7 @@ import (
 	"github.com/cowsql/go-cowsql/cluster"
 	"github.com/cowsql/go-cowsql/cluster/heartbeat"
 
-	"github.com/lxc/incus/v7/internal/server/task"
+	"github.com/bimacoding/hyperve/v7/internal/server/task"
 )
 
 // APIHeartbeat contains data sent to nodes in heartbeat.

@@ -13,8 +13,8 @@ import (
 	"github.com/cowsql/go-cowsql/driver"
 	"github.com/mattn/go-sqlite3"
 
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // MaxRetries is the number of times a failed transaction will be rolled back and retried before giving up.

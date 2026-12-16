@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/lxc/incus/v7/internal/server/db"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 var httpResponseErrors = map[int][]error{

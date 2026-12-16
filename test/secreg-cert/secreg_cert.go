@@ -23,7 +23,7 @@ import (
 	"math/big"
 	"os"
 
-	localtls "github.com/lxc/incus/v7/shared/tls"
+	localtls "github.com/bimacoding/hyperve/v7/shared/tls"
 )
 
 // rawCertificate is an X.509 certificate with its signed body kept as received.

@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"sync"
 
-	"github.com/lxc/incus/v7/internal/server/storage/memorypipe"
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/internal/server/storage/memorypipe"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // InternalListener represents a internal event listener.

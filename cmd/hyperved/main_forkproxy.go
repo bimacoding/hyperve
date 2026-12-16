@@ -267,13 +267,13 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/sys/unix"
 
-	"github.com/lxc/incus/v7/internal/linux"
-	"github.com/lxc/incus/v7/internal/netutils"
-	"github.com/lxc/incus/v7/internal/server/daemon"
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
-	"github.com/lxc/incus/v7/internal/server/network"
-	_ "github.com/lxc/incus/v7/shared/cgo" // Used by cgo
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/internal/netutils"
+	"github.com/bimacoding/hyperve/v7/internal/server/daemon"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
+	"github.com/bimacoding/hyperve/v7/internal/server/network"
+	_ "github.com/bimacoding/hyperve/v7/shared/cgo" // Used by cgo
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 const forkproxyUDSSockFDNum int = C.FORKPROXY_UDS_SOCK_FD_NUM

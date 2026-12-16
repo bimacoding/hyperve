@@ -3,7 +3,7 @@ package cmd
 import (
 	"strings"
 
-	"github.com/lxc/incus/v7/cmd/hyperve/usage"
+	"github.com/bimacoding/hyperve/v7/cmd/hyperve/usage"
 )
 
 // Usage formats the command name and sub-command name.

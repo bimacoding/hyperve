@@ -13,7 +13,7 @@ import (
 	"github.com/go-logr/logr"
 	ovsdbClient "github.com/ovn-kubernetes/libovsdb/client"
 
-	ovnICNB "github.com/lxc/incus/v7/internal/server/network/ovn/schema/ovn-ic-nb"
+	ovnICNB "github.com/bimacoding/hyperve/v7/internal/server/network/ovn/schema/ovn-ic-nb"
 )
 
 // ICNB client.

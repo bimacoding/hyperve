@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/lxc/incus/v7/internal/filter"
+	"github.com/bimacoding/hyperve/v7/internal/filter"
 )
 
 func TestRegexpToLike(t *testing.T) {

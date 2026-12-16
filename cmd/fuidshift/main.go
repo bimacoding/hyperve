@@ -5,7 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/lxc/incus/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/internal/version"
 )
 
 type cmdGlobal struct {

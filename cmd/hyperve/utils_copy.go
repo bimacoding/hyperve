@@ -9,7 +9,7 @@ import (
 
 	"github.com/pkg/sftp"
 
-	"github.com/lxc/incus/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
 )
 
 // fileCopiable abstracts commands that pull files.

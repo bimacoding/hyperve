@@ -6,10 +6,10 @@ import (
 	"sync"
 	"time"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/api"
-	config "github.com/lxc/incus/v7/shared/cliconfig"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	config "github.com/bimacoding/hyperve/v7/shared/cliconfig"
 )
 
 const userConfigKey = "user.hyperve-benchmark"

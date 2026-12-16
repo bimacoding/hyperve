@@ -51,7 +51,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	_ "github.com/lxc/incus/v7/shared/cgo" // Used by cgo
+	_ "github.com/bimacoding/hyperve/v7/shared/cgo" // Used by cgo
 )
 
 // ABSTRACT_UNIX_SOCK_LEN is the maximum length of an abstract unix socket path.

@@ -11,13 +11,13 @@ import (
 
 	"github.com/cowsql/go-cowsql/driver"
 
-	"github.com/lxc/incus/v7/internal/server/db/query"
-	"github.com/lxc/incus/v7/internal/server/db/schema"
-	daemonUtil "github.com/lxc/incus/v7/internal/server/util"
-	internalUtil "github.com/lxc/incus/v7/internal/util"
-	"github.com/lxc/incus/v7/internal/version"
-	"github.com/lxc/incus/v7/shared/logger"
-	"github.com/lxc/incus/v7/shared/osarch"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/query"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/schema"
+	daemonUtil "github.com/bimacoding/hyperve/v7/internal/server/util"
+	internalUtil "github.com/bimacoding/hyperve/v7/internal/util"
+	"github.com/bimacoding/hyperve/v7/internal/version"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/osarch"
 )
 
 // Open the cluster database object.

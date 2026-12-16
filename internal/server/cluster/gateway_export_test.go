@@ -7,7 +7,7 @@ import (
 	"github.com/cowsql/go-cowsql/cluster"
 	cowsqldb "github.com/cowsql/go-cowsql/cluster/db"
 
-	"github.com/lxc/incus/v7/internal/server/db"
+	"github.com/bimacoding/hyperve/v7/internal/server/db"
 )
 
 type TrustedCluster struct {

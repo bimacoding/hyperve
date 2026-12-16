@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/lxc/incus/v7/internal/migration"
-	localMigration "github.com/lxc/incus/v7/internal/server/migration"
+	"github.com/bimacoding/hyperve/v7/internal/migration"
+	localMigration "github.com/bimacoding/hyperve/v7/internal/server/migration"
 )
 
 func strPtr(s string) *string {

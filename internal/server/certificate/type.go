@@ -3,7 +3,7 @@ package certificate
 import (
 	"errors"
 
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // Type indicates the type of the certificate.

@@ -6,7 +6,7 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 // eventChannelSize is the buffer size used for channels added without an explicit size.

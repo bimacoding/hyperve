@@ -5,9 +5,9 @@ import (
 
 	"github.com/fatih/color"
 
-	hyperve "github.com/lxc/incus/v7/client"
-	"github.com/lxc/incus/v7/internal/i18n"
-	"github.com/lxc/incus/v7/shared/cliconfig"
+	hyperve "github.com/bimacoding/hyperve/v7/client"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/shared/cliconfig"
 )
 
 func getInstanceServer(conf Config, servers map[string]hyperve.InstanceServer, remoteName string) (hyperve.InstanceServer, error) {

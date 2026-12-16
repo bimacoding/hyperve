@@ -21,7 +21,7 @@ import (
 	"github.com/gorilla/websocket"
 	"go.yaml.in/yaml/v4"
 
-	"github.com/lxc/incus/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 type devHyperVEDialer struct {

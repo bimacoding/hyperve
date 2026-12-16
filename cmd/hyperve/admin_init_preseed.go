@@ -9,9 +9,9 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	u "github.com/lxc/incus/v7/cmd/hyperve/usage"
-	"github.com/lxc/incus/v7/internal/i18n"
-	"github.com/lxc/incus/v7/shared/api"
+	u "github.com/bimacoding/hyperve/v7/cmd/hyperve/usage"
+	"github.com/bimacoding/hyperve/v7/internal/i18n"
+	"github.com/bimacoding/hyperve/v7/shared/api"
 )
 
 func (c *cmdAdminInit) runPreseed(p *u.Parsed) (*api.InitPreseed, error) {

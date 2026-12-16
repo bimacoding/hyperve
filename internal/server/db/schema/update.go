@@ -9,7 +9,7 @@ import (
 
 	_ "github.com/mattn/go-sqlite3" // For opening the in-memory database
 
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 // DotGo writes '<name>.go' source file in the package of the calling function, containing

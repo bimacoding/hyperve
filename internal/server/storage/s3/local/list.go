@@ -10,7 +10,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/lxc/incus/v7/internal/server/storage/s3"
+	"github.com/bimacoding/hyperve/v7/internal/server/storage/s3"
 )
 
 // listObjectsResult is the XML root for ListObjects and ListObjectsV2 responses.

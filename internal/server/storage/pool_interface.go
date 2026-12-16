@@ -6,16 +6,16 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/instancewriter"
-	"github.com/lxc/incus/v7/internal/server/backup"
-	backupConfig "github.com/lxc/incus/v7/internal/server/backup/config"
-	"github.com/lxc/incus/v7/internal/server/cluster/request"
-	"github.com/lxc/incus/v7/internal/server/instance"
-	"github.com/lxc/incus/v7/internal/server/migration"
-	"github.com/lxc/incus/v7/internal/server/operations"
-	"github.com/lxc/incus/v7/internal/server/storage/drivers"
-	"github.com/lxc/incus/v7/shared/api"
-	"github.com/lxc/incus/v7/shared/revert"
+	"github.com/bimacoding/hyperve/v7/internal/instancewriter"
+	"github.com/bimacoding/hyperve/v7/internal/server/backup"
+	backupConfig "github.com/bimacoding/hyperve/v7/internal/server/backup/config"
+	"github.com/bimacoding/hyperve/v7/internal/server/cluster/request"
+	"github.com/bimacoding/hyperve/v7/internal/server/instance"
+	"github.com/bimacoding/hyperve/v7/internal/server/migration"
+	"github.com/bimacoding/hyperve/v7/internal/server/operations"
+	"github.com/bimacoding/hyperve/v7/internal/server/storage/drivers"
+	"github.com/bimacoding/hyperve/v7/shared/api"
+	"github.com/bimacoding/hyperve/v7/shared/revert"
 )
 
 // VolumeUsage contains the used and total size of a volume.

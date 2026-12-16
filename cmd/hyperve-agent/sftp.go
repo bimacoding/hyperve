@@ -7,8 +7,8 @@ import (
 
 	"github.com/pkg/sftp"
 
-	"github.com/lxc/incus/v7/internal/server/response"
-	"github.com/lxc/incus/v7/shared/logger"
+	"github.com/bimacoding/hyperve/v7/internal/server/response"
+	"github.com/bimacoding/hyperve/v7/shared/logger"
 )
 
 var sftpCmd = APIEndpoint{

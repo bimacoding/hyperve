@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/lxc/incus/v7/internal/server/db/node"
-	"github.com/lxc/incus/v7/internal/server/db/query"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/node"
+	"github.com/bimacoding/hyperve/v7/internal/server/db/query"
 )
 
 func TestUpdateFromV38_RaftNodes(t *testing.T) {

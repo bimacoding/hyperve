@@ -7,9 +7,9 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/lxc/incus/v7/internal/linux"
-	"github.com/lxc/incus/v7/internal/server/cgroup"
-	deviceConfig "github.com/lxc/incus/v7/internal/server/device/config"
+	"github.com/bimacoding/hyperve/v7/internal/linux"
+	"github.com/bimacoding/hyperve/v7/internal/server/cgroup"
+	deviceConfig "github.com/bimacoding/hyperve/v7/internal/server/device/config"
 )
 
 func unixBlockLimitsEnabled(config deviceConfig.Device) bool {
