@@ -293,7 +293,7 @@ func (l *LokiLogger) HandleEvent(event api.Event) {
 
 	entry := entry{
 		labels: LabelSet{
-			"app":      "incus",
+			"app":      "hyperve",
 			"type":     event.Type,
 			"location": location,
 			"instance": l.cfg.instance,

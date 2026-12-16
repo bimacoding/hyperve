@@ -7,7 +7,7 @@ import (
 )
 
 // fallbackRegion is used for S3-compatible endpoints that don't encode an
-// AWS region in their hostname (Ceph RGW, the Incus in-process handler,
+// AWS region in their hostname (Ceph RGW, the HyperVE in-process handler,
 // minio-style local servers, etc.). The region is part of the SigV4
 // credential scope but isn't otherwise meaningful for these endpoints,
 // and AWS itself accepts "us-east-1" for legacy global endpoints.

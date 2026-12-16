@@ -1,7 +1,7 @@
 // Package local implements an in-process S3-compatible HTTP handler that
 // serves objects from a directory on the local filesystem.
 //
-// It is used by Incus to expose buckets backed by local storage drivers
+// It is used by HyperVE to expose buckets backed by local storage drivers
 // (dir, btrfs, zfs) without spawning an external S3 server.
 //
 // On-disk layout under the bucket directory:
@@ -181,7 +181,7 @@ func (s *Server) handleBucket(w http.ResponseWriter, r *http.Request) {
 		// We don't allow bucket creation/deletion.
 		(&s3.Error{
 			Code:    s3.ErrorInvalidRequest,
-			Message: "Bucket lifecycle is managed by the Incus API.",
+			Message: "Bucket lifecycle is managed by the HyperVE API.",
 		}).Response(w)
 	}
 }

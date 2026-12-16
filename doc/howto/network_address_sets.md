@@ -32,7 +32,7 @@ The following configuration options are available for all network address sets:
 Use the following command to create an address set.
 
 ```bash
-incus network address-set create <name> [configuration_options...]
+hyperve network address-set create <name> [configuration_options...]
 ```
 
 This will create an address set without any addresses, after this you can {ref}`add addresses <manage-addresses-in-set>`.
@@ -43,7 +43,7 @@ This will create an address set without any addresses, after this you can {ref}`
 Adding addresses is pretty straightforward:
 
 ```bash
-incus network address-set add <name> <address1> <address2>
+hyperve network address-set add <name> <address1> <address2>
 ```
 
 There is no restriction about the kind of address you are appending in your set. You can use any mix of IPv4, IPv6, CIDR subnets and IP ranges.
@@ -51,7 +51,7 @@ There is no restriction about the kind of address you are appending in your set.
 To remove addresses, the same `remove` command can be used instead.
 
 ```bash
-incus network address-set remove <name> <address1> <address2>
+hyperve network address-set remove <name> <address1> <address2>
 ```
 
 ## Use of address sets in ACL rules

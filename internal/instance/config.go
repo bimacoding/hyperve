@@ -280,7 +280,7 @@ var InstanceConfigKeysAny = map[string]func(value string) error{
 
 	// gendoc:generate(entity=instance, group=resource-limits, key=limits.cpu.nodes)
 	// A comma-separated list of NUMA node IDs or ranges to place the instance CPUs on.
-	// Alternatively, the value `balanced` may be used to have Incus pick the least busy NUMA node on startup.
+	// Alternatively, the value `balanced` may be used to have HyperVE pick the least busy NUMA node on startup.
 	//
 	// See {ref}`instance-options-limits-cpu-container` for more information.
 	// ---
@@ -382,16 +382,16 @@ var InstanceConfigKeysAny = map[string]func(value string) error{
 	"raw.idmap": validate.IsAny,
 
 	// gendoc:generate(entity=instance, group=security, key=security.guestapi)
-	// See {ref}`dev-incus` for more information.
+	// See {ref}`dev-hyperve` for more information.
 	// ---
 	//  type: bool
 	//  defaultdesc: `true`
 	//  liveupdate: yes
-	//  shortdesc: Whether `/dev/incus` is present in the instance
+	//  shortdesc: Whether `/dev/hyperve` is present in the instance
 	"security.guestapi": validate.Optional(validate.IsBool),
 
 	// gendoc:generate(entity=instance, group=security, key=security.nesting)
-	// For containers, this controls whether Incus (nested) can be run inside of the instance.
+	// For containers, this controls whether HyperVE (nested) can be run inside of the instance.
 	// For virtual machines, setting this to `false` disables nested virtualization (turns off the `svm` and `vmx` CPU flags).
 	// Explicitly setting this to `true` on a virtual machine also makes it use non-shared memory (allowing transparent huge pages) unless a device requires shared memory, see {ref}`performance-tuning-vm-memory`.
 	// ---
@@ -421,7 +421,7 @@ var InstanceConfigKeysAny = map[string]func(value string) error{
 
 	// gendoc:generate(entity=instance, group=security, key=security.tags)
 	// Tags are made of lowercase letters, digits, dots, dashes and underscores and are at most 64 characters long.
-	// They are exposed to the authorization backend but don't affect Incus' own authorization decisions.
+	// They are exposed to the authorization backend but don't affect HyperVE' own authorization decisions.
 	// ---
 	//  type: string
 	//  liveupdate: yes
@@ -1387,7 +1387,7 @@ var InstanceConfigKeysVM = map[string]func(value string) error{
 	//  type: blob
 	//  liveupdate: no
 	//  condition: virtual machine
-	//  shortdesc: QMP commands to run before Incus QEMU initialization
+	//  shortdesc: QMP commands to run before HyperVE QEMU initialization
 	"raw.qemu.qmp.early": validate.IsAny,
 
 	// gendoc:generate(entity=instance, group=raw, key=raw.qemu.qmp.post-start)
@@ -1405,7 +1405,7 @@ var InstanceConfigKeysVM = map[string]func(value string) error{
 	//  type: blob
 	//  liveupdate: no
 	//  condition: virtual machine
-	//  shortdesc: QMP commands to run after Incus QEMU initialization and before the VM has started
+	//  shortdesc: QMP commands to run after HyperVE QEMU initialization and before the VM has started
 	"raw.qemu.qmp.pre-start": validate.IsAny,
 
 	// gendoc:generate(entity=instance, group=raw, key=raw.qemu.scriptlet)
@@ -1424,7 +1424,7 @@ var InstanceConfigKeysVM = map[string]func(value string) error{
 	//  defaultdesc: `true`
 	//  liveupdate: yes
 	//  condition: virtual machine
-	//  shortdesc: Whether the `incus-agent` is queried for state information and metrics
+	//  shortdesc: Whether the `hyperve-agent` is queried for state information and metrics
 	"security.agent.metrics": validate.Optional(validate.IsBool),
 
 	// gendoc:generate(entity=instance, group=security, key=security.csm)

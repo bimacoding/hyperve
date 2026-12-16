@@ -50,7 +50,7 @@ It does not support hotplugging.
 ```
 
 An `mdev` GPU device creates and passes a virtual GPU through into the instance.
-You can check the list of available `mdev` profiles by running [`incus info --resources`](incus_info.md).
+You can check the list of available `mdev` profiles by running [`hyperve info --resources`](hyperve_info.md).
 
 ### Device options
 

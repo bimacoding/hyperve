@@ -39,15 +39,15 @@ func (d *cephfs) load() error {
 		return nil
 	}
 
-	// Handle IncusOS services.
-	if d.state.OS.IncusOS != nil {
-		ok, err := d.state.OS.IncusOS.IsServiceEnabled("ceph")
+	// Handle HyperVEOS services.
+	if d.state.OS.HyperVEOS != nil {
+		ok, err := d.state.OS.HyperVEOS.IsServiceEnabled("ceph")
 		if err != nil {
 			return err
 		}
 
 		if !ok {
-			return errors.New("IncusOS service \"ceph\" isn't currently enabled")
+			return errors.New("HyperVEOS service \"ceph\" isn't currently enabled")
 		}
 	}
 
@@ -254,7 +254,7 @@ func (d *cephfs) Create() error {
 	}
 
 	// Create a temporary mountpoint.
-	mountPath, err := os.MkdirTemp("", "incus_cephfs_")
+	mountPath, err := os.MkdirTemp("", "hyperve_cephfs_")
 	if err != nil {
 		return fmt.Errorf("Failed to create temporary directory under: %w", err)
 	}
@@ -332,7 +332,7 @@ func (d *cephfs) Delete(op *operations.Operation) error {
 	fsPath = "/" + fsPath
 
 	// Create a temporary mountpoint.
-	mountPath, err := os.MkdirTemp("", "incus_cephfs_")
+	mountPath, err := os.MkdirTemp("", "hyperve_cephfs_")
 	if err != nil {
 		return fmt.Errorf("Failed to create temporary directory under: %w", err)
 	}

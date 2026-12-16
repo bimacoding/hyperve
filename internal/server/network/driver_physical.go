@@ -620,7 +620,7 @@ func (n *physical) Update(newNetwork api.NetworkPut, targetNode string, clientTy
 	if hostNameChanged {
 		vswitch, err := n.state.OVS()
 		if err == nil {
-			ovsBridge := fmt.Sprintf("incusovn%d", n.id)
+			ovsBridge := fmt.Sprintf("hyperveovn%d", n.id)
 
 			oldHostName := GetHostDevice(oldNetwork.Config["parent"], oldNetwork.Config["vlan"])
 			newHostName := GetHostDevice(newNetwork.Config["parent"], newNetwork.Config["vlan"])

@@ -12,5 +12,5 @@ var ErrExists = errors.New("object already exists")
 // ErrNotFound indicates that a DB record doesn't exist.
 var ErrNotFound = ovsdbClient.ErrNotFound
 
-// ErrNotManaged indicates that a DB record wasn't created by Incus.
-var ErrNotManaged = errors.New("object not incus-managed")
+// ErrNotManaged indicates that a DB record wasn't created by HyperVE.
+var ErrNotManaged = errors.New("object not hyperve-managed")

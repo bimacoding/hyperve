@@ -24,21 +24,21 @@ These {spellexception}`datasets` can be of different types:
   ZFS snapshots are read-only.
 - A *ZFS clone* is a writable copy of a ZFS snapshot.
 
-## `zfs` driver in Incus
+## `zfs` driver in HyperVE
 
-The `zfs` driver in Incus uses {spellexception}`ZFS filesystems` and ZFS volumes for images and custom storage volumes, and ZFS snapshots and clones to create instances from images and for instance and custom volume snapshots.
-By default, Incus enables compression when creating a ZFS pool.
+The `zfs` driver in HyperVE uses {spellexception}`ZFS filesystems` and ZFS volumes for images and custom storage volumes, and ZFS snapshots and clones to create instances from images and for instance and custom volume snapshots.
+By default, HyperVE enables compression when creating a ZFS pool.
 
-Incus assumes that it has full control over what you gave it when creating the storage pool, be it a ZFS pool or a {spellexception}`dataset`.
-Therefore, you should never try to maintain any children {spellexception}`datasets` or file system entities, because Incus might delete them.
+HyperVE assumes that it has full control over what you gave it when creating the storage pool, be it a ZFS pool or a {spellexception}`dataset`.
+Therefore, you should never try to maintain any children {spellexception}`datasets` or file system entities, because HyperVE might delete them.
 
 Due to the way copy-on-write works in ZFS, parent {spellexception}`ZFS filesystems` can't be removed until all children are gone.
-As a result, Incus automatically renames any objects that are removed but still referenced.
+As a result, HyperVE automatically renames any objects that are removed but still referenced.
 Such objects are kept at a random `deleted/` path until all references are gone and the object can safely be removed.
 Note that this method might have ramifications for restoring snapshots.
 See {ref}`storage-zfs-limitations` below.
 
-Incus automatically enables trimming support on all newly created pools on ZFS 0.8 or later.
+HyperVE automatically enables trimming support on all newly created pools on ZFS 0.8 or later.
 This increases the lifetime of SSDs by allowing better block reuse by the controller, and it also allows to free space on the root file system when using a loop-backed ZFS pool.
 If you are running a ZFS version earlier than 0.8 and want to enable trimming, upgrade to at least version 0.8.
 Then use the following commands to make sure that trimming is automatically enabled for the ZFS pool in the future and trim all currently unused space:
@@ -67,7 +67,7 @@ Restoring from older snapshots
   This method makes it possible to confirm whether a specific snapshot contains what you need.
   After determining the correct snapshot, you can {ref}`remove the newer snapshots <storage-edit-snapshots>` so that the snapshot you need is the latest one and you can restore it.
 
-  Alternatively, you can configure Incus to automatically discard the newer snapshots during restore.
+  Alternatively, you can configure HyperVE to automatically discard the newer snapshots during restore.
   To do so, set the [`zfs.remove_snapshots`](storage-zfs-vol-config) configuration for the volume (or the corresponding `volume.zfs.remove_snapshots` configuration on the storage pool for all volumes in the pool).
 
   Note, however, that if [`zfs.clone_copy`](storage-zfs-pool-config) is set to `true`, instance copies use ZFS snapshots too.
@@ -88,7 +88,7 @@ ZFS provides two different quota properties: `quota` and `refquota`.
 `quota` restricts the total size of a {spellexception}`dataset`, including its snapshots and clones.
 `refquota` restricts only the size of the data in the {spellexception}`dataset`, not its snapshots and clones.
 
-By default, Incus uses the `quota` property when you set up a quota for your storage volume.
+By default, HyperVE uses the `quota` property when you set up a quota for your storage volume.
 If you want to use the `refquota` property instead, set the [`zfs.use_refquota`](storage-zfs-vol-config) configuration for the volume (or the corresponding `volume.zfs.use_refquota` configuration on the storage pool for all volumes in the pool).
 
 You can also set the [`zfs.use_reserve_space`](storage-zfs-vol-config) (or `volume.zfs.use_reserve_space`) configuration to use ZFS `reservation` or `refreservation` along with `quota` or `refquota`.

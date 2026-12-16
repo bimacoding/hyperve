@@ -14,7 +14,7 @@ import (
 	"github.com/lxc/incus/v7/shared/api"
 )
 
-// GetPCI returns a filled api.ResourcesPCI struct ready for use by Incus.
+// GetPCI returns a filled api.ResourcesPCI struct ready for use by HyperVE.
 func GetPCI() (*api.ResourcesPCI, error) {
 	pci := api.ResourcesPCI{}
 	pci.Devices = []api.ResourcesPCIDevice{}

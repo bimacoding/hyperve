@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"time"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/shared/api"
 )
 
@@ -32,7 +32,7 @@ func main() {
 	clientCtx, clientCancel := context.WithCancel(context.Background())
 	defer clientCancel()
 
-	client, err := incus.ConnectIncusUnixWithContext(clientCtx, os.Args[1], &incus.ConnectionArgs{SkipGetEvents: true})
+	client, err := hyperve.ConnectHyperVEUnixWithContext(clientCtx, os.Args[1], &hyperve.ConnectionArgs{SkipGetEvents: true})
 	if err != nil {
 		fmt.Printf("Failed to connect: %v\n", err)
 		os.Exit(1)

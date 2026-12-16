@@ -15,8 +15,8 @@ var (
 	txtOutput  string
 	rootCmd    = &cobra.Command{
 		Use:   "generate-config",
-		Short: "generate-config - a simple tool to generate documentation for Incus",
-		Long:  "generate-config - a simple tool to generate documentation for Incus. It outputs a YAML and a Markdown file that contain the content of all `gendoc:generate` statements in the project.",
+		Short: "generate-config - a simple tool to generate documentation for HyperVE",
+		Long:  "generate-config - a simple tool to generate documentation for HyperVE. It outputs a YAML and a Markdown file that contain the content of all `gendoc:generate` statements in the project.",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if len(args) != 1 {

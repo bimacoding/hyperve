@@ -45,19 +45,19 @@ const (
 // Headers.
 const (
 	// HeaderForwardedAddress is the forwarded address field in request header.
-	HeaderForwardedAddress = "X-Incus-forwarded-address"
+	HeaderForwardedAddress = "X-HyperVE-forwarded-address"
 
 	// HeaderForwardedUsername is the forwarded username field in request header.
-	HeaderForwardedUsername = "X-Incus-forwarded-username"
+	HeaderForwardedUsername = "X-HyperVE-forwarded-username"
 
 	// HeaderForwardedProtocol is the forwarded protocol field in request header.
-	HeaderForwardedProtocol = "X-Incus-forwarded-protocol"
+	HeaderForwardedProtocol = "X-HyperVE-forwarded-protocol"
 
 	// HeaderForwardedClaims is the forwarded OIDC claims field (JSON) in request header.
-	HeaderForwardedClaims = "X-Incus-forwarded-claims"
+	HeaderForwardedClaims = "X-HyperVE-forwarded-claims"
 
 	// HeaderForwardedUnixIsRoot is the forwarded unix root user field in request header.
-	HeaderForwardedUnixIsRoot = "X-Incus-forwarded-unix-root"
+	HeaderForwardedUnixIsRoot = "X-HyperVE-forwarded-unix-root"
 )
 
 // ForwardedHeaders lists the headers carrying the requestor details between cluster members.

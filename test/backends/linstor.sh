@@ -2,34 +2,34 @@
 
 linstor_setup() {
     # shellcheck disable=2039,3043
-    local INCUS_DIR
+    local HYPERVE_DIR
 
-    INCUS_DIR=$1
+    HYPERVE_DIR=$1
 
-    echo "==> Setting up LINSTOR backend in ${INCUS_DIR}"
+    echo "==> Setting up LINSTOR backend in ${HYPERVE_DIR}"
 }
 
 linstor_preconfigure() {
     # shellcheck disable=2039,3043
-    local INCUS_DIR
+    local HYPERVE_DIR
 
-    INCUS_DIR=$1
+    HYPERVE_DIR=$1
 
-    incus config set storage.linstor.controller_connection "${INCUS_LINSTOR_CLUSTER}"
-    if [ -n "${INCUS_LINSTOR_LOCAL_SATELLITE:-}" ]; then
-        incus config set storage.linstor.satellite.name "${INCUS_LINSTOR_LOCAL_SATELLITE}"
+    hyperve config set storage.linstor.controller_connection "${HYPERVE_LINSTOR_CLUSTER}"
+    if [ -n "${HYPERVE_LINSTOR_LOCAL_SATELLITE:-}" ]; then
+        hyperve config set storage.linstor.satellite.name "${HYPERVE_LINSTOR_LOCAL_SATELLITE}"
     fi
 }
 
 linstor_configure() {
     # shellcheck disable=2039,3043
-    local INCUS_DIR
+    local HYPERVE_DIR
 
-    INCUS_DIR=$1
+    HYPERVE_DIR=$1
 
-    echo "==> Configuring LINSTOR backend in ${INCUS_DIR}"
+    echo "==> Configuring LINSTOR backend in ${HYPERVE_DIR}"
 
-    linstor_preconfigure "${INCUS_DIR}"
+    linstor_preconfigure "${HYPERVE_DIR}"
     driver_config="linstor.resource_group.place_count=1 volume.size=25MiB"
 
     if [ -n "${LINSTOR_PREFIX_OVERRIDE:-}" ]; then
@@ -37,15 +37,15 @@ linstor_configure() {
     fi
 
     # shellcheck disable=SC2086
-    incus storage create "incustest-$(basename "${INCUS_DIR}")" linstor ${driver_config}
-    incus profile device add default root disk path="/" pool="incustest-$(basename "${INCUS_DIR}")"
+    hyperve storage create "hypervetest-$(basename "${HYPERVE_DIR}")" linstor ${driver_config}
+    hyperve profile device add default root disk path="/" pool="hypervetest-$(basename "${HYPERVE_DIR}")"
 }
 
 linstor_teardown() {
     # shellcheck disable=2039,3043
-    local INCUS_DIR
+    local HYPERVE_DIR
 
-    INCUS_DIR=$1
+    HYPERVE_DIR=$1
 
-    echo "==> Tearing down LINSTOR backend in ${INCUS_DIR}"
+    echo "==> Tearing down LINSTOR backend in ${HYPERVE_DIR}"
 }

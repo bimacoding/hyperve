@@ -42,7 +42,7 @@ import (
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/sys/unix"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	internalInstance "github.com/lxc/incus/v7/internal/instance"
 	"github.com/lxc/incus/v7/internal/instancewriter"
 	"github.com/lxc/incus/v7/internal/jmap"
@@ -98,22 +98,22 @@ import (
 	"github.com/lxc/incus/v7/shared/util"
 )
 
-// incus-agent files
+// hyperve-agent files
 //
 //go:embed agent-loader/*
-var incusAgentLoader embed.FS
+var hyperveAgentLoader embed.FS
 
 // qemuSerialChardevName is used to communicate state with QEMU via QMP.
 const qemuSerialChardevName = "qemu_serial-chardev"
 
 // qemuDeviceIDPrefix used as part of the name given QEMU devices generated from user added devices.
-const qemuDeviceIDPrefix = "dev-incus_"
+const qemuDeviceIDPrefix = "dev-hyperve_"
 
 // qemuNetDevIDPrefix used as part of the name given QEMU netdevs generated from user added devices.
-const qemuNetDevIDPrefix = "incus_"
+const qemuNetDevIDPrefix = "hyperve_"
 
 // qemuBlockDevIDPrefix used as part of the name given QEMU blockdevs generated from user added devices.
-const qemuBlockDevIDPrefix = "incus_"
+const qemuBlockDevIDPrefix = "hyperve_"
 
 // qemuDiskMaxWriteZeroes caps guest write-zeroes requests so the I/O limits get to pace them.
 const qemuDiskMaxWriteZeroes = 64 * 1024 * 1024
@@ -128,7 +128,7 @@ const qemuMountTagMaxLength = 30
 const qemuMountTag9pMaxLength = 25
 
 // qemuMountTagPrefix is the prefix used for QEMU mount tags for directory shares.
-const qemuMountTagPrefix = "incus_"
+const qemuMountTagPrefix = "hyperve_"
 
 // qemuSparseUSBPorts is the amount of sparse USB ports for VMs.
 // 4 are reserved, and the other 4 can be used for any USB device.
@@ -2912,7 +2912,7 @@ func (d *qemu) start(stateful bool, op *operationlock.InstanceOperation) (err er
 
 	// SMBIOS only on x86_64 and aarch64.
 	if d.architectureSupportsUEFI(d.architecture) {
-		qemuArgs = append(qemuArgs, "-smbios", "type=2,manufacturer=LinuxContainers,product=Incus")
+		qemuArgs = append(qemuArgs, "-smbios", "type=2,manufacturer=LinuxContainers,product=HyperVE")
 
 		// We'll pass the values through a file to avoid needlessly long
 		// command line arguments and the values being visible in the process list.
@@ -3307,7 +3307,7 @@ func (d *qemu) start(stateful bool, op *operationlock.InstanceOperation) (err er
 		return err
 	}
 
-	// Set our default actions. Those can still be overridden in the event handler when Incus is running.
+	// Set our default actions. Those can still be overridden in the event handler when HyperVE is running.
 	actions := map[string]string{
 		"shutdown": "poweroff",
 		"reboot":   "reset",
@@ -3459,7 +3459,7 @@ func (d *qemu) setupSEV(fdFiles *[]*os.File) (*qemuSevOpts, error) {
 	// Write user's dh-cert and session-data to file descriptors.
 	var dhCertFD, sessionDataFD int
 	if d.expandedConfig["security.sev.session.dh"] != "" {
-		dhCert, err := os.CreateTemp("", "incus_sev_dh_cert_")
+		dhCert, err := os.CreateTemp("", "hyperve_sev_dh_cert_")
 		if err != nil {
 			return nil, err
 		}
@@ -3478,7 +3478,7 @@ func (d *qemu) setupSEV(fdFiles *[]*os.File) (*qemuSevOpts, error) {
 	}
 
 	if d.expandedConfig["security.sev.session.data"] != "" {
-		sessionData, err := os.CreateTemp("", "incus_sev_session_data_")
+		sessionData, err := os.CreateTemp("", "hyperve_sev_session_data_")
 		if err != nil {
 			return nil, err
 		}
@@ -3535,7 +3535,7 @@ func (d *qemu) getAgentConnectionInfo() (*agentAPI.API10Put, error) {
 
 	req := agentAPI.API10Put{
 		Certificate: string(d.state.Endpoints.NetworkCert().PublicKey()),
-		DevIncus:    util.IsTrueOrEmpty(d.expandedConfig["security.guestapi"]),
+		DevHyperVE:    util.IsTrueOrEmpty(d.expandedConfig["security.guestapi"]),
 		CID:         vsock.Host, // Always tell the agent to connect to the server using the Host Context ID to support nesting.
 		Port:        vsockaddr.Port,
 	}
@@ -3551,7 +3551,7 @@ func (d *qemu) advertiseVsockAddress() error {
 		return fmt.Errorf("Failed getting agent client handle: %w", err)
 	}
 
-	agentArgs := &incus.ConnectionArgs{
+	agentArgs := &hyperve.ConnectionArgs{
 		SkipGetEvents:   true,
 		SkipGetServer:   true,
 		MaxResponseSize: qemuAgentMaxResponseSize,
@@ -3560,7 +3560,7 @@ func (d *qemu) advertiseVsockAddress() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
-	agent, err := incus.ConnectIncusHTTPWithContext(ctx, agentArgs, client)
+	agent, err := hyperve.ConnectHyperVEHTTPWithContext(ctx, agentArgs, client)
 	if err != nil {
 		return fmt.Errorf("Failed connecting to the agent: %w", err)
 	}
@@ -3850,9 +3850,9 @@ func (d *qemu) setupNvram() error {
 							return fmt.Errorf("Invalid PEM certificate in %q: %w", k, err)
 						}
 
-						esl = append(esl, uefi.ESLNode{Entries: []uefi.ESLEntry{{Owner: uefi.IncusVendorGuid, Data: cert.Raw}}, Type: "x509"})
+						esl = append(esl, uefi.ESLNode{Entries: []uefi.ESLEntry{{Owner: uefi.HyperVEVendorGuid, Data: cert.Raw}}, Type: "x509"})
 					case "SIGNATURE":
-						eslNode := uefi.ESLNode{Entries: []uefi.ESLEntry{{Owner: uefi.IncusVendorGuid, Data: block.Bytes}}}
+						eslNode := uefi.ESLNode{Entries: []uefi.ESLEntry{{Owner: uefi.HyperVEVendorGuid, Data: block.Bytes}}}
 						switch len(block.Bytes) {
 						case 32:
 							eslNode.Type = "sha256"
@@ -4982,15 +4982,15 @@ func (d *qemu) generateConfigShare() error {
 	// Windows doesn't handle shares.
 	if guestOS != osinfo.Windows {
 		// Add the VM agent loader.
-		agentSrcPath, _ := exec.LookPath("incus-agent")
-		if util.PathExists(os.Getenv("INCUS_AGENT_PATH")) {
-			// Install incus-agent script (loads from agent share).
-			agentFile, err := incusAgentLoader.ReadFile("agent-loader/incus-agent-" + string(guestOS))
+		agentSrcPath, _ := exec.LookPath("hyperve-agent")
+		if util.PathExists(os.Getenv("HYPERVE_AGENT_PATH")) {
+			// Install hyperve-agent script (loads from agent share).
+			agentFile, err := hyperveAgentLoader.ReadFile("agent-loader/hyperve-agent-" + string(guestOS))
 			if err != nil {
 				return err
 			}
 
-			err = os.WriteFile(filepath.Join(configDrivePath, "incus-agent"), agentFile, 0o700)
+			err = os.WriteFile(filepath.Join(configDrivePath, "hyperve-agent"), agentFile, 0o700)
 			if err != nil {
 				return err
 			}
@@ -4999,7 +4999,7 @@ func (d *qemu) generateConfigShare() error {
 			_ = os.Remove(filepath.Join(configDrivePath, "lxd-agent"))
 			if guestOS != osinfo.NetBSD {
 				// NetBSD has a bug in its 9p driver when dealing with symbolic links.
-				err = os.Symlink("incus-agent", filepath.Join(configDrivePath, "lxd-agent"))
+				err = os.Symlink("hyperve-agent", filepath.Join(configDrivePath, "lxd-agent"))
 				if err != nil {
 					return err
 				}
@@ -5013,16 +5013,16 @@ func (d *qemu) generateConfigShare() error {
 
 			agentSrcInfo, err := os.Stat(agentSrcPath)
 			if err != nil {
-				return fmt.Errorf("Failed getting info for incus-agent source %q: %w", agentSrcPath, err)
+				return fmt.Errorf("Failed getting info for hyperve-agent source %q: %w", agentSrcPath, err)
 			}
 
-			agentInstallPath := filepath.Join(configDrivePath, "incus-agent")
+			agentInstallPath := filepath.Join(configDrivePath, "hyperve-agent")
 			agentNeedsInstall := true
 
 			if util.PathExists(agentInstallPath) {
 				agentInstallInfo, err := os.Stat(agentInstallPath)
 				if err != nil {
-					return fmt.Errorf("Failed getting info for existing incus-agent install %q: %w", agentInstallPath, err)
+					return fmt.Errorf("Failed getting info for existing hyperve-agent install %q: %w", agentInstallPath, err)
 				}
 
 				if agentInstallInfo.ModTime().Equal(agentSrcInfo.ModTime()) && agentInstallInfo.Size() == agentSrcInfo.Size() {
@@ -5033,7 +5033,7 @@ func (d *qemu) generateConfigShare() error {
 			// Only install the agent into config drive if the existing one is different to the source one.
 			// Otherwise we would end up copying it again and this can cause unnecessary snapshot usage.
 			if agentNeedsInstall {
-				d.logger.Debug("Installing incus-agent", logger.Ctx{"srcPath": agentSrcPath, "installPath": agentInstallPath})
+				d.logger.Debug("Installing hyperve-agent", logger.Ctx{"srcPath": agentSrcPath, "installPath": agentInstallPath})
 				err = internalUtil.FileCopy(agentSrcPath, agentInstallPath)
 				if err != nil {
 					return err
@@ -5052,23 +5052,23 @@ func (d *qemu) generateConfigShare() error {
 				// Ensure we copy the source file's timestamps so they can be used for comparison later.
 				err = os.Chtimes(agentInstallPath, agentSrcInfo.ModTime(), agentSrcInfo.ModTime())
 				if err != nil {
-					return fmt.Errorf("Failed setting incus-agent timestamps: %w", err)
+					return fmt.Errorf("Failed setting hyperve-agent timestamps: %w", err)
 				}
 			} else {
-				d.logger.Debug("Skipping incus-agent install as unchanged", logger.Ctx{"srcPath": agentSrcPath, "installPath": agentInstallPath})
+				d.logger.Debug("Skipping hyperve-agent install as unchanged", logger.Ctx{"srcPath": agentSrcPath, "installPath": agentInstallPath})
 			}
 
 			// Legacy support.
 			_ = os.Remove(filepath.Join(configDrivePath, "lxd-agent"))
 			if guestOS != osinfo.NetBSD {
 				// NetBSD has a bug in its 9p driver when dealing with symbolic links.
-				err = os.Symlink("incus-agent", filepath.Join(configDrivePath, "lxd-agent"))
+				err = os.Symlink("hyperve-agent", filepath.Join(configDrivePath, "lxd-agent"))
 				if err != nil {
 					return err
 				}
 			}
 		} else {
-			d.logger.Warn("incus-agent not found, skipping its inclusion in the VM config drive", logger.Ctx{"err": err})
+			d.logger.Warn("hyperve-agent not found, skipping its inclusion in the VM config drive", logger.Ctx{"err": err})
 		}
 	}
 
@@ -5101,32 +5101,32 @@ func (d *qemu) generateConfigShare() error {
 			return err
 		}
 
-		// rc.d service for incus-agent.
-		agentFile, err := incusAgentLoader.ReadFile("agent-loader/rc.d-freebsd/incus-agent")
+		// rc.d service for hyperve-agent.
+		agentFile, err := hyperveAgentLoader.ReadFile("agent-loader/rc.d-freebsd/hyperve-agent")
 		if err != nil {
 			return err
 		}
 
-		err = os.WriteFile(filepath.Join(configDrivePath, "rc.d", "incus-agent"), agentFile, 0o500)
+		err = os.WriteFile(filepath.Join(configDrivePath, "rc.d", "hyperve-agent"), agentFile, 0o500)
 		if err != nil {
 			return err
 		}
 
-		// Setup script for incus-agent that is executed by the incus-agent service before starting.
-		// The script sets up a temporary mount point, copies data from the mount (including incus-agent binary),
-		// and then unmounts it. It also ensures appropriate permissions for the Incus agent's runtime directory.
-		agentFile, err = incusAgentLoader.ReadFile("agent-loader/incus-agent-setup-freebsd")
+		// Setup script for hyperve-agent that is executed by the hyperve-agent service before starting.
+		// The script sets up a temporary mount point, copies data from the mount (including hyperve-agent binary),
+		// and then unmounts it. It also ensures appropriate permissions for the HyperVE agent's runtime directory.
+		agentFile, err = hyperveAgentLoader.ReadFile("agent-loader/hyperve-agent-setup-freebsd")
 		if err != nil {
 			return err
 		}
 
-		err = os.WriteFile(filepath.Join(configDrivePath, "incus-agent-setup"), agentFile, 0o500)
+		err = os.WriteFile(filepath.Join(configDrivePath, "hyperve-agent-setup"), agentFile, 0o500)
 		if err != nil {
 			return err
 		}
 
 		// Install script for manual installs.
-		agentFile, err = incusAgentLoader.ReadFile("agent-loader/install-freebsd.sh")
+		agentFile, err = hyperveAgentLoader.ReadFile("agent-loader/install-freebsd.sh")
 		if err != nil {
 			return err
 		}
@@ -5143,28 +5143,28 @@ func (d *qemu) generateConfigShare() error {
 			return err
 		}
 
-		// Systemd unit for incus-agent. It ensures the incus-agent is copied from the shared filesystem before it is
+		// Systemd unit for hyperve-agent. It ensures the hyperve-agent is copied from the shared filesystem before it is
 		// started. The service is triggered dynamically via udev rules when certain virtio-ports are detected,
 		// rather than being enabled at boot.
-		agentFile, err := incusAgentLoader.ReadFile("agent-loader/systemd/incus-agent.service")
+		agentFile, err := hyperveAgentLoader.ReadFile("agent-loader/systemd/hyperve-agent.service")
 		if err != nil {
 			return err
 		}
 
-		err = os.WriteFile(filepath.Join(configDrivePath, "systemd", "incus-agent.service"), agentFile, 0o400)
+		err = os.WriteFile(filepath.Join(configDrivePath, "systemd", "hyperve-agent.service"), agentFile, 0o400)
 		if err != nil {
 			return err
 		}
 
-		// Setup script for incus-agent that is executed by the incus-agent systemd unit before incus-agent is started.
-		// The script sets up a temporary mount point, copies data from the mount (including incus-agent binary),
-		// and then unmounts it. It also ensures appropriate permissions for the Incus agent's runtime directory.
-		agentFile, err = incusAgentLoader.ReadFile("agent-loader/incus-agent-setup-linux")
+		// Setup script for hyperve-agent that is executed by the hyperve-agent systemd unit before hyperve-agent is started.
+		// The script sets up a temporary mount point, copies data from the mount (including hyperve-agent binary),
+		// and then unmounts it. It also ensures appropriate permissions for the HyperVE agent's runtime directory.
+		agentFile, err = hyperveAgentLoader.ReadFile("agent-loader/hyperve-agent-setup-linux")
 		if err != nil {
 			return err
 		}
 
-		err = os.WriteFile(filepath.Join(configDrivePath, "systemd", "incus-agent-setup"), agentFile, 0o500)
+		err = os.WriteFile(filepath.Join(configDrivePath, "systemd", "hyperve-agent-setup"), agentFile, 0o500)
 		if err != nil {
 			return err
 		}
@@ -5174,19 +5174,19 @@ func (d *qemu) generateConfigShare() error {
 			return err
 		}
 
-		// Udev rules to start the incus-agent.service when QEMU serial devices (symlinks in virtio-ports) appear.
-		agentFile, err = incusAgentLoader.ReadFile("agent-loader/systemd/incus-agent.rules")
+		// Udev rules to start the hyperve-agent.service when QEMU serial devices (symlinks in virtio-ports) appear.
+		agentFile, err = hyperveAgentLoader.ReadFile("agent-loader/systemd/hyperve-agent.rules")
 		if err != nil {
 			return err
 		}
 
-		err = os.WriteFile(filepath.Join(configDrivePath, "udev", "99-incus-agent.rules"), agentFile, 0o400)
+		err = os.WriteFile(filepath.Join(configDrivePath, "udev", "99-hyperve-agent.rules"), agentFile, 0o400)
 		if err != nil {
 			return err
 		}
 
 		// Install script for manual installs.
-		agentFile, err = incusAgentLoader.ReadFile("agent-loader/install-linux.sh")
+		agentFile, err = hyperveAgentLoader.ReadFile("agent-loader/install-linux.sh")
 		if err != nil {
 			return err
 		}
@@ -5203,32 +5203,32 @@ func (d *qemu) generateConfigShare() error {
 			return err
 		}
 
-		// Launchd daemon for incus-agent.
-		agentFile, err := incusAgentLoader.ReadFile("agent-loader/launchd/org.linuxcontainers.incus.macos-agent.plist")
+		// Launchd daemon for hyperve-agent.
+		agentFile, err := hyperveAgentLoader.ReadFile("agent-loader/launchd/org.linuxcontainers.hyperve.macos-agent.plist")
 		if err != nil {
 			return err
 		}
 
-		err = os.WriteFile(filepath.Join(configDrivePath, "launchd", "org.linuxcontainers.incus.macos-agent.plist"), agentFile, 0o644)
+		err = os.WriteFile(filepath.Join(configDrivePath, "launchd", "org.linuxcontainers.hyperve.macos-agent.plist"), agentFile, 0o644)
 		if err != nil {
 			return err
 		}
 
-		// Setup script for incus-agent that is executed by launchd. For convenience, this script also
+		// Setup script for hyperve-agent that is executed by launchd. For convenience, this script also
 		// launches the agent. Because of Apple TCC, sh must be given full disk access in the relevant
 		// system settings page. Other than that, this agent behaves roughly the same as the Linux one.
-		agentFile, err = incusAgentLoader.ReadFile("agent-loader/incus-agent-setup-macos")
+		agentFile, err = hyperveAgentLoader.ReadFile("agent-loader/hyperve-agent-setup-macos")
 		if err != nil {
 			return err
 		}
 
-		err = os.WriteFile(filepath.Join(configDrivePath, "incus-agent-setup"), agentFile, 0o500)
+		err = os.WriteFile(filepath.Join(configDrivePath, "hyperve-agent-setup"), agentFile, 0o500)
 		if err != nil {
 			return err
 		}
 
 		// Install script for manual installs.
-		agentFile, err = incusAgentLoader.ReadFile("agent-loader/install-macos.sh")
+		agentFile, err = hyperveAgentLoader.ReadFile("agent-loader/install-macos.sh")
 		if err != nil {
 			return err
 		}
@@ -5245,32 +5245,32 @@ func (d *qemu) generateConfigShare() error {
 			return err
 		}
 
-		// rc.d service for incus-agent.
-		agentFile, err := incusAgentLoader.ReadFile("agent-loader/rc.d-netbsd/incus-agent")
+		// rc.d service for hyperve-agent.
+		agentFile, err := hyperveAgentLoader.ReadFile("agent-loader/rc.d-netbsd/hyperve-agent")
 		if err != nil {
 			return err
 		}
 
-		err = os.WriteFile(filepath.Join(configDrivePath, "rc.d", "incus-agent"), agentFile, 0o500)
+		err = os.WriteFile(filepath.Join(configDrivePath, "rc.d", "hyperve-agent"), agentFile, 0o500)
 		if err != nil {
 			return err
 		}
 
-		// Setup script for incus-agent that is executed by the incus-agent service before starting.
-		// The script sets up a temporary mount point, copies data from the mount (including incus-agent binary),
-		// and then unmounts it. It also ensures appropriate permissions for the Incus agent's runtime directory.
-		agentFile, err = incusAgentLoader.ReadFile("agent-loader/incus-agent-setup-netbsd")
+		// Setup script for hyperve-agent that is executed by the hyperve-agent service before starting.
+		// The script sets up a temporary mount point, copies data from the mount (including hyperve-agent binary),
+		// and then unmounts it. It also ensures appropriate permissions for the HyperVE agent's runtime directory.
+		agentFile, err = hyperveAgentLoader.ReadFile("agent-loader/hyperve-agent-setup-netbsd")
 		if err != nil {
 			return err
 		}
 
-		err = os.WriteFile(filepath.Join(configDrivePath, "incus-agent-setup"), agentFile, 0o500)
+		err = os.WriteFile(filepath.Join(configDrivePath, "hyperve-agent-setup"), agentFile, 0o500)
 		if err != nil {
 			return err
 		}
 
 		// Install script for manual installs.
-		agentFile, err = incusAgentLoader.ReadFile("agent-loader/install-netbsd.sh")
+		agentFile, err = hyperveAgentLoader.ReadFile("agent-loader/install-netbsd.sh")
 		if err != nil {
 			return err
 		}
@@ -5281,21 +5281,21 @@ func (d *qemu) generateConfigShare() error {
 		}
 
 	case osinfo.Windows:
-		// Setup script for incus-agent that is executed by Service Control Manager (SCM). Since by
+		// Setup script for hyperve-agent that is executed by Service Control Manager (SCM). Since by
 		// default Windows cannot run a PowerShell script as a service without the help of a third
 		// party, a bat file is used to then execute the PowerShell script doing the job.
-		agentFile, err := incusAgentLoader.ReadFile("agent-loader/incus-agent-setup.ps1")
+		agentFile, err := hyperveAgentLoader.ReadFile("agent-loader/hyperve-agent-setup.ps1")
 		if err != nil {
 			return err
 		}
 
-		err = os.WriteFile(filepath.Join(configDrivePath, "incus-agent-setup.ps1"), agentFile, 0o500)
+		err = os.WriteFile(filepath.Join(configDrivePath, "hyperve-agent-setup.ps1"), agentFile, 0o500)
 		if err != nil {
 			return err
 		}
 
 		// Install script for manual installs.
-		agentFile, err = incusAgentLoader.ReadFile("agent-loader/install.ps1")
+		agentFile, err = hyperveAgentLoader.ReadFile("agent-loader/install.ps1")
 		if err != nil {
 			return err
 		}
@@ -5369,8 +5369,8 @@ func (d *qemu) generateConfigShare() error {
 			}
 		}
 
-		// Writing the connection info the config drive allows the agent to start /dev/incus very
-		// early. This is important for systemd services which want or require /dev/incus/sock.
+		// Writing the connection info the config drive allows the agent to start /dev/hyperve very
+		// early. This is important for systemd services which want or require /dev/hyperve/sock.
 		connInfo, err := d.getAgentConnectionInfo()
 		if err != nil {
 			return err
@@ -5948,8 +5948,8 @@ func (d *qemu) generateQemuConfig(bs *qemuBootState, mountInfo *storagePools.Mou
 
 		conf = append(conf, qemuDriveConfig(&driveConfig9pOpts)...)
 
-		// Pass in the agents if INCUS_AGENT_PATH is set.
-		if util.PathExists(os.Getenv("INCUS_AGENT_PATH")) {
+		// Pass in the agents if HYPERVE_AGENT_PATH is set.
+		if util.PathExists(os.Getenv("HYPERVE_AGENT_PATH")) {
 			devBus, devAddr, multi = bus.allocate(busFunctionGroup9p)
 			driveConfig9pOpts := qemuDriveConfigOpts{
 				dev: qemuDevOpts{
@@ -5960,7 +5960,7 @@ func (d *qemu) generateQemuConfig(bs *qemuBootState, mountInfo *storagePools.Mou
 				},
 				name:     "agent",
 				protocol: "9p",
-				path:     os.Getenv("INCUS_AGENT_PATH"),
+				path:     os.Getenv("HYPERVE_AGENT_PATH"),
 			}
 
 			conf = append(conf, qemuDriveConfig(&driveConfig9pOpts)...)
@@ -7900,7 +7900,7 @@ func (d *qemu) addPCIDevConfig(conf *[]cfg.Section, bus *qemuBus, pciConfig []de
 		}
 	}
 
-	devBus, devAddr, multi := bus.allocate(fmt.Sprintf("incus_%s", devName))
+	devBus, devAddr, multi := bus.allocate(fmt.Sprintf("hyperve_%s", devName))
 	pciPhysicalOpts := qemuPCIPhysicalOpts{
 		dev: qemuDevOpts{
 			busName:       bus.name,
@@ -7966,7 +7966,7 @@ func (d *qemu) addGPUDevConfig(conf *[]cfg.Section, bus *qemuBus, gpuConfig []de
 		return true
 	}()
 
-	devBus, devAddr, multi := bus.allocate(fmt.Sprintf("incus_%s", devName))
+	devBus, devAddr, multi := bus.allocate(fmt.Sprintf("hyperve_%s", devName))
 	gpuDevPhysicalOpts := qemuGPUDevPhysicalOpts{
 		dev: qemuDevOpts{
 			busName:       bus.name,
@@ -8009,7 +8009,7 @@ func (d *qemu) addGPUDevConfig(conf *[]cfg.Section, bus *qemuBus, gpuConfig []de
 			// Match any VFs that are related to the GPU device (but not the GPU device itself).
 			if strings.HasPrefix(iommuSlotName, prefix) && iommuSlotName != pciSlotName {
 				// Add VF device without VGA mode to qemu config.
-				devBus, devAddr, multi := bus.allocate(fmt.Sprintf("incus_%s", devName))
+				devBus, devAddr, multi := bus.allocate(fmt.Sprintf("hyperve_%s", devName))
 				gpuDevPhysicalOpts := qemuGPUDevPhysicalOpts{
 					dev: qemuDevOpts{
 						busName:       bus.name,
@@ -9448,7 +9448,7 @@ func (d *qemu) Update(args db.InstanceArgs, userRequested bool) error {
 	reverter.Success()
 
 	if isRunning {
-		// Send devIncus notifications only for user.* key changes
+		// Send devHyperVE notifications only for user.* key changes
 		for _, key := range changedConfig {
 			if !strings.HasPrefix(key, "user.") {
 				continue
@@ -9460,7 +9460,7 @@ func (d *qemu) Update(args db.InstanceArgs, userRequested bool) error {
 				"value":     d.expandedConfig[key],
 			}
 
-			err = d.devIncusEventSend("config", msg)
+			err = d.devHyperVEEventSend("config", msg)
 			if err != nil {
 				return err
 			}
@@ -9474,7 +9474,7 @@ func (d *qemu) Update(args db.InstanceArgs, userRequested bool) error {
 				"config": m,
 			}
 
-			err = d.devIncusEventSend("device", msg)
+			err = d.devHyperVEEventSend("device", msg)
 			if err != nil {
 				return err
 			}
@@ -9487,7 +9487,7 @@ func (d *qemu) Update(args db.InstanceArgs, userRequested bool) error {
 				"config": m,
 			}
 
-			err = d.devIncusEventSend("device", msg)
+			err = d.devHyperVEEventSend("device", msg)
 			if err != nil {
 				return err
 			}
@@ -9500,7 +9500,7 @@ func (d *qemu) Update(args db.InstanceArgs, userRequested bool) error {
 				"config": m,
 			}
 
-			err = d.devIncusEventSend("device", msg)
+			err = d.devHyperVEEventSend("device", msg)
 			if err != nil {
 				return err
 			}
@@ -10163,7 +10163,7 @@ func (d *qemu) Export(metaWriter io.Writer, rootfsWriter io.Writer, properties m
 	}
 
 	// Write the new metadata.yaml.
-	tempDir, err := os.MkdirTemp("", "incus_metadata_")
+	tempDir, err := os.MkdirTemp("", "hyperve_metadata_")
 	if err != nil {
 		_ = metaTarWriter.Close()
 		d.logger.Error("Failed exporting instance", ctxMap)
@@ -10205,7 +10205,7 @@ func (d *qemu) Export(metaWriter io.Writer, rootfsWriter io.Writer, properties m
 	}
 
 	// Convert from raw to qcow2 and add to tarball.
-	tmpPath, err := os.MkdirTemp(internalUtil.VarPath("images"), "incus_export_")
+	tmpPath, err := os.MkdirTemp(internalUtil.VarPath("images"), "hyperve_export_")
 	if err != nil {
 		return nil, err
 	}
@@ -10520,7 +10520,7 @@ func (d *qemu) MigrateSend(args instance.MigrateSendArgs) error {
 			reverter.Add(func() { _ = linux.SetMountReadOnly(d.Path(), false) })
 		} else if !util.PathExists(d.localImageMetadataDir()) {
 			// Needed for upgrades, QEMU started by older versions keeps the metadata images open
-			// on the config volume. This can go away with Incus 8.0.
+			// on the config volume. This can go away with HyperVE 8.0.
 			d.logger.Warn("Failed making config volume read-only, syncing it instead", logger.Ctx{"err": err})
 
 			err = linux.SyncFS(d.Path())
@@ -13010,7 +13010,7 @@ func (d *qemu) Exec(req api.InstanceExecPost, stdin *os.File, stdout *os.File, s
 		return nil, err
 	}
 
-	agent, err := incus.ConnectIncusHTTP(&incus.ConnectionArgs{MaxResponseSize: qemuAgentMaxResponseSize}, client)
+	agent, err := hyperve.ConnectHyperVEHTTP(&hyperve.ConnectionArgs{MaxResponseSize: qemuAgentMaxResponseSize}, client)
 	if err != nil {
 		d.logger.Error("Failed to connect to the agent", logger.Ctx{"err": err})
 		return nil, errors.New("Failed to connect to the agent")
@@ -13037,7 +13037,7 @@ func (d *qemu) Exec(req api.InstanceExecPost, stdin *os.File, stdout *os.File, s
 		}
 	}
 
-	args := incus.InstanceExecArgs{
+	args := hyperve.InstanceExecArgs{
 		DataDone: dataDone,
 		Control:  controlHandler,
 	}
@@ -13476,7 +13476,7 @@ func (d *qemu) agentGetState() (*api.InstanceState, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
-	agent, err := incus.ConnectIncusHTTPWithContext(ctx, &incus.ConnectionArgs{MaxResponseSize: qemuAgentMaxResponseSize}, client)
+	agent, err := hyperve.ConnectHyperVEHTTPWithContext(ctx, &hyperve.ConnectionArgs{MaxResponseSize: qemuAgentMaxResponseSize}, client)
 	if err != nil {
 		return nil, fmt.Errorf("Failed connecting to agent: %w", err)
 	}
@@ -13918,7 +13918,7 @@ func (d *qemu) UpdateBackupFile() error {
 	return pool.UpdateInstanceBackupFile(d, true, nil)
 }
 
-func (d *qemu) devIncusEventSend(eventType string, eventMessage map[string]any) error {
+func (d *qemu) devHyperVEEventSend(eventType string, eventMessage map[string]any) error {
 	event := jmap.Map{}
 	event["type"] = eventType
 	event["timestamp"] = time.Now()
@@ -13934,7 +13934,7 @@ func (d *qemu) devIncusEventSend(eventType string, eventMessage map[string]any) 
 		return err
 	}
 
-	agentArgs := &incus.ConnectionArgs{
+	agentArgs := &hyperve.ConnectionArgs{
 		SkipGetEvents:   true,
 		SkipGetServer:   true,
 		MaxResponseSize: qemuAgentMaxResponseSize,
@@ -13943,7 +13943,7 @@ func (d *qemu) devIncusEventSend(eventType string, eventMessage map[string]any) 
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
-	agent, err := incus.ConnectIncusHTTPWithContext(ctx, agentArgs, client)
+	agent, err := hyperve.ConnectHyperVEHTTPWithContext(ctx, agentArgs, client)
 	if err != nil {
 		d.logger.Error("Failed to connect to the agent", logger.Ctx{"err": err})
 		return errors.New("Failed to connect to the agent")
@@ -14352,7 +14352,7 @@ func (d *qemu) getAgentMetrics() (*metrics.MetricSet, error) {
 		return nil, err
 	}
 
-	agentArgs := &incus.ConnectionArgs{
+	agentArgs := &hyperve.ConnectionArgs{
 		SkipGetEvents:   true,
 		SkipGetServer:   true,
 		MaxResponseSize: qemuAgentMaxResponseSize,
@@ -14361,7 +14361,7 @@ func (d *qemu) getAgentMetrics() (*metrics.MetricSet, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
-	agent, err := incus.ConnectIncusHTTPWithContext(ctx, agentArgs, client)
+	agent, err := hyperve.ConnectHyperVEHTTPWithContext(ctx, agentArgs, client)
 	if err != nil {
 		d.logger.Error("Failed to connect to the agent", logger.Ctx{"project": d.Project().Name, "instance": d.Name(), "err": err})
 		return nil, errors.New("Failed to connect to the agent")
@@ -14805,7 +14805,7 @@ func (d *qemu) ConsoleLog() (string, error) {
 	}
 
 	// The console isn't a ring buffer while a console session is attached (or being attached), or
-	// if the VM was started by an older Incus. Keep whatever was read and fall back to the log file.
+	// if the VM was started by an older HyperVE. Keep whatever was read and fall back to the log file.
 	logString, err := monitor.RingbufRead("console")
 	if err != nil && !errors.Is(err, qmp.ErrNotARingbuf) {
 		return "", err
@@ -15010,7 +15010,7 @@ func (d *qemu) CanLiveMigrate() bool {
 		}
 
 		// Ideally we'd just check for Version > 0 but that would prevent
-		// all migrations from older Incus versions that predate the introduction
+		// all migrations from older HyperVE versions that predate the introduction
 		// of the boot state recording. So instead rely on the machine type
 		// recording which is going to be present on those older versions too.
 		if bs.MachineType == "" {
@@ -15948,7 +15948,7 @@ func (d *qemu) ConnectNBDAllDisks(reuse bool) (net.Conn, func(), error) {
 		}
 	}
 
-	// Add an NBD export per disk, using the Incus device name as the export name.
+	// Add an NBD export per disk, using the HyperVE device name as the export name.
 	for _, target := range targets {
 		err = monitor.NBDBlockExportAdd(target.exportNode, target.deviceName, false, target.bitmapNode, target.bitmaps)
 		if err != nil {

@@ -1,6 +1,6 @@
 //go:build !linux
 
-package incus
+package hyperve
 
 import (
 	"fmt"

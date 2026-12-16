@@ -18,8 +18,8 @@ type message struct {
 }
 
 func main() {
-	output := flag.String("o", "po/incus.pot", "Output file")
-	packageName := flag.String("package-name", "incus", "Project-Id-Version header value")
+	output := flag.String("o", "po/hyperve.pot", "Output file")
+	packageName := flag.String("package-name", "hyperve", "Project-Id-Version header value")
 	bugsAddress := flag.String("msgid-bugs-address", "lxc-devel@lists.linuxcontainers.org", "Report-Msgid-Bugs-To header value")
 	flag.Parse()
 

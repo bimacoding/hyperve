@@ -782,7 +782,7 @@ definitions:
         x-go-package: github.com/lxc/incus/v7/shared/api
     ConfigMap:
         description: |-
-            ConfigMap type is used to hold incus config. In contrast to plain
+            ConfigMap type is used to hold hyperve config. In contrast to plain
             map[string]string it provides unmarshal methods for JSON and YAML, which
             gracefully handle numbers and bools.
         type: object
@@ -1069,7 +1069,7 @@ definitions:
         x-go-package: github.com/lxc/incus-os/incus-osd/api
     DevicesMap:
         description: |-
-            DevicesMap type is used to hold incus devices configurations. In contrast to
+            DevicesMap type is used to hold hyperve devices configurations. In contrast to
             plain map[string]map[string]string it provides unmarshal methods for JSON and
             YAML, which gracefully handle numbers and bools.
         type: object
@@ -4502,7 +4502,7 @@ definitions:
                     OVN logical router name
 
                     API extension: network_state_ovn_lr
-                example: incus-net1-lr
+                example: hyperve-net1-lr
                 type: string
                 x-go-name: LogicalRouter
             logical_switch:
@@ -4510,7 +4510,7 @@ definitions:
                     OVN logical switch name
 
                     API extension: network_state_ovn_ls
-                example: incus-net1-ls-int
+                example: hyperve-net1-ls-int
                 type: string
                 x-go-name: LogicalSwitch
             uplink_ipv4:
@@ -6613,7 +6613,7 @@ definitions:
                 x-go-name: Project
             server:
                 description: Server implementation name
-                example: incus
+                example: hyperve
                 type: string
                 x-go-name: Server
             server_clustered:
@@ -8897,7 +8897,7 @@ definitions:
                     the prior installed version.
                 type: string
                 x-go-name: NextBootVersion
-        title: SystemNextBootVersion defines a struct that is used to specify what version of IncusOS to boot the next time the system starts.
+        title: SystemNextBootVersion defines a struct that is used to specify what version of HyperVEOS to boot the next time the system starts.
         type: object
         x-go-package: github.com/lxc/incus-os/incus-osd/api
     SystemPower:
@@ -9474,7 +9474,7 @@ definitions:
             use:
                 type: string
                 x-go-name: Use
-        title: SystemStoragePoolVolume represents a single IncusOS-managed volume in a pool.
+        title: SystemStoragePoolVolume represents a single HyperVEOS-managed volume in a pool.
         type: object
         x-go-package: github.com/lxc/incus-os/incus-osd/api
     SystemStorageRootPartition:
@@ -9671,20 +9671,20 @@ definitions:
 info:
     contact:
         email: lxc-devel@lists.linuxcontainers.org
-        name: Incus upstream
+        name: HyperVE upstream
         url: https://github.com/lxc/incus
     description: |-
-        This is the REST API used by all Incus clients.
+        This is the REST API used by all HyperVE clients.
         Internal endpoints aren't included in this documentation.
 
-        The Incus API is available over both a local unix+http and remote https API.
+        The HyperVE API is available over both a local unix+http and remote https API.
         Authentication for local users relies on group membership and access to the unix socket.
         For remote users, the default authentication method is TLS client
         certificates.
     license:
         name: Apache-2.0
         url: https://www.apache.org/licenses/LICENSE-2.0
-    title: Incus external REST API
+    title: HyperVE external REST API
     version: "1.0"
 paths:
     /:
@@ -11090,33 +11090,33 @@ paths:
                     $ref: '#/definitions/ImagesPost'
                 - description: Push secret for server to server communication
                   in: header
-                  name: X-Incus-secret
+                  name: X-HyperVE-secret
                   type: string
                   x-example: RANDOM-STRING
                 - description: Expected fingerprint when pushing a raw image
                   in: header
-                  name: X-Incus-fingerprint
+                  name: X-HyperVE-fingerprint
                   type: string
                 - description: Aliases to create, URL encoded as repeated "alias" keys with optional "description" keys in the same order (a single plain alias name is also accepted)
                   in: header
-                  name: X-Incus-aliases
+                  name: X-HyperVE-aliases
                   type: string
                   x-example: alias=web&alias=db&description=Web+server&description=Database
                 - description: Descriptive properties (URL encoded)
                   in: header
-                  name: X-Incus-properties
+                  name: X-HyperVE-properties
                   type: string
                 - description: Whether the image is available to unauthenticated users
                   in: header
-                  name: X-Incus-public
+                  name: X-HyperVE-public
                   type: boolean
                 - description: Original filename of the image
                   in: header
-                  name: X-Incus-filename
+                  name: X-HyperVE-filename
                   type: string
                 - description: Profiles to apply, URL encoded as repeated "profile" keys (a single plain profile name is also accepted)
                   in: header
-                  name: X-Incus-profiles
+                  name: X-HyperVE-profiles
                   type: string
                   x-example: profile=default&profile=gpu
             produces:
@@ -13198,7 +13198,7 @@ paths:
                   x-example: default
                 - description: Perform recursive deletion
                   in: header
-                  name: X-Incus-force
+                  name: X-HyperVE-force
                   type: boolean
                   x-example: true
             produces:
@@ -13245,19 +13245,19 @@ paths:
                 "200":
                     description: Raw file or directory listing
                     headers:
-                        X-Incus-gid:
+                        X-HyperVE-gid:
                             description: File owner GID
                             type: integer
-                        X-Incus-mode:
+                        X-HyperVE-mode:
                             description: Mode mask
                             type: integer
-                        X-Incus-modified:
+                        X-HyperVE-modified:
                             description: Last modified date
                             type: string
-                        X-Incus-type:
+                        X-HyperVE-type:
                             description: Type of file (file, symlink or directory)
                             type: string
-                        X-Incus-uid:
+                        X-HyperVE-uid:
                             description: File owner UID
                             type: integer
                 "400":
@@ -13296,19 +13296,19 @@ paths:
                 "200":
                     description: Raw file or directory listing
                     headers:
-                        X-Incus-gid:
+                        X-HyperVE-gid:
                             description: File owner GID
                             type: integer
-                        X-Incus-mode:
+                        X-HyperVE-mode:
                             description: Mode mask
                             type: integer
-                        X-Incus-modified:
+                        X-HyperVE-modified:
                             description: Last modified date
                             type: string
-                        X-Incus-type:
+                        X-HyperVE-type:
                             description: Type of file (file, symlink or directory)
                             type: string
-                        X-Incus-uid:
+                        X-HyperVE-uid:
                             description: File owner UID
                             type: integer
                 "400":
@@ -13352,27 +13352,27 @@ paths:
                     type: string
                 - description: File owner UID
                   in: header
-                  name: X-Incus-uid
+                  name: X-HyperVE-uid
                   type: integer
                   x-example: 1000
                 - description: File owner GID
                   in: header
-                  name: X-Incus-gid
+                  name: X-HyperVE-gid
                   type: integer
                   x-example: 1000
                 - description: File mode
                   in: header
-                  name: X-Incus-mode
+                  name: X-HyperVE-mode
                   type: integer
                   x-example: 420
                 - description: Type of file (file, symlink or directory)
                   in: header
-                  name: X-Incus-type
+                  name: X-HyperVE-type
                   type: string
                   x-example: file
                 - description: Write mode (overwrite or append)
                   in: header
-                  name: X-Incus-write
+                  name: X-HyperVE-write
                   type: string
                   x-example: overwrite
             produces:
@@ -13919,7 +13919,7 @@ paths:
         get:
             description: |-
                 Upgrades the request to an NBD connection exposing the instance's root disk and dependent disks.
-                Each disk is exported under an NBD export named after its Incus device name.
+                Each disk is exported under an NBD export named after its HyperVE device name.
 
                 This is only available on running virtual machines. For stopped instances, access the disks
                 individually through the storage volume NBD endpoint.
@@ -14282,11 +14282,11 @@ paths:
                   x-example: default
                 - description: Raw UEFI variable attributes to set
                   in: header
-                  name: X-Incus-attributes
+                  name: X-HyperVE-attributes
                   type: integer
                 - description: Raw UEFI variable UNIX timestamp (in seconds) to set
                   in: header
-                  name: X-Incus-timestamp
+                  name: X-HyperVE-timestamp
                   type: integer
             produces:
                 - application/json
@@ -22798,7 +22798,7 @@ paths:
                   x-example: default
                 - description: Perform recursive deletion
                   in: header
-                  name: X-Incus-force
+                  name: X-HyperVE-force
                   type: boolean
                   x-example: true
             produces:
@@ -22855,19 +22855,19 @@ paths:
                 "200":
                     description: Raw file or directory listing
                     headers:
-                        X-Incus-gid:
+                        X-HyperVE-gid:
                             description: File owner GID
                             type: integer
-                        X-Incus-mode:
+                        X-HyperVE-mode:
                             description: Mode mask
                             type: integer
-                        X-Incus-modified:
+                        X-HyperVE-modified:
                             description: Last modified date
                             type: string
-                        X-Incus-type:
+                        X-HyperVE-type:
                             description: Type of file (file, symlink or directory)
                             type: string
-                        X-Incus-uid:
+                        X-HyperVE-uid:
                             description: File owner UID
                             type: integer
                 "400":
@@ -22916,19 +22916,19 @@ paths:
                 "200":
                     description: Raw file or directory listing
                     headers:
-                        X-Incus-gid:
+                        X-HyperVE-gid:
                             description: File owner GID
                             type: integer
-                        X-Incus-mode:
+                        X-HyperVE-mode:
                             description: Mode mask
                             type: integer
-                        X-Incus-modified:
+                        X-HyperVE-modified:
                             description: Last modified date
                             type: string
-                        X-Incus-type:
+                        X-HyperVE-type:
                             description: Type of file (file, symlink or directory)
                             type: string
-                        X-Incus-uid:
+                        X-HyperVE-uid:
                             description: File owner UID
                             type: integer
                 "400":
@@ -22982,27 +22982,27 @@ paths:
                     type: string
                 - description: File owner UID
                   in: header
-                  name: X-Incus-uid
+                  name: X-HyperVE-uid
                   type: integer
                   x-example: 1000
                 - description: File owner GID
                   in: header
-                  name: X-Incus-gid
+                  name: X-HyperVE-gid
                   type: integer
                   x-example: 1000
                 - description: File mode
                   in: header
-                  name: X-Incus-mode
+                  name: X-HyperVE-mode
                   type: integer
                   x-example: 420
                 - description: Type of file (file, symlink or directory)
                   in: header
-                  name: X-Incus-type
+                  name: X-HyperVE-type
                   type: string
                   x-example: file
                 - description: Write mode (overwrite or append)
                   in: header
-                  name: X-Incus-write
+                  name: X-HyperVE-write
                   type: string
                   x-example: overwrite
             produces:

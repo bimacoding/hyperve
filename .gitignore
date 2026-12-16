@@ -2,7 +2,7 @@
 po/*.mo
 po/catalogs/*.po.gz
 po/*.po~
-incus-*.tar.xz
+hyperve-*.tar.xz
 installers
 .vagrant
 *~
@@ -10,13 +10,13 @@ tags
 
 # Potential binaries
 cmd/fuidshift/fuidshift
-cmd/incus/incus
-cmd/lxc-to-incus/lxc-to-incus
-cmd/incus-agent/incus-agent
-cmd/incus-benchmark/incus-benchmark
-cmd/incus-migrate/incus-migrate
-cmd/incus-user/incus-user
-test/dev_incus-client/dev_incus-client
+cmd/hyperve/hyperve
+cmd/lxc-to-hyperve/lxc-to-hyperve
+cmd/hyperve-agent/hyperve-agent
+cmd/hyperve-benchmark/hyperve-benchmark
+cmd/hyperve-migrate/hyperve-migrate
+cmd/hyperve-user/hyperve-user
+test/dev_hyperve-client/dev_hyperve-client
 test/syscall/sysinfo/sysinfo
 test/mini-oidc/mini-oidc
 test/mini-oidc/user.data

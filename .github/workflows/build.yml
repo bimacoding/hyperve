@@ -23,7 +23,7 @@ jobs:
           - arm64
     runs-on:
       - self-hosted
-      - lxc-incus-build
+      - lxc-hyperve-build
       - arch-${{ matrix.architecture }}
 
     steps:
@@ -76,15 +76,15 @@ jobs:
             echo "CGO_LDFLAGS_ALLOW=(-Wl,-wrap,pthread_create)|(-Wl,-z,now)"
           } >> "$GITHUB_ENV"
 
-      - name: Build incusd and incus
+      - name: Build hyperved and hyperve
         run: |
           make
 
       - name: Collect binaries
         run: |
           mkdir -p build
-          cp "$(go env GOPATH)/bin/incusd" build/
-          cp "$(go env GOPATH)/bin/incus" build/
+          cp "$(go env GOPATH)/bin/hyperved" build/
+          cp "$(go env GOPATH)/bin/hyperve" build/
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7

@@ -4,26 +4,26 @@ export PATH="$GOPATH/bin:$PATH"
 # /tmp isn't mounted exec on most systems, so we can't actually start
 # containers that are created there.
 SRC_DIR="$(pwd)"
-INCUS_DIR="$(mktemp -d -p "$(pwd)")"
-chmod 777 "${INCUS_DIR}"
-INCUS_CONF="$(mktemp -d)"
-export SRC_DIR INCUS_DIR INCUS_CONF
-export INCUS_FUIDMAP_DIR="${INCUS_DIR}/fuidmap"
-mkdir -p "${INCUS_FUIDMAP_DIR}"
+HYPERVE_DIR="$(mktemp -d -p "$(pwd)")"
+chmod 777 "${HYPERVE_DIR}"
+HYPERVE_CONF="$(mktemp -d)"
+export SRC_DIR HYPERVE_DIR HYPERVE_CONF
+export HYPERVE_FUIDMAP_DIR="${HYPERVE_DIR}/fuidmap"
+mkdir -p "${HYPERVE_FUIDMAP_DIR}"
 BASEURL=https://127.0.0.1:18443
 RESULT=failure
 
 set -e
-if [ -n "$INCUS_DEBUG" ]; then
+if [ -n "$HYPERVE_DEBUG" ]; then
     set -x
     debug=--debug
 fi
 
-echo "==> Running the Incus testsuite"
+echo "==> Running the HyperVE testsuite"
 
 BASEURL=https://127.0.0.1:18443
 my_curl() {
-    curl -k -s --cert "${INCUS_CONF}/client.crt" --key "${INCUS_CONF}/client.key" "${@}"
+    curl -k -s --cert "${HYPERVE_CONF}/client.crt" --key "${HYPERVE_CONF}/client.key" "${@}"
 }
 
 wait_for() {
@@ -31,9 +31,9 @@ wait_for() {
     my_curl "$BASEURL$op/wait"
 }
 
-incus() {
+hyperve() {
     INJECTED=0
-    CMD="$(command -v incus)"
+    CMD="$(command -v hyperve)"
     for arg in "${@}"; do
         if [ "$arg" = "--" ]; then
             INJECTED=1
@@ -62,17 +62,17 @@ cleanup() {
 
     # kill the daemons which share our pgrp as parent
     mygrp="$(awk '{ print $5 }' /proc/self/stat)"
-    for p in $(pidof incus); do
+    for p in $(pidof hyperve); do
         pgrp="$(awk '{ print $5 }' "/proc/$p/stat")"
         if [ "$pgrp" = "$mygrp" ]; then
-            do_kill_incus "$p"
+            do_kill_hyperve "$p"
         fi
     done
 
     # Apparently we need to wait a while for everything to die
     sleep 3
-    rm -Rf "${INCUS_DIR}"
-    rm -Rf "${INCUS_CONF}"
+    rm -Rf "${HYPERVE_DIR}"
+    rm -Rf "${HYPERVE_CONF}"
 
     echo ""
     echo ""
@@ -81,40 +81,40 @@ cleanup() {
 
 trap cleanup EXIT HUP INT TERM
 
-if ! command -v incus > /dev/null; then
-    echo "==> Couldn't find incus" && false
+if ! command -v hyperve > /dev/null; then
+    echo "==> Couldn't find hyperve" && false
 fi
 
-spawn_incus() {
-    # INCUS_DIR is local here because since `inc` is actually a function, it
-    # overwrites the environment and we would lose INCUS_DIR's value otherwise.
-    local INCUS_DIR
+spawn_hyperve() {
+    # HYPERVE_DIR is local here because since `inc` is actually a function, it
+    # overwrites the environment and we would lose HYPERVE_DIR's value otherwise.
+    local HYPERVE_DIR
 
     addr=$1
-    incusdir=$2
+    hypervedir=$2
     shift
     shift
-    echo "==> Spawning incusd on $addr in $incusdir"
-    INCUS_DIR="$incusdir" incusd "${debug}" "${@}" > "$incusdir/incus.log" 2>&1 &
+    echo "==> Spawning hyperved on $addr in $hypervedir"
+    HYPERVE_DIR="$hypervedir" hyperved "${debug}" "${@}" > "$hypervedir/hyperve.log" 2>&1 &
 
-    echo "==> Confirming incusd on $addr is responsive"
-    INCUS_DIR="$incusdir" incus admin waitready
+    echo "==> Confirming hyperved on $addr is responsive"
+    HYPERVE_DIR="$hypervedir" hyperve admin waitready
 
     echo "==> Binding to network"
-    INCUS_DIR="$incusdir" incus config set core.https_address "$addr"
+    HYPERVE_DIR="$hypervedir" hyperve config set core.https_address "$addr"
 }
 
-spawn_incus 127.0.0.1:18443 "$INCUS_DIR"
+spawn_hyperve 127.0.0.1:18443 "$HYPERVE_DIR"
 
 ## tests go here
-if [ ! -e "$INCUS_TEST_IMAGE" ]; then
-    echo "Please define INCUS_TEST_IMAGE"
+if [ ! -e "$HYPERVE_TEST_IMAGE" ]; then
+    echo "Please define HYPERVE_TEST_IMAGE"
     false
 fi
-incus image import "$INCUS_TEST_IMAGE" --alias busybox
+hyperve image import "$HYPERVE_TEST_IMAGE" --alias busybox
 
-incus image list
-incus list
+hyperve image list
+hyperve list
 
 NUMCREATES=5
 createthread() {
@@ -123,7 +123,7 @@ createthread() {
         echo "createthread: starting loop $i out of $NUMCREATES"
         declare -a pids
         for j in $(seq 20); do
-            incus launch busybox "b.$i.$j" &
+            hyperve launch busybox "b.$i.$j" &
             pids[j]=$!
         done
         for j in $(seq 20); do
@@ -132,7 +132,7 @@ createthread() {
         done
         echo "createthread: deleting..."
         for j in $(seq 20); do
-            incus delete "b.$i.$j" &
+            hyperve delete "b.$i.$j" &
             pids[j]=$!
         done
         for j in $(seq 20); do
@@ -146,7 +146,7 @@ createthread() {
 listthread() {
     echo "listthread: I am $$"
     while true; do
-        incus list
+        hyperve list
         sleep 2s
     done
     exit 0
@@ -155,9 +155,9 @@ listthread() {
 configthread() {
     echo "configthread: I am $$"
     for i in $(seq 20); do
-        incus profile create "p$i"
-        incus profile set "p$i" limits.memory 100MiB
-        incus profile delete "p$i"
+        hyperve profile create "p$i"
+        hyperve profile set "p$i" limits.memory 100MiB
+        hyperve profile delete "p$i"
     done
     exit 0
 }
@@ -165,31 +165,31 @@ configthread() {
 disturbthread() {
     echo "disturbthread: I am $$"
     while true; do
-        incus profile create empty
-        incus init busybox disturb1
-        incus profile assign disturb1 empty
-        incus start disturb1
-        incus exec disturb1 -- ps -ef
-        incus stop disturb1 --force
-        incus delete disturb1
-        incus profile delete empty
+        hyperve profile create empty
+        hyperve init busybox disturb1
+        hyperve profile assign disturb1 empty
+        hyperve start disturb1
+        hyperve exec disturb1 -- ps -ef
+        hyperve stop disturb1 --force
+        hyperve delete disturb1
+        hyperve profile delete empty
     done
     exit 0
 }
 
 echo "Starting create thread"
-createthread 2>&1 | tee "$INCUS_DIR/createthread.out" &
+createthread 2>&1 | tee "$HYPERVE_DIR/createthread.out" &
 p1=$!
 
 echo "starting the disturb thread"
-disturbthread 2>&1 | tee "$INCUS_DIR/disturbthread.out" &
+disturbthread 2>&1 | tee "$HYPERVE_DIR/disturbthread.out" &
 pdisturb=$!
 
 echo "Starting list thread"
-listthread 2>&1 | tee "$INCUS_DIR/listthread.out" &
+listthread 2>&1 | tee "$HYPERVE_DIR/listthread.out" &
 p2=$!
 echo "Starting config thread"
-configthread 2>&1 | tee "$INCUS_DIR/configthread.out" &
+configthread 2>&1 | tee "$HYPERVE_DIR/configthread.out" &
 p3=$!
 
 # wait for listthread to finish

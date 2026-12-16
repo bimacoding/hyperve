@@ -1,7 +1,7 @@
 # Contribute to the documentation
 
-We want Incus to be as easy and straight-forward to use as possible.
-Therefore, we aim to provide documentation that contains the information that users need to work with Incus, that covers all common use cases, and that answers typical questions.
+We want HyperVE to be as easy and straight-forward to use as possible.
+Therefore, we aim to provide documentation that contains the information that users need to work with HyperVE, that covers all common use cases, and that answers typical questions.
 
 You can contribute to the documentation in various different ways.
 We appreciate your contributions!

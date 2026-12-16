@@ -19,7 +19,7 @@ import (
 	"github.com/flosch/pongo2/v6"
 	"github.com/google/uuid"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/internal/instance"
 	"github.com/lxc/incus/v7/internal/migration"
 	"github.com/lxc/incus/v7/internal/server/backup"
@@ -261,7 +261,7 @@ func lxcValidConfig(rawLxc string) error {
 
 // AllowedUnprivilegedOnlyMap checks that root user is not mapped into instance.
 func AllowedUnprivilegedOnlyMap(rawIdmap string) error {
-	rawMaps, err := idmap.NewSetFromIncusIDMap(rawIdmap)
+	rawMaps, err := idmap.NewSetFromHyperVEIDMap(rawIdmap)
 	if err != nil {
 		return err
 	}
@@ -636,10 +636,10 @@ func SuitableArchitectures(ctx context.Context, s *state.State, projectName stri
 			}
 
 			var err error
-			var remote incus.ImageServer
-			if slices.Contains([]string{"", "incus", "lxd"}, req.Source.Protocol) {
+			var remote hyperve.ImageServer
+			if slices.Contains([]string{"", "hyperve", "lxd"}, req.Source.Protocol) {
 				// Remote image server.
-				remote, err = incus.ConnectPublicIncus(req.Source.Server, &incus.ConnectionArgs{
+				remote, err = hyperve.ConnectPublicHyperVE(req.Source.Server, &hyperve.ConnectionArgs{
 					TLSServerCert: req.Source.Certificate,
 					UserAgent:     version.UserAgent,
 					Proxy:         s.Proxy,
@@ -653,7 +653,7 @@ func SuitableArchitectures(ctx context.Context, s *state.State, projectName stri
 				}
 			} else if req.Source.Protocol == "simplestreams" {
 				// Remote simplestreams image server.
-				remote, err = incus.ConnectSimpleStreams(req.Source.Server, &incus.ConnectionArgs{
+				remote, err = hyperve.ConnectSimpleStreams(req.Source.Server, &hyperve.ConnectionArgs{
 					TLSServerCert: req.Source.Certificate,
 					UserAgent:     version.UserAgent,
 					Proxy:         s.Proxy,
@@ -665,7 +665,7 @@ func SuitableArchitectures(ctx context.Context, s *state.State, projectName stri
 				}
 			} else if req.Source.Protocol == "oci" {
 				// Remote OCI registry.
-				remote, err = incus.ConnectOCI(req.Source.Server, &incus.ConnectionArgs{
+				remote, err = hyperve.ConnectOCI(req.Source.Server, &hyperve.ConnectionArgs{
 					TLSServerCert: req.Source.Certificate,
 					UserAgent:     version.UserAgent,
 					Proxy:         s.Proxy,

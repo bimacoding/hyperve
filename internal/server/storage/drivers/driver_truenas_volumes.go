@@ -138,9 +138,9 @@ func (d *truenas) CreateVolume(vol Volume, filler *VolumeFiller, op *operations.
 
 	var opts []string
 
-	// Add custom property incus:content_type which allows distinguishing between regular volumes, block_mode enabled volumes, and ISO volumes.
+	// Add custom property hyperve:content_type which allows distinguishing between regular volumes, block_mode enabled volumes, and ISO volumes.
 	if vol.volType == VolumeTypeCustom {
-		opts = append(opts, fmt.Sprintf("user-props=incus:content_type=%s", vol.contentType))
+		opts = append(opts, fmt.Sprintf("user-props=hyperve:content_type=%s", vol.contentType))
 	}
 
 	blockSize := vol.ExpandedConfig("truenas.blocksize")
@@ -472,8 +472,8 @@ func (d *truenas) createOrRefeshVolumeFromCopy(vol Volume, srcVol Volume, refres
 
 		// Note: user props aren't cloned, so we re-add the content_type if necessary
 		if vol.volType == VolumeTypeCustom {
-			// Add custom property incus:content_type which allows distinguishing between regular volumes, block_mode enabled volumes, and ISO volumes.
-			props := fmt.Sprintf("user-props=incus:content_type=%s", vol.contentType) // TODO: this needs to be better.
+			// Add custom property hyperve:content_type which allows distinguishing between regular volumes, block_mode enabled volumes, and ISO volumes.
+			props := fmt.Sprintf("user-props=hyperve:content_type=%s", vol.contentType) // TODO: this needs to be better.
 			err = d.setDatasetProperties(destDataset, props)
 			if err != nil {
 				return err
@@ -539,7 +539,7 @@ func (d *truenas) CreateVolumeFromCopy(vol Volume, srcVol Volume, copySnapshots 
 	return d.createOrRefeshVolumeFromCopy(vol, srcVol, false, copySnapshots, allowInconsistent, op) // not refreshing.
 }
 
-// CreateVolumeFromMigration creates a volume being sent via a migration. TODO: need to ensure that incus:content_type is copied.
+// CreateVolumeFromMigration creates a volume being sent via a migration. TODO: need to ensure that hyperve:content_type is copied.
 func (d *truenas) CreateVolumeFromMigration(vol Volume, conn io.ReadWriteCloser, volTargetArgs localMigration.VolumeTargetArgs, preFiller *VolumeFiller, op *operations.Operation) error {
 	if volTargetArgs.ClusterMoveSourceName != "" && volTargetArgs.StoragePool == "" {
 		d.logger.Debug("Detected migration between cluster members on the same storage pool")
@@ -927,9 +927,9 @@ func (d *truenas) ValidateVolume(vol Volume, removeUnknownKeys bool) error {
 	commonRules := d.commonVolumeRules()
 
 	// Disallow block.* settings for regular custom block volumes. These settings only make sense
-	// when using custom filesystem volumes. Incus will create the filesystem
+	// when using custom filesystem volumes. HyperVE will create the filesystem
 	// for these volumes, and use the mount options. When attaching a regular block volume to a VM,
-	// these are not mounted by Incus and therefore don't need these config keys.
+	// these are not mounted by HyperVE and therefore don't need these config keys.
 	if vol.IsVMBlock() || vol.volType == VolumeTypeCustom && vol.contentType == ContentTypeBlock {
 		delete(commonRules, "block.filesystem")
 		delete(commonRules, "block.mount_options")
@@ -1220,7 +1220,7 @@ func (d *truenas) ListVolumes() ([]Volume, error) {
 	_ = vols
 
 	/* from backend.ListUnknownVolumes
-	// Get a list of volumes on the storage pool. We only expect to get 1 volume per logical Incus volume.
+	// Get a list of volumes on the storage pool. We only expect to get 1 volume per logical HyperVE volume.
 	// So for VMs we only expect to get the block volume for a VM and not its filesystem one too. This way we
 	// can operate on the volume using the existing storage pool functions and let the pool then handle the
 	// associated filesystem volume as needed.
@@ -1232,7 +1232,7 @@ func (d *truenas) ListVolumes() ([]Volume, error) {
 	// However for custom block volumes it does not also end the volume name in zfsBlockVolSuffix (unlike the
 	// LVM and Ceph drivers), so we must also retrieve the dataset type here and look for "volume" types
 	// which also indicate this is a block volume.
-	out, err := d.runTool("list", "--no-headers", "-o", "name,incus:content_type", "-r", "-t", "volume", d.config["truenas.dataset"])
+	out, err := d.runTool("list", "--no-headers", "-o", "name,hyperve:content_type", "-r", "-t", "volume", d.config["truenas.dataset"])
 	if err != nil {
 		return nil, err
 	}
@@ -1248,7 +1248,7 @@ func (d *truenas) ListVolumes() ([]Volume, error) {
 		}
 
 		zfsVolName := parts[0]
-		incusContentType := parts[1]
+		hyperveContentType := parts[1]
 
 		var volType VolumeType
 		var volName string
@@ -1298,9 +1298,9 @@ func (d *truenas) ListVolumes() ([]Volume, error) {
 				v.config["block.filesystem"] = volFs
 			}
 
-			// Get correct content type from incus:content_type property.
-			if incusContentType != "-" {
-				v.contentType = ContentType(incusContentType)
+			// Get correct content type from hyperve:content_type property.
+			if hyperveContentType != "-" {
+				v.contentType = ContentType(hyperveContentType)
 			}
 
 			/*
@@ -1655,7 +1655,7 @@ func (d *truenas) CreateVolumeSnapshot(vol Volume, op *operations.Operation) err
 		/*
 			We want to ensure the current state is flushed to the server before snapping.
 
-			Although Incus will Freeze Instances and VMs before Snapshot, then perform a SyncFS on the rootfs,
+			Although HyperVE will Freeze Instances and VMs before Snapshot, then perform a SyncFS on the rootfs,
 			that is only when going via CreateInstanceSnapshot, ie a Custom Volume will miss out as that goes
 			via CreateCustomVolumeSnapshot, and there is no SyncFS.
 

@@ -4,7 +4,7 @@
 :maxdepth: 1
 
 daemon-behavior
-Debug Incus <debugging>
+Debug HyperVE <debugging>
 Requirements </requirements>
 Packaging recommendations </packaging>
 environment

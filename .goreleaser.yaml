@@ -1,67 +1,67 @@
 version: 2
 
 archives:
-  - id: incus
+  - id: hyperve
     ids:
-      - incus
+      - hyperve
     formats:
       - binary
     name_template: >-
       bin.
       {{- if eq .Os "darwin" }}macos
-      {{- else }}{{ .Os }}{{ end }}.incus.
+      {{- else }}{{ .Os }}{{ end }}.hyperve.
       {{- if eq .Arch "amd64" }}x86_64
       {{- else if eq .Arch "arm64" }}aarch64
       {{- else }}{{ .Arch }}{{ end }}
 
-  - id: incus-agent
+  - id: hyperve-agent
     ids:
-      - incus-agent
+      - hyperve-agent
     formats:
       - binary
     name_template: >-
       bin.
       {{- if eq .Os "darwin" }}macos
-      {{- else }}{{ .Os }}{{ end }}.incus-agent.
+      {{- else }}{{ .Os }}{{ end }}.hyperve-agent.
       {{- if eq .Arch "amd64" }}x86_64
       {{- else if eq .Arch "arm64" }}aarch64
       {{- else }}{{ .Arch }}{{ end }}
 
-  - id: incus-benchmark
+  - id: hyperve-benchmark
     ids:
-      - incus-benchmark
+      - hyperve-benchmark
     formats:
       - binary
     name_template: >-
       bin.
       {{- if eq .Os "darwin" }}macos
-      {{- else }}{{ .Os }}{{ end }}.incus-benchmark.
+      {{- else }}{{ .Os }}{{ end }}.hyperve-benchmark.
       {{- if eq .Arch "amd64" }}x86_64
       {{- else if eq .Arch "arm64" }}aarch64
       {{- else }}{{ .Arch }}{{ end }}
 
-  - id: incus-migrate
+  - id: hyperve-migrate
     ids:
-      - incus-migrate
+      - hyperve-migrate
     formats:
       - binary
     name_template: >-
       bin.
       {{- if eq .Os "darwin" }}macos
-      {{- else }}{{ .Os }}{{ end }}.incus-migrate.
+      {{- else }}{{ .Os }}{{ end }}.hyperve-migrate.
       {{- if eq .Arch "amd64" }}x86_64
       {{- else if eq .Arch "arm64" }}aarch64
       {{- else }}{{ .Arch }}{{ end }}
 
-  - id: incus-simplestreams
+  - id: hyperve-simplestreams
     ids:
-      - incus-simplestreams
+      - hyperve-simplestreams
     formats:
       - binary
     name_template: >-
       bin.
       {{- if eq .Os "darwin" }}macos
-      {{- else }}{{ .Os }}{{ end }}.incus-simplestreams.
+      {{- else }}{{ .Os }}{{ end }}.hyperve-simplestreams.
       {{- if eq .Arch "amd64" }}x86_64
       {{- else if eq .Arch "arm64" }}aarch64
       {{- else }}{{ .Arch }}{{ end }}
@@ -81,8 +81,8 @@ before:
     - make doc
 
 builds:
- - id: incus
-   main: ./cmd/incus
+ - id: hyperve
+   main: ./cmd/hyperve
    env:
     - CGO_ENABLED=0
    goos:
@@ -95,8 +95,8 @@ builds:
     - amd64
     - arm64
 
- - id: incus-agent
-   main: ./cmd/incus-agent
+ - id: hyperve-agent
+   main: ./cmd/hyperve-agent
    env:
     - CGO_ENABLED=0
    goos:
@@ -109,8 +109,8 @@ builds:
     - amd64
     - arm64
 
- - id: incus-benchmark
-   main: ./cmd/incus-benchmark
+ - id: hyperve-benchmark
+   main: ./cmd/hyperve-benchmark
    env:
     - CGO_ENABLED=0
    goos:
@@ -123,8 +123,8 @@ builds:
     - amd64
     - arm64
 
- - id: incus-migrate
-   main: ./cmd/incus-migrate
+ - id: hyperve-migrate
+   main: ./cmd/hyperve-migrate
    env:
     - CGO_ENABLED=0
    goos:
@@ -133,8 +133,8 @@ builds:
     - amd64
     - arm64
 
- - id: incus-simplestreams
-   main: ./cmd/incus-simplestreams
+ - id: hyperve-simplestreams
+   main: ./cmd/hyperve-simplestreams
    env:
     - CGO_ENABLED=0
    goos:
@@ -155,16 +155,16 @@ gomod:
 milestones:
   - repo:
       owner: lxc
-      name: incus
+      name: hyperve
     close: true
     fail_on_error: false
-    name_template: "incus-{{ .Env.INCUS_VERSION }}"
+    name_template: "hyperve-{{ .Env.HYPERVE_VERSION }}"
 
 release:
   github:
     owner: lxc
-    name: incus
-  name_template: "Incus {{ .Env.INCUS_VERSION }}"
+    name: hyperve
+  name_template: "HyperVE {{ .Env.HYPERVE_VERSION }}"
   extra_files:
     - glob: ./installers/*.msi
     - glob: ./installers/*.pkg
@@ -173,18 +173,18 @@ sboms:
   - id: archive
     artifacts: archive
     ids:
-    - incus
-    - incus-agent
-    - incus-benchmark
-    - incus-migrate
-    - incus-simplestreams
+    - hyperve
+    - hyperve-agent
+    - hyperve-benchmark
+    - hyperve-migrate
+    - hyperve-simplestreams
   - id: source
     artifacts: source
 
 source:
   enabled: true
   format: "tar.gz"
-  prefix_template: "{{ .ProjectName }}-{{ .Env.INCUS_VERSION }}/"
+  prefix_template: "{{ .ProjectName }}-{{ .Env.HYPERVE_VERSION }}/"
   files:
     - ".gitref"
     - "doc/html"

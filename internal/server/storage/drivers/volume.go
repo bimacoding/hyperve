@@ -31,8 +31,8 @@ import (
 	"github.com/lxc/incus/v7/shared/util"
 )
 
-// tmpVolSuffix Suffix to use for any temporary volumes created by Incus.
-const tmpVolSuffix = ".incustmp"
+// tmpVolSuffix Suffix to use for any temporary volumes created by HyperVE.
+const tmpVolSuffix = ".hypervetmp"
 
 // isoVolSuffix suffix used for iso content type volumes.
 const isoVolSuffix = ".iso"

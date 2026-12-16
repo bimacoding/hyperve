@@ -1,28 +1,28 @@
 test_fdleak() {
-    INCUS_FDLEAK_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
-    chmod +x "${INCUS_FDLEAK_DIR}"
-    spawn_incus "${INCUS_FDLEAK_DIR}" true
-    pid=$(cat "${INCUS_FDLEAK_DIR}/incus.pid")
+    HYPERVE_FDLEAK_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
+    chmod +x "${HYPERVE_FDLEAK_DIR}"
+    spawn_hyperve "${HYPERVE_FDLEAK_DIR}" true
+    pid=$(cat "${HYPERVE_FDLEAK_DIR}/hyperve.pid")
 
     beforefds=$(/bin/ls "/proc/${pid}/fd" | wc -l)
     (
         set -e
         # shellcheck disable=SC2034
-        INCUS_DIR=${INCUS_FDLEAK_DIR}
+        HYPERVE_DIR=${HYPERVE_FDLEAK_DIR}
 
         ensure_import_testimage
 
         for i in $(seq 5); do
-            incus init testimage "leaktest${i}"
-            incus info "leaktest${i}"
-            incus start "leaktest${i}"
-            incus exec "leaktest${i}" -- ps -ef
-            incus stop "leaktest${i}" --force
-            incus delete "leaktest${i}"
+            hyperve init testimage "leaktest${i}"
+            hyperve info "leaktest${i}"
+            hyperve start "leaktest${i}"
+            hyperve exec "leaktest${i}" -- ps -ef
+            hyperve stop "leaktest${i}" --force
+            hyperve delete "leaktest${i}"
         done
 
-        incus list
-        incus query /internal/debug/gc
+        hyperve list
+        hyperve query /internal/debug/gc
 
         exit 0
     )
@@ -48,5 +48,5 @@ test_fdleak() {
         false
     fi
 
-    kill_incus "${INCUS_FDLEAK_DIR}"
+    kill_hyperve "${HYPERVE_FDLEAK_DIR}"
 }

@@ -1,6 +1,6 @@
 test_clustering_instance_placement_scriptlet() {
     # shellcheck disable=2039,3043,SC2034
-    local INCUS_DIR
+    local HYPERVE_DIR
 
     setup_clustering_bridge
     prefix="inc$$"
@@ -8,44 +8,44 @@ test_clustering_instance_placement_scriptlet() {
 
     # The random storage backend is not supported in clustering tests,
     # since we need to have the same storage driver on all nodes, so use the driver chosen for the standalone pool.
-    poolDriver=$(incus storage show "$(incus profile device get default root pool)" | awk '/^driver:/ {print $2}')
+    poolDriver=$(hyperve storage show "$(hyperve profile device get default root pool)" | awk '/^driver:/ {print $2}')
 
     # Spawn first node
     setup_clustering_netns 1
-    INCUS_ONE_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
-    chmod +x "${INCUS_ONE_DIR}"
+    HYPERVE_ONE_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
+    chmod +x "${HYPERVE_ONE_DIR}"
     ns1="${prefix}1"
-    spawn_incus_and_bootstrap_cluster "${ns1}" "${bridge}" "${INCUS_ONE_DIR}" "${poolDriver}"
+    spawn_hyperve_and_bootstrap_cluster "${ns1}" "${bridge}" "${HYPERVE_ONE_DIR}" "${poolDriver}"
 
     # The state of the preseeded storage pool shows up as CREATED
-    INCUS_DIR="${INCUS_ONE_DIR}" incus storage list | grep data | grep -q CREATED
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve storage list | grep data | grep -q CREATED
 
     # Add a newline at the end of each line. YAML has weird rules.
-    cert=$(sed ':a;N;$!ba;s/\n/\n\n/g' "${INCUS_ONE_DIR}/cluster.crt")
+    cert=$(sed ':a;N;$!ba;s/\n/\n\n/g' "${HYPERVE_ONE_DIR}/cluster.crt")
 
     # Spawn a second node
     setup_clustering_netns 2
-    INCUS_TWO_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
-    chmod +x "${INCUS_TWO_DIR}"
+    HYPERVE_TWO_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
+    chmod +x "${HYPERVE_TWO_DIR}"
     ns2="${prefix}2"
-    spawn_incus_and_join_cluster "${ns2}" "${bridge}" "${cert}" 2 1 "${INCUS_TWO_DIR}" "${INCUS_ONE_DIR}" "${poolDriver}"
+    spawn_hyperve_and_join_cluster "${ns2}" "${bridge}" "${cert}" 2 1 "${HYPERVE_TWO_DIR}" "${HYPERVE_ONE_DIR}" "${poolDriver}"
 
     # Spawn a third node
     setup_clustering_netns 3
-    INCUS_THREE_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
-    chmod +x "${INCUS_THREE_DIR}"
+    HYPERVE_THREE_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
+    chmod +x "${HYPERVE_THREE_DIR}"
     ns3="${prefix}3"
-    spawn_incus_and_join_cluster "${ns3}" "${bridge}" "${cert}" 3 1 "${INCUS_THREE_DIR}" "${INCUS_ONE_DIR}" "${poolDriver}"
+    spawn_hyperve_and_join_cluster "${ns3}" "${bridge}" "${cert}" 3 1 "${HYPERVE_THREE_DIR}" "${HYPERVE_ONE_DIR}" "${poolDriver}"
 
-    INCUS_DIR="${INCUS_ONE_DIR}" ensure_import_testimage
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" ensure_import_testimage
 
     # Check only valid scriptlets are accepted.
-    ! incus config set instances.placement.scriptlet=foo || false
+    ! hyperve config set instances.placement.scriptlet=foo || false
 
     # Set basic instance placement scriptlet that logs member info and statically targets to 2nd node.
     # And by extension checks each of the scriptlet environment functions are callable.
     # Also checks that the instance_resources are provided as expected.
-    cat << EOF | incus config set instances.placement.scriptlet=-
+    cat << EOF | hyperve config set instances.placement.scriptlet=-
 def instance_placement(request, candidate_members):
         instance_resources = get_instance_resources()
         log_info("instance placement started: ", request, ", ", instance_resources)
@@ -107,44 +107,44 @@ EOF
     # Send each request to a different cluster member to test scriptlet replication to other members.
 
     # Create instance with limits set on instance to appease intance_resources checks.
-    INCUS_DIR="${INCUS_ONE_DIR}" incus init testimage c1 -c limits.memory=512MiB -c limits.cpu=1 -d root,size=200MiB
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve init testimage c1 -c limits.memory=512MiB -c limits.cpu=1 -d root,size=200MiB
 
     # Create instances with limits set on a profile to test expansion and to appease intance_resources checks.
-    INCUS_DIR="${INCUS_TWO_DIR}" incus profile create foo
-    INCUS_DIR="${INCUS_TWO_DIR}" incus profile show default | incus profile edit foo
-    INCUS_DIR="${INCUS_TWO_DIR}" incus profile set foo limits.cpu=1 limits.memory=512MiB
-    INCUS_DIR="${INCUS_TWO_DIR}" incus profile device set foo root size=200MiB
-    INCUS_DIR="${INCUS_TWO_DIR}" incus init testimage c2 -p foo
-    INCUS_DIR="${INCUS_THREE_DIR}" incus init testimage c3 -p foo
-    INCUS_DIR="${INCUS_ONE_DIR}" incus info c1 | grep -q "Location: node2"
-    INCUS_DIR="${INCUS_ONE_DIR}" incus info c2 | grep -q "Location: node2"
-    INCUS_DIR="${INCUS_ONE_DIR}" incus info c3 | grep -q "Location: node2"
-    INCUS_DIR="${INCUS_ONE_DIR}" incus delete -f c1 c2 c3
-    INCUS_DIR="${INCUS_ONE_DIR}" incus profile delete foo
+    HYPERVE_DIR="${HYPERVE_TWO_DIR}" hyperve profile create foo
+    HYPERVE_DIR="${HYPERVE_TWO_DIR}" hyperve profile show default | hyperve profile edit foo
+    HYPERVE_DIR="${HYPERVE_TWO_DIR}" hyperve profile set foo limits.cpu=1 limits.memory=512MiB
+    HYPERVE_DIR="${HYPERVE_TWO_DIR}" hyperve profile device set foo root size=200MiB
+    HYPERVE_DIR="${HYPERVE_TWO_DIR}" hyperve init testimage c2 -p foo
+    HYPERVE_DIR="${HYPERVE_THREE_DIR}" hyperve init testimage c3 -p foo
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve info c1 | grep -q "Location: node2"
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve info c2 | grep -q "Location: node2"
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve info c3 | grep -q "Location: node2"
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve delete -f c1 c2 c3
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve profile delete foo
 
     # Set instance placement scriptlet that returns an error and test instance creation fails.
-    cat << EOF | incus config set instances.placement.scriptlet=-
+    cat << EOF | hyperve config set instances.placement.scriptlet=-
 def instance_placement(request, candidate_members):
         log_error("instance placement not allowed") # Log placement error.
 
         fail("Instance not allowed") # Fail to prevent instance creation.
 EOF
 
-    ! INCUS_DIR="${INCUS_ONE_DIR}" incus init testimage c1 || false
+    ! HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve init testimage c1 || false
 
     # Set instance placement scriptlet containing runtime error in it and test instance creation fails.
-    cat << EOF | incus config set instances.placement.scriptlet=-
+    cat << EOF | hyperve config set instances.placement.scriptlet=-
 def instance_placement(request, candidate_members):
         log_info("Accessing invalid field ", candidate_members[4])
 
         return
 EOF
 
-    ! INCUS_DIR="${INCUS_ONE_DIR}" incus init testimage c1 || false
+    ! HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve init testimage c1 || false
 
     # Set instance placement scriptlet to one that sets an invalid cluster member target.
     # Confirm that we get a placement error.
-    cat << EOF | incus config set instances.placement.scriptlet=-
+    cat << EOF | hyperve config set instances.placement.scriptlet=-
 def instance_placement(request, candidate_members):
         # Set invalid member target.
         result = set_target("foo")
@@ -153,14 +153,14 @@ def instance_placement(request, candidate_members):
         return
 EOF
 
-    ! INCUS_DIR="${INCUS_ONE_DIR}" incus init testimage c1 -c cluster.evacuate=migrate || false
+    ! HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve init testimage c1 -c cluster.evacuate=migrate || false
 
     # Create an instance
-    incus config unset instances.placement.scriptlet
-    INCUS_DIR="${INCUS_ONE_DIR}" incus init testimage c1 -c cluster.evacuate=migrate --target node1
+    hyperve config unset instances.placement.scriptlet
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve init testimage c1 -c cluster.evacuate=migrate --target node1
 
     # Set basic instance placement scriptlet that statically targets to 3rd member.
-    cat << EOF | incus config set instances.placement.scriptlet=-
+    cat << EOF | hyperve config set instances.placement.scriptlet=-
 def instance_placement(request, candidate_members):
         log_info("instance placement started: ", request)
 
@@ -181,31 +181,31 @@ def instance_placement(request, candidate_members):
 EOF
 
     # Evacuate member with instance and check its moved to 2nd member.
-    INCUS_DIR="${INCUS_ONE_DIR}" incus cluster evacuate node1 --force
-    INCUS_DIR="${INCUS_ONE_DIR}" incus cluster show node1 | grep -q "status: Evacuated"
-    INCUS_DIR="${INCUS_ONE_DIR}" incus info c1 | grep -q "Location: node3"
-    INCUS_DIR="${INCUS_ONE_DIR}" incus delete -f c1
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve cluster evacuate node1 --force
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve cluster show node1 | grep -q "status: Evacuated"
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve info c1 | grep -q "Location: node3"
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve delete -f c1
 
     # Delete the storage pool
-    printf 'config: {}\ndevices: {}' | INCUS_DIR="${INCUS_ONE_DIR}" incus profile edit default
-    INCUS_DIR="${INCUS_ONE_DIR}" incus storage delete data
+    printf 'config: {}\ndevices: {}' | HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve profile edit default
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve storage delete data
 
     # Shut down cluster
-    INCUS_DIR="${INCUS_ONE_DIR}" incus admin shutdown
-    INCUS_DIR="${INCUS_TWO_DIR}" incus admin shutdown
-    INCUS_DIR="${INCUS_THREE_DIR}" incus admin shutdown
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve admin shutdown
+    HYPERVE_DIR="${HYPERVE_TWO_DIR}" hyperve admin shutdown
+    HYPERVE_DIR="${HYPERVE_THREE_DIR}" hyperve admin shutdown
     sleep 0.5
-    rm -f "${INCUS_ONE_DIR}/unix.socket"
-    rm -f "${INCUS_TWO_DIR}/unix.socket"
-    rm -f "${INCUS_THREE_DIR}/unix.socket"
+    rm -f "${HYPERVE_ONE_DIR}/unix.socket"
+    rm -f "${HYPERVE_TWO_DIR}/unix.socket"
+    rm -f "${HYPERVE_THREE_DIR}/unix.socket"
 
     teardown_clustering_netns
     teardown_clustering_bridge
 
-    kill_incus "${INCUS_ONE_DIR}"
-    kill_incus "${INCUS_TWO_DIR}"
-    kill_incus "${INCUS_THREE_DIR}"
+    kill_hyperve "${HYPERVE_ONE_DIR}"
+    kill_hyperve "${HYPERVE_TWO_DIR}"
+    kill_hyperve "${HYPERVE_THREE_DIR}"
 
     # shellcheck disable=SC2034
-    INCUS_NETNS=
+    HYPERVE_NETNS=
 }

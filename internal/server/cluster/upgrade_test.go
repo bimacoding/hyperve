@@ -61,7 +61,7 @@ func TestNotifyUpgradeCompleted(t *testing.T) {
 }
 
 // The task function checks if the node is out of date and runs whatever is in
-// INCUS_CLUSTER_UPDATE if so.
+// HYPERVE_CLUSTER_UPDATE if so.
 func TestMaybeUpdate_Upgrade(t *testing.T) {
 	s, cleanup := state.NewTestState(t)
 	defer cleanup()
@@ -125,8 +125,8 @@ func TestMaybeUpdate_NothingToDo(t *testing.T) {
 	s, cleanup := state.NewTestState(t)
 	defer cleanup()
 
-	_ = os.Setenv("INCUS_CLUSTER_UPDATE", script)
-	defer func() { _ = os.Unsetenv("INCUS_CLUSTER_UPDATE") }()
+	_ = os.Setenv("HYPERVE_CLUSTER_UPDATE", script)
+	defer func() { _ = os.Unsetenv("HYPERVE_CLUSTER_UPDATE") }()
 
 	var update bool
 	preUpdateCheck := options.PreUpdateCheck(func() (func() error, error) {

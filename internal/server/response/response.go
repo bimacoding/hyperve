@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	clusterRequest "github.com/lxc/incus/v7/internal/server/cluster/request"
 	"github.com/lxc/incus/v7/internal/server/request"
 	localUtil "github.com/lxc/incus/v7/internal/server/util"
@@ -38,8 +38,8 @@ type Response interface {
 	Code() int
 }
 
-// DevIncus response.
-type devIncusResponse struct {
+// DevHyperVE response.
+type devHyperVEResponse struct {
 	content     any
 	code        int
 	contentType string
@@ -47,7 +47,7 @@ type devIncusResponse struct {
 }
 
 // Render writes the response to the provided http.ResponseWriter.
-func (r *devIncusResponse) Render(w http.ResponseWriter) error {
+func (r *devHyperVEResponse) Render(w http.ResponseWriter) error {
 	var err error
 
 	if r.headers != nil {
@@ -80,7 +80,7 @@ func (r *devIncusResponse) Render(w http.ResponseWriter) error {
 	return nil
 }
 
-func (r *devIncusResponse) String() string {
+func (r *devHyperVEResponse) String() string {
 	if r.code == http.StatusOK {
 		return "success"
 	}
@@ -89,40 +89,40 @@ func (r *devIncusResponse) String() string {
 }
 
 // Code returns the HTTP code.
-func (r *devIncusResponse) Code() int {
+func (r *devHyperVEResponse) Code() int {
 	return r.code
 }
 
-// DevIncusErrorResponse returns an error response. If rawResponse is true, a api.ResponseRaw will be sent instead of a minimal devIncusResponse.
-func DevIncusErrorResponse(err error, rawResponse bool) Response {
+// DevHyperVEErrorResponse returns an error response. If rawResponse is true, a api.ResponseRaw will be sent instead of a minimal devHyperVEResponse.
+func DevHyperVEErrorResponse(err error, rawResponse bool) Response {
 	if rawResponse {
 		return SmartError(err)
 	}
 
 	code, ok := api.StatusErrorMatch(err)
 	if ok {
-		return &devIncusResponse{content: err.Error(), code: code, contentType: "raw"}
+		return &devHyperVEResponse{content: err.Error(), code: code, contentType: "raw"}
 	}
 
-	return &devIncusResponse{content: err.Error(), code: http.StatusInternalServerError, contentType: "raw"}
+	return &devHyperVEResponse{content: err.Error(), code: http.StatusInternalServerError, contentType: "raw"}
 }
 
-// DevIncusResponse represents a devIncusResponse. If rawResponse is true, a api.ResponseRaw will be sent instead of a minimal devIncusResponse.
-func DevIncusResponse(code int, content any, contentType string, rawResponse bool) Response {
+// DevHyperVEResponse represents a devHyperVEResponse. If rawResponse is true, a api.ResponseRaw will be sent instead of a minimal devHyperVEResponse.
+func DevHyperVEResponse(code int, content any, contentType string, rawResponse bool) Response {
 	if rawResponse {
 		return SyncResponse(true, content)
 	}
 
-	return &devIncusResponse{content: content, code: code, contentType: contentType}
+	return &devHyperVEResponse{content: content, code: code, contentType: contentType}
 }
 
-// DevIncusResponseHeaders returns a new devIncusResponse with headers.
-func DevIncusResponseHeaders(code int, content any, contentType string, rawResponse bool, headers map[string]string) Response {
+// DevHyperVEResponseHeaders returns a new devHyperVEResponse with headers.
+func DevHyperVEResponseHeaders(code int, content any, contentType string, rawResponse bool, headers map[string]string) Response {
 	if rawResponse {
 		return SyncResponseHeaders(true, content, headers)
 	}
 
-	return &devIncusResponse{content: content, code: code, contentType: contentType, headers: headers}
+	return &devHyperVEResponse{content: content, code: code, contentType: contentType, headers: headers}
 }
 
 // Sync response.
@@ -548,13 +548,13 @@ func (r *fileResponse) Code() int {
 }
 
 type forwardedResponse struct {
-	client  incus.InstanceServer
+	client  hyperve.InstanceServer
 	request *http.Request
 }
 
 // ForwardedResponse takes a request directed to a node and forwards it to
 // another node, writing back the response it gegs.
-func ForwardedResponse(client incus.InstanceServer, req *http.Request) Response {
+func ForwardedResponse(client hyperve.InstanceServer, req *http.Request) Response {
 	return &forwardedResponse{
 		client:  client,
 		request: req,
@@ -583,7 +583,7 @@ func (r *forwardedResponse) Render(w http.ResponseWriter) error {
 		forwarded.Header.Del("User-Agent")
 	}
 
-	forwarded.Header.Set("X-Incus-forwarded-host", r.request.Host)
+	forwarded.Header.Set("X-HyperVE-forwarded-host", r.request.Host)
 
 	httpClient, err := r.client.GetHTTPClient()
 	if err != nil {

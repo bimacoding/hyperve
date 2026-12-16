@@ -1,6 +1,6 @@
 # API extensions
 
-The changes below were introduced to the Incus API after the 1.0 API was finalized.
+The changes below were introduced to the HyperVE API after the 1.0 API was finalized.
 
 They are all backward compatible and can be detected by client tools by
 looking at the `api_extensions` field in `GET /1.0`.
@@ -9,7 +9,7 @@ looking at the `api_extensions` field in `GET /1.0`.
 
 A `storage.zfs_remove_snapshots` daemon configuration key was introduced.
 
-It's a Boolean that defaults to `false` and that when set to `true` instructs Incus
+It's a Boolean that defaults to `false` and that when set to `true` instructs HyperVE
 to remove any needed snapshot when attempting to restore another.
 
 This is needed as ZFS will only let you restore the latest snapshot.
@@ -18,10 +18,10 @@ This is needed as ZFS will only let you restore the latest snapshot.
 
 A `boot.host_shutdown_timeout` container configuration key was introduced.
 
-It's an integer which indicates how long Incus should wait for the container
+It's an integer which indicates how long HyperVE should wait for the container
 to stop before killing it.
 
-Its value is only used on clean Incus daemon shutdown. It defaults to 30s.
+Its value is only used on clean HyperVE daemon shutdown. It defaults to 30s.
 
 ## `container_stop_priority`
 
@@ -73,8 +73,8 @@ And adds support for the following HTTP header on PUT requests:
 
 * If-Match (ETag value retrieved through previous GET)
 
-This makes it possible to GET an Incus object, modify it and PUT it without
-risking to hit a race condition where Incus or another client modified the
+This makes it possible to GET an HyperVE object, modify it and PUT it without
+risking to hit a race condition where HyperVE or another client modified the
 object in the meantime.
 
 ## `patch`
@@ -89,7 +89,7 @@ Add support for USB hotplug.
 
 ## `https_allowed_credentials`
 
-To use Incus API with all Web Browsers (via SPAs) you must send credentials
+To use HyperVE API with all Web Browsers (via SPAs) you must send credentials
 (certificate) with each XHR (in order for this to happen, you should set
 [`withCredentials=true`](https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest/withCredentials)
 flag to each XHR Request).
@@ -106,8 +106,8 @@ Setting this property overrides the server default value (`images.compression_al
 
 ## `directory_manipulation`
 
-This allows for creating and listing directories via the Incus API, and exports
-the file type via the X-Incus-type header, which can be either `file` or
+This allows for creating and listing directories via the HyperVE API, and exports
+the file type via the X-HyperVE-type header, which can be either `file` or
 `directory` right now.
 
 ## `container_cpu_time`
@@ -116,9 +116,9 @@ This adds support for retrieving CPU time for a running container.
 
 ## `storage_zfs_use_refquota`
 
-Introduces a new server property `storage.zfs_use_refquota` which instructs Incus
+Introduces a new server property `storage.zfs_use_refquota` which instructs HyperVE
 to set the `refquota` property instead of `quota` when setting a size limit
-on a container. Incus will also then use `usedbydataset` in place of `used`
+on a container. HyperVE will also then use `usedbydataset` in place of `used`
 when being queried about disk utilization.
 
 This effectively controls whether disk usage by snapshots should be
@@ -132,7 +132,7 @@ options for the file system used by the LVM LV.
 
 ## `network`
 
-Network management API for Incus.
+Network management API for HyperVE.
 
 This includes:
 
@@ -214,11 +214,11 @@ Rules necessary for `dnsmasq` to work (DHCP/DNS) will always be applied if
 
 ## `network_routes`
 
-Introduces `ipv4.routes` and `ipv6.routes` which allow routing additional subnets to an Incus bridge.
+Introduces `ipv4.routes` and `ipv6.routes` which allow routing additional subnets to an HyperVE bridge.
 
 ## `storage`
 
-Storage management API for Incus.
+Storage management API for HyperVE.
 
 This includes:
 
@@ -250,7 +250,7 @@ Implements `DELETE` in `/1.0/containers/<name>/files`
 
 ## `file_append`
 
-Implements the `X-Incus-write` header which can be one of `overwrite` or `append`.
+Implements the `X-HyperVE-write` header which can be one of `overwrite` or `append`.
 
 ## `network_dhcp_expiry`
 
@@ -268,7 +268,7 @@ Introduces the ability to rename a thin pool name by setting `storage.thinpool_n
 
 This adds a new `vlan` property to `macvlan` network devices.
 
-When set, this will instruct Incus to attach to the specified VLAN. Incus
+When set, this will instruct HyperVE to attach to the specified VLAN. HyperVE
 will look for an existing interface for that VLAN on the host. If one
 can't be found it will create one itself and then use that as the
 macvlan parent.
@@ -279,12 +279,12 @@ Adds a new `aliases` field to `POST /1.0/images` allowing for aliases to
 be set at image creation/import time.
 
 This field can't be used when uploading an image file, because the request body is the file itself.
-Use the `X-Incus-aliases` header instead.
+Use the `X-HyperVE-aliases` header instead.
 
 ## `container_stateless_copy`
 
 This introduces a new `live` attribute in `POST /1.0/containers/<name>`.
-Setting it to `false` tells Incus not to attempt running state transfer.
+Setting it to `false` tells HyperVE not to attempt running state transfer.
 
 ## `container_only_migration`
 
@@ -350,21 +350,21 @@ UID/GID to use as the base.
 ## `file_symlinks`
 
 This adds support for transferring symlinks through the file API.
-X-Incus-type can now be `symlink` with the request content being the target path.
+X-HyperVE-type can now be `symlink` with the request content being the target path.
 
 ## `container_push_target`
 
 This adds the `target` field to `POST /1.0/containers/<name>` which can be
-used to have the source Incus host connect to the target during migration.
+used to have the source HyperVE host connect to the target during migration.
 
 ## `network_vlan_physical`
 
 Allows use of `vlan` property with `physical` network devices.
 
-When set, this will instruct Incus to attach to the specified VLAN on the `parent` interface.
-Incus will look for an existing interface for that `parent` and VLAN on the host.
+When set, this will instruct HyperVE to attach to the specified VLAN on the `parent` interface.
+HyperVE will look for an existing interface for that `parent` and VLAN on the host.
 If one can't be found it will create one itself.
-Then, Incus will directly attach this interface to the container.
+Then, HyperVE will directly attach this interface to the container.
 
 ## `storage_images_delete`
 
@@ -392,17 +392,17 @@ This adds the ability to specify the Ceph user.
 ## `instance_types`
 
 This adds the `instance_type` field to the container creation request.
-Its value is expanded to Incus resource limits.
+Its value is expanded to HyperVE resource limits.
 
 ## `storage_volatile_initial_source`
 
-This records the actual source passed to Incus during storage pool creation.
+This records the actual source passed to HyperVE during storage pool creation.
 
 ## `storage_ceph_force_osd_reuse`
 
 This introduces the `ceph.osd.force_reuse` property for the Ceph storage
-driver. When set to `true` Incus will reuse an OSD storage pool that is already in
-use by another Incus instance.
+driver. When set to `true` HyperVE will reuse an OSD storage pool that is already in
+use by another HyperVE instance.
 
 ## `storage_block_filesystem_btrfs`
 
@@ -411,7 +411,7 @@ and `xfs`.
 
 ## `resources`
 
-This adds support for querying an Incus daemon for the system resources it has
+This adds support for querying an HyperVE daemon for the system resources it has
 available.
 
 ## `kernel_limits`
@@ -431,11 +431,11 @@ This adds support for SR-IOV enabled network devices.
 
 This adds support to interact with the container console device and console log.
 
-## `restrict_dev_incus`
+## `restrict_dev_hyperve`
 
 A new `security.guestapi` container configuration key was introduced.
-The key controls whether the `/dev/incus` interface is made available to the container.
-If set to `false`, this effectively prevents the container from interacting with the Incus daemon.
+The key controls whether the `/dev/hyperve` interface is made available to the container.
+If set to `false`, this effectively prevents the container from interacting with the HyperVE daemon.
 
 ## `migration_pre_copy`
 
@@ -445,11 +445,11 @@ This adds support for optimized memory transfer during live migration.
 
 This adds support to use InfiniBand network devices.
 
-## `dev_incus_events`
+## `dev_hyperve_events`
 
-This adds a WebSocket API to the `/dev/incus` socket.
+This adds a WebSocket API to the `/dev/hyperve` socket.
 
-When connecting to `/1.0/events` over the `/dev/incus` socket, you will now be
+When connecting to `/1.0/events` over the `/dev/hyperve` socket, you will now be
 getting a stream of events over WebSocket.
 
 ## `proxy`
@@ -468,7 +468,7 @@ This makes it possible to retrieve symlinks using the file API.
 ## `network_leases`
 
 Adds a new `/1.0/networks/NAME/leases` API endpoint to query the lease database on
-bridges which run an Incus-managed DHCP server.
+bridges which run an HyperVE-managed DHCP server.
 
 ## `unix_device_hotplug`
 
@@ -485,7 +485,7 @@ Adds a `description` field to all operations.
 
 ## `clustering`
 
-Clustering API for Incus.
+Clustering API for HyperVE.
 
 This includes the following new endpoints (see [RESTful API](rest-api.md) for details):
 
@@ -550,16 +550,16 @@ The following existing endpoint has been modified:
 
 * `POST /1.0/containers` accepts the new source type `backup`
 
-## `dev_incus_images`
+## `dev_hyperve_images`
 
 Adds a `security.guestapi.images` configuration option for containers which
 controls the availability of a `/1.0/images/FINGERPRINT/export` API over
-`/dev/incus`. This can be used by a container running nested Incus to access raw
+`/dev/hyperve`. This can be used by a container running nested HyperVE to access raw
 images from the host.
 
 ## `container_local_cross_pool_handling`
 
-This enables copying or moving containers between storage pools on the same Incus
+This enables copying or moving containers between storage pools on the same HyperVE
 instance.
 
 ## `proxy_unix`
@@ -651,15 +651,15 @@ will be done via `iptables` instead of proxy devices.
 
 ## `network_nat_order`
 
-This introduces the `ipv4.nat.order` and `ipv6.nat.order` configuration keys for Incus bridges.
-Those keys control whether to put the Incus rules before or after any pre-existing rules in the chain.
+This introduces the `ipv4.nat.order` and `ipv6.nat.order` configuration keys for HyperVE bridges.
+Those keys control whether to put the HyperVE rules before or after any pre-existing rules in the chain.
 
 ## `container_full`
 
 This introduces a new `recursion=2` mode for `GET /1.0/containers` which allows for the retrieval of
 all container structs, including the state, snapshots and backup structs.
 
-This effectively allows for [`incus list`](incus_list.md) to get all it needs in one query.
+This effectively allows for [`hyperve list`](hyperve_list.md) to get all it needs in one query.
 
 ## `backup_compression`
 
@@ -705,7 +705,7 @@ attaching it to the container which requires write access.
 Add a new project API, supporting creation, update and deletion of projects.
 
 Projects can hold containers, profiles or images at this point and let
-you get a separate view of your Incus resources by switching to it.
+you get a separate view of your HyperVE resources by switching to it.
 
 ## `network_vxlan_ttl`
 
@@ -775,7 +775,7 @@ parts have to be used.
 
 Snapshots which are then created will be given an expiry date based on the
 expression. This expiry date, defined by `expires_at`, can be manually edited
-using the API or [`incus config edit`](incus_config_edit.md). Snapshots with a valid expiry date will be
+using the API or [`hyperve config edit`](hyperve_config_edit.md). Snapshots with a valid expiry date will be
 removed when the task in run. Expiry can be disabled by setting `expires_at` to
 an empty string or `0001-01-01T00:00:00Z` (zero time). This is the default if
 `snapshots.expiry` is not set.
@@ -835,7 +835,7 @@ This allows migrating storage volumes including their snapshots.
 
 ## `network_nat_address`
 
-This introduces the `ipv4.nat.address` and `ipv6.nat.address` configuration keys for Incus bridges.
+This introduces the `ipv4.nat.address` and `ipv6.nat.address` configuration keys for HyperVE bridges.
 Those keys control the source address used for outbound traffic from the bridge.
 
 ## `container_nic_routes`
@@ -846,18 +846,18 @@ This allows adding static routes on host to container's NIC.
 ## `cluster_internal_copy`
 
 This makes it possible to do a normal `POST /1.0/containers` to copy a
-container between cluster nodes with Incus internally detecting whether a
+container between cluster nodes with HyperVE internally detecting whether a
 migration is required.
 
 ## `seccomp_notify`
 
-If the kernel supports `seccomp`-based syscall interception Incus can be notified
-by a container that a registered syscall has been performed. Incus can then
+If the kernel supports `seccomp`-based syscall interception HyperVE can be notified
+by a container that a registered syscall has been performed. HyperVE can then
 decide to trigger various actions.
 
 ## `lxc_features`
 
-This introduces the `lxc_features` section output from the [`incus info`](incus_info.md) command
+This introduces the `lxc_features` section output from the [`hyperve info`](hyperve_info.md) command
 via the `GET /1.0` route. It outputs the result of checks for key features being present in the
 underlying LXC library.
 
@@ -907,7 +907,7 @@ Adds support for specifying `User`, `Group` and `Cwd` during `POST /1.0/containe
 ## `container_syscall_intercept`
 
 Adds the `security.syscalls.intercept.*` configuration keys to control
-what system calls will be intercepted by Incus and processed with
+what system calls will be intercepted by HyperVE and processed with
 elevated permissions.
 
 ## `container_disk_shift`
@@ -984,7 +984,7 @@ in the pool specified by `pool_name`.
 Adds the `security.syscalls.intercept.mount`,
 `security.syscalls.intercept.mount.allowed`, and
 `security.syscalls.intercept.mount.shift` configuration keys to control whether
-and how the `mount` system call will be intercepted by Incus and processed with
+and how the `mount` system call will be intercepted by HyperVE and processed with
 elevated permissions.
 
 ## `compression_squashfs`
@@ -1007,7 +1007,7 @@ redirect file-system mounts to their fuse implementation. To this end, set e.g.
 
 ## `container_disk_ceph`
 
-This allows for existing a Ceph RBD or CephFS to be directly connected to an Incus container.
+This allows for existing a Ceph RBD or CephFS to be directly connected to an HyperVE container.
 
 ## `virtual-machines`
 
@@ -1060,14 +1060,14 @@ Adds the `Firewall` property to the `ServerEnvironment` struct indicating the fi
 ## `storage_lvm_vg_force_reuse`
 
 Introduces the ability to create a storage pool from an existing non-empty volume group.
-This option should be used with care, as Incus can then not guarantee that volume name conflicts won't occur
-with non-Incus created volumes in the same volume group.
-This could also potentially lead to Incus deleting a non-Incus volume should name conflicts occur.
+This option should be used with care, as HyperVE can then not guarantee that volume name conflicts won't occur
+with non-HyperVE created volumes in the same volume group.
+This could also potentially lead to HyperVE deleting a non-HyperVE volume should name conflicts occur.
 
 ## `container_syscall_intercept_hugetlbfs`
 
 When mount syscall interception is enabled and `hugetlbfs` is specified as an
-allowed file system type Incus will mount a separate `hugetlbfs` instance for the
+allowed file system type HyperVE will mount a separate `hugetlbfs` instance for the
 container with the UID and GID mount options set to the container's root UID
 and GID. This ensures that processes in the container can use huge pages.
 
@@ -1399,7 +1399,7 @@ This introduces the `tpm` device type.
 
 ## `storage_zfs_clone_copy_rebase`
 
-This introduces `rebase` as a value for `zfs.clone_copy` causing Incus to
+This introduces `rebase` as a value for `zfs.clone_copy` causing HyperVE to
 track down any `image` dataset in the ancestry line and then perform
 send/receive on top of that.
 
@@ -1539,7 +1539,7 @@ to specify what cluster member to place a workload on or the ability to move a w
 
 ## `images_default_architecture`
 
-Adds new `images.default_architecture` global configuration key and matching per-project key which lets user tell Incus
+Adds new `images.default_architecture` global configuration key and matching per-project key which lets user tell HyperVE
 what architecture to go with when no specific one is specified as part of the image request.
 
 ## `network_ovn_acl_defaults`
@@ -1565,7 +1565,7 @@ specifying the default behavior for unmatched traffic.
 
 ## `warnings`
 
-Warning API for Incus.
+Warning API for HyperVE.
 
 This includes the following endpoints (see  [Restful API](rest-api.md) for details):
 
@@ -1591,7 +1591,7 @@ Adds an editable description to the cluster members.
 
 ## `server_trusted_proxy`
 
-This introduces support for `core.https_trusted_proxy` which has Incus
+This introduces support for `core.https_trusted_proxy` which has HyperVE
 parse a HAProxy style connection header on such connections and if
 present, will rewrite the request's source address to that provided by
 the proxy server.
@@ -1608,7 +1608,7 @@ This adds support for copy/move custom storage volumes between projects.
 ## `server_instance_driver_operational`
 
 This modifies the `driver` output for the `/1.0` endpoint to only include drivers which are actually supported and
-operational on the server (as opposed to being included in Incus but not operational on the server).
+operational on the server (as opposed to being included in HyperVE but not operational on the server).
 
 ## `server_supported_storage_drivers`
 
@@ -1629,13 +1629,13 @@ It also adds the configuration keys `cluster.evacuate` and `volatile.evacuate.or
 
 ## `network_ovn_nat_address`
 
-This introduces the `ipv4.nat.address` and `ipv6.nat.address` configuration keys for Incus `ovn` networks.
+This introduces the `ipv4.nat.address` and `ipv6.nat.address` configuration keys for HyperVE `ovn` networks.
 Those keys control the source address used for outbound traffic from the OVN virtual network.
 These keys can only be specified when the OVN network's uplink network has `ovn.ingress_mode=routed`.
 
 ## `network_bgp`
 
-This introduces support for Incus acting as a BGP router to advertise
+This introduces support for HyperVE acting as a BGP router to advertise
 routes to `bridge` and `ovn` networks.
 
 This comes with the addition to global configuration of:
@@ -1675,7 +1675,7 @@ This adds the received and sent errors as well as inbound and outbound dropped p
 
 ## `metrics`
 
-This adds metrics to Incus. It returns metrics of running instances using the OpenMetrics format.
+This adds metrics to HyperVE. It returns metrics of running instances using the OpenMetrics format.
 
 This includes the following endpoints:
 
@@ -1701,7 +1701,7 @@ within containers.
 
 ## `network_dns`
 
-Introduces a built-in DNS server and zones API to provide DNS records for Incus instances.
+Introduces a built-in DNS server and zones API to provide DNS records for HyperVE instances.
 
 This introduces the following server configuration key:
 
@@ -1748,14 +1748,14 @@ This adds a new `cloud-init` configuration key namespace which contains the foll
 * `cloud-init.user-data`
 * `cloud-init.network-config`
 
- It also adds a new endpoint `/1.0/devices` to `/dev/incus` which shows an instance's devices.
+ It also adds a new endpoint `/1.0/devices` to `/dev/hyperve` which shows an instance's devices.
 
 ## `network_dns_nat`
 
 This introduces `network.nat` as a configuration option on network zones (DNS).
 
 It defaults to the current behavior of generating records for all
-instances NICs but if set to `false`, it will instruct Incus to only
+instances NICs but if set to `false`, it will instruct HyperVE to only
 generate records for externally reachable addresses.
 
 ## `database_leader`
@@ -1792,7 +1792,7 @@ all instance structs, including the state, snapshots and backup structs.
 ## `qemu_metrics`
 
 This adds a new `security.agent.metrics` Boolean which defaults to `true`.
-When set to `false`, it doesn't connect to the `incus-agent` for metrics and other state information, but relies on stats from QEMU.
+When set to `false`, it doesn't connect to the `hyperve-agent` for metrics and other state information, but relies on stats from QEMU.
 
 ## `gpu_mig_uuid`
 
@@ -1867,7 +1867,7 @@ Introduces a new `zfs.blocksize` property for ZFS storage volumes which allows t
 
 ## `metrics_cpu_seconds`
 
-This is used to detect whether Incus was fixed to output used CPU time in seconds rather than as milliseconds.
+This is used to detect whether HyperVE was fixed to output used CPU time in seconds rather than as milliseconds.
 
 ## `instance_snapshot_never`
 
@@ -1891,7 +1891,7 @@ This adds support for `event-hub` cluster member role and the `ServerEventMode` 
 
 ## `agent_nic_config`
 
-If set to `true`, on VM start-up the `incus-agent` will apply NIC configuration to change the names and MTU of the instance NIC
+If set to `true`, on VM start-up the `hyperve-agent` will apply NIC configuration to change the names and MTU of the instance NIC
 devices.
 
 ## `projects_restricted_intercept`
@@ -1979,11 +1979,11 @@ IP addresses that can be forwarded to one or more internal IP(s) inside their re
 
 ## `vsock_api`
 
-This introduces a bidirectional `vsock` interface which allows the `incus-agent` and the Incus server to communicate better.
+This introduces a bidirectional `vsock` interface which allows the `hyperve-agent` and the HyperVE server to communicate better.
 
 ## `instance_ready_state`
 
-This introduces a new `Ready` state for instances which can be set using `/dev/incus`.
+This introduces a new `Ready` state for instances which can be set using `/dev/hyperve`.
 
 ## `network_bgp_holdtime`
 
@@ -1995,7 +1995,7 @@ This introduces the ability to list storage volumes from all projects.
 
 ## `metrics_memory_oom_total`
 
-This introduces a new `incus_memory_OOM_kills_total` metric to the `/1.0/metrics` API.
+This introduces a new `hyperve_memory_OOM_kills_total` metric to the `/1.0/metrics` API.
 It reports the number of times the out of memory killer (`OOM`) has been triggered.
 
 ## `storage_buckets`
@@ -2007,7 +2007,7 @@ This introduces the storage bucket API. It allows the management of S3 object st
 This updates the storage bucket API to return initial admin credentials at bucket creation time.
 
 ## `metrics_cpu_effective_total`
-This introduces a new `incus_cpu_effective_total` metric to the `/1.0/metrics` API.
+This introduces a new `hyperve_cpu_effective_total` metric to the `/1.0/metrics` API.
 It reports the total number of effective CPUs.
 
 ## `projects_networks_restricted_access`
@@ -2112,13 +2112,13 @@ Adds `GET /1.0/cluster/members/<member>/state` API endpoint and associated `Clus
 
 ## `instances_placement_scriptlet`
 
-Adds support for a Starlark scriptlet to be provided to Incus to allow customized logic that controls placement of new instances in a cluster.
+Adds support for a Starlark scriptlet to be provided to HyperVE to allow customized logic that controls placement of new instances in a cluster.
 
-The Starlark scriptlet is provided to Incus via the new global configuration option `instances.placement.scriptlet`.
+The Starlark scriptlet is provided to HyperVE via the new global configuration option `instances.placement.scriptlet`.
 
 ## `storage_pool_source_wipe`
 Adds support for a `source.wipe` Boolean on the storage pool, indicating
-that Incus should wipe partition headers off the requested disk rather
+that HyperVE should wipe partition headers off the requested disk rather
 than potentially fail due to pre-existing file systems.
 
 ## `zfs_block_mode`
@@ -2215,10 +2215,10 @@ This introduces:
 ## `security_csm`
 Introduce a new `security.csm` configuration key to control the use of
 `CSM` (Compatibility Support Module) to allow legacy operating systems to
-be run in Incus VMs.
+be run in HyperVE VMs.
 
 ## `instances_rebuild`
-This extension adds the ability to rebuild an instance with the same origin image, alternate image or as empty. A new `POST /1.0/instances/<name>/rebuild?project=<project>` API endpoint has been added as well as a new CLI command [`incus rebuild`](incus_rebuild.md).
+This extension adds the ability to rebuild an instance with the same origin image, alternate image or as empty. A new `POST /1.0/instances/<name>/rebuild?project=<project>` API endpoint has been added as well as a new CLI command [`hyperve rebuild`](hyperve_rebuild.md).
 
 ## `numa_cpu_placement`
 This adds the possibility to place a set of CPUs in a desired set of NUMA nodes.
@@ -2230,12 +2230,12 @@ This adds the following new configuration key:
 ## `custom_volume_iso`
 This adds the possibility to import ISO images as custom storage volumes.
 
-This adds the `--type` flag to [`incus storage volume import`](incus_storage_volume_import.md).
+This adds the `--type` flag to [`hyperve storage volume import`](hyperve_storage_volume_import.md).
 
 ## `network_allocations`
-This adds the possibility to list an Incus deployment's network allocations.
+This adds the possibility to list an HyperVE deployment's network allocations.
 
-Through the [`incus network list-allocations`](incus_network_list-allocations.md) command and the `--project <PROJECT> | --all-projects` flags,
+Through the [`hyperve network list-allocations`](hyperve_network_list-allocations.md) command and the `--project <PROJECT> | --all-projects` flags,
 you can list all the used IP addresses, hardware addresses (for instances), resource URIs and whether it uses NAT for
 each `instance`, `network`, `network forward` and `network load-balancer`.
 
@@ -2257,7 +2257,7 @@ Adds the `GET /1.0/metadata/configuration` API endpoint to retrieve the generate
 
 ## `syslog_socket`
 
-This introduces a syslog socket that can receive syslog formatted log messages. These can be viewed in the events API and `incus monitor`, and can be forwarded to Loki. To enable this feature, set `core.syslog_socket` to `true`.
+This introduces a syslog socket that can receive syslog formatted log messages. These can be viewed in the events API and `hyperve monitor`, and can be forwarded to Loki. To enable this feature, set `core.syslog_socket` to `true`.
 
 ## `event_lifecycle_name_and_project`
 
@@ -2296,7 +2296,7 @@ Calling `POST /1.0/storage-pools/<pool>/custom/<volume>?target=<target>` will mo
 This introduces a new `io.bus` property to disk devices which can be used to override the bus the disk is attached to.
 
 ## `storage_cephfs_create_missing`
-This introduces the configuration keys `cephfs.create_missing`, `cephfs.osd_pg_num`, `cephfs.meta_pool` and `cephfs.osd_pool` to be used when adding a `cephfs` storage pool to instruct Incus to create the necessary entities for the storage pool, if they do not exist.
+This introduces the configuration keys `cephfs.create_missing`, `cephfs.osd_pg_num`, `cephfs.meta_pool` and `cephfs.osd_pool` to be used when adding a `cephfs` storage pool to instruct HyperVE to create the necessary entities for the storage pool, if they do not exist.
 
 ## `instance_move_config`
 
@@ -2403,7 +2403,7 @@ Feature has been added, to make it possible to distinguish between devices with 
 
 This adds `balanced` as a new value for `limits.cpu.nodes`.
 
-When set to `balanced`, Incus will attempt to select the least busy NUMA
+When set to `balanced`, HyperVE will attempt to select the least busy NUMA
 node at startup time for the instance, trying to keep the load spread
 across NUMA nodes on the system.
 
@@ -2669,12 +2669,12 @@ This adds support to take screenshots of the current VGA console of a VM.
 
 ## `image_import_alias`
 
-Adds a new `X-Incus-aliases` HTTP header to set aliases while uploading an image.
+Adds a new `X-HyperVE-aliases` HTTP header to set aliases while uploading an image.
 The header only sets alias names. Descriptions were added later by `image_import_alias_description`.
 
 ## `authorization_scriptlet`
 
-This adds the ability to define a scriptlet in a new configuration key, `authorization.scriptlet`, managing authorization on the Incus cluster.
+This adds the ability to define a scriptlet in a new configuration key, `authorization.scriptlet`, managing authorization on the HyperVE cluster.
 
 ## `console_force`
 
@@ -2721,7 +2721,7 @@ This extends the API filtering mechanism to all API collections.
 
 ## `acme_dns01`
 
-Adds support for `DNS-01` challenge to the Incus ACME support for certificate generation.
+Adds support for `DNS-01` challenge to the HyperVE ACME support for certificate generation.
 
 ## `security_iommu`
 
@@ -2892,7 +2892,7 @@ configure the Out Of Memory score for the container or virtual-machine.
 ## `backup_override_config`
 
 This adds support for overriding both configuration and devices during
-backup import by using the `X-Incus-config` and `X-Incus-devices` HTTP
+backup import by using the `X-HyperVE-config` and `X-HyperVE-devices` HTTP
 headers.
 
 ## `network_ovn_tunnels`
@@ -2909,7 +2909,7 @@ This introduces a new `attached` property to USB devices describing whether they
 
 ## `backup_iso`
 
-This allows to backup ISO custom volumes by simply copying them. It enables exporting ISO volumes with `incus storage volume export` and get an ISO back.
+This allows to backup ISO custom volumes by simply copying them. It enables exporting ISO volumes with `hyperve storage volume export` and get an ISO back.
 
 ## `instance_systemd_credentials`
 
@@ -2948,7 +2948,7 @@ As well as a matching `StorageBucketFull` struct.
 ## `device_pci_firmware`
 
 This extension introduces a new boolean `firmware` option for PCI devices.
-When set to `false`, Incus tells QEMU to disable the ROM-BAR (`rombar=0`) for the device.
+When set to `false`, HyperVE tells QEMU to disable the ROM-BAR (`rombar=0`) for the device.
 
 ## `resources_serial`
 
@@ -2964,11 +2964,11 @@ This adds support for running virtual machines from `QCOW2` images. Support is c
 
 ## `oidc_allowed_subnets`
 
-This indicates support by Incus for the custom `incus.allowed_subnets` OIDC claim.
+This indicates support by HyperVE for the custom `hyperve.allowed_subnets` OIDC claim.
 
 ## `file_delete_force`
 
-This adds a new `X-Incus-force` HTTP header that when set to `true` allows for recursive deletion of instance or custom volume files.
+This adds a new `X-HyperVE-force` HTTP header that when set to `true` allows for recursive deletion of instance or custom volume files.
 
 ## `nic_sriov_select_ext`
 
@@ -3024,7 +3024,7 @@ the client to authorize.
 
 ## `lvmcluster_remove_snapshots`
 
-It is a Boolean that defaults to `false`. When set to `true`, it instructs Incus
+It is a Boolean that defaults to `false`. When set to `true`, it instructs HyperVE
 to remove any required snapshots when attempting to restore another snapshot.
 
 This is necessary because `lvmcluster` only allows restoring the latest snapshot.
@@ -3066,7 +3066,7 @@ This adds a few new APIs for storage volumes and instances:
 * `DELETE /1.0/storage-pools/POOL/volumes/TYPE/VOLUME/bitmaps/NAME`
 * `POST /1.0/instances/NAME/bitmaps`
 
-This introduces the ability to get a raw `NBD` connection to an Incus block storage volume.
+This introduces the ability to get a raw `NBD` connection to an HyperVE block storage volume.
 It also allows interacting with dirty bitmaps on those volumes which can then be used as the basis for incremental backups.
 The instance level endpoint allows for consistent bitmap creation across the VM and its dependent volumes.
 
@@ -3119,7 +3119,7 @@ Those can be used to provide a TPM platform CA certificate.
 
 When set, new TPM devices will be getting an Endorsement Key that's
 signed by that CA. This can be used to validate that the VM is in fact
-running in the expected Incus environment, providing a root of trust for
+running in the expected HyperVE environment, providing a root of trust for
 those TPM devices.
 
 ## `linstor_raw`
@@ -3168,7 +3168,7 @@ access to all disks attached to the VM.
 This adds the `bgp.ipv4.instances` and `bgp.ipv6.instances` configuration
 keys to managed bridge networks.
 
-When enabled, Incus advertises a `/32` (IPv4) or `/128` (IPv6) route over
+When enabled, HyperVE advertises a `/32` (IPv4) or `/128` (IPv6) route over
 BGP for each running instance connected to the network, withdrawing it
 again when the instance stops.
 
@@ -3278,10 +3278,10 @@ and port inside of the instance.
 
 For containers, the connection is established directly by the server from
 within the container's network namespace. For virtual machines, the request
-is forwarded to the `incus-agent` which then handles the connection, this
+is forwarded to the `hyperve-agent` which then handles the connection, this
 is controlled by the new `port-forward` agent feature.
 
-A matching `incus port-forward` command is added to the client, providing
+A matching `hyperve port-forward` command is added to the client, providing
 a local TCP listener which forwards every connection to the instance.
 
 ## `unix_block_limits`
@@ -3484,10 +3484,10 @@ attached change project.
 
 This adds cluster member metrics to the `/1.0/metrics` endpoint:
 
-* `incus_cluster_member` with the member's architecture and failure domain
-* `incus_cluster_member_status` with one sample per possible status
-* `incus_cluster_member_role` with one sample per role held
-* `incus_cluster_member_group` with one sample per group the member belongs to
+* `hyperve_cluster_member` with the member's architecture and failure domain
+* `hyperve_cluster_member_status` with one sample per possible status
+* `hyperve_cluster_member_role` with one sample per role held
+* `hyperve_cluster_member_group` with one sample per group the member belongs to
 
 ## `instance_security_tags`
 
@@ -3522,7 +3522,7 @@ state, holding `bytes_read`, `bytes_written`, `reads_completed` and
 
 These are only populated for virtual machines, using the block I/O
 statistics reported by QEMU. Containers do not report them because cgroup
-I/O accounting is keyed by host block device rather than by Incus device
+I/O accounting is keyed by host block device rather than by HyperVE device
 name, and a container's root file system and custom volumes routinely share
 a single host block device, making per-device attribution impossible.
 
@@ -3532,7 +3532,7 @@ Adds a `tpm` section to the instance state, listing every `tpm` device along
 with its endorsement keys, each with a type, size, SHA-256 fingerprint and
 PEM encoded public key.
 
-The endorsement keys are only known for TPM devices provisioned by Incus, that is
+The endorsement keys are only known for TPM devices provisioned by HyperVE, that is
 when `instances.tpm.platform_cert` was set at the time the device was first started.
 
 ## `ovn_nic_security_filtering`
@@ -3566,8 +3566,8 @@ Allows `ipv4.nat.address` and `ipv6.nat.address` on an `ovn` network whose uplin
 
 This adds support for OIDC providers that issue opaque (non-JWT) access tokens.
 
-When the access token isn't a JWT, Incus verifies the ID token instead, checking that it was issued by the configured issuer for the configured client ID.
-Clients send the ID token alongside the opaque access token through the `X-Incus-OIDC-idtoken` header.
+When the access token isn't a JWT, HyperVE verifies the ID token instead, checking that it was issued by the configured issuer for the configured client ID.
+Clients send the ID token alongside the opaque access token through the `X-HyperVE-OIDC-idtoken` header.
 
 ## `certificate_ca_trust`
 
@@ -3656,7 +3656,7 @@ The `parent` of an OVN network can now be a network of the default project share
 
 Adds a `keep_paused` field to `POST /1.0/instances/{name}` for live migrations to another server.
 When set, the instance is left paused on the source once the target runs it, rather than resumed.
-It can then be deleted, as `incus move` does, or resumed like any paused instance.
+It can then be deleted, as `hyperve move` does, or resumed like any paused instance.
 ## `nic_routed_acls`
 
 This adds support for network ACLs on `routed` NICs, through the `security.acls`, `security.acls.default.ingress.action`,
@@ -3674,7 +3674,7 @@ For both, the new `boot.kernel.cmdline` configuration key overrides the kernel c
 
 Adds a `backup` source type to `POST /1.0/storage-pools/{poolName}/volumes/custom`, which has the server download a custom volume backup and import it.
 The backup source is described by `source.backup`, with `type` set to `url` and the HTTP or HTTPS URL to fetch in `url`.
-This is exposed as `incus storage volume import-url`.
+This is exposed as `hyperve storage volume import-url`.
 
 This also adds the `restricted.backups.servers` project option, the list of servers a restricted project may import backups from.
 
@@ -3685,13 +3685,13 @@ For block volumes, `usage.total` is the actual size of the snapshot.
 
 ## `backup_import_copy`
 
-This adds the `X-Incus-copy` HTTP header to instance backup import.
+This adds the `X-HyperVE-copy` HTTP header to instance backup import.
 When set to `true`, the volatile keys (such as `volatile.uuid` and MAC addresses) are reset and the `copy` template trigger is applied, like an instance copy.
 Without it, importing a backup whose `volatile.uuid` is already used by another instance is rejected.
 
 ## `image_import_alias_description`
 
-Adds alias descriptions to the `X-Incus-aliases` header used when uploading an image.
+Adds alias descriptions to the `X-HyperVE-aliases` header used when uploading an image.
 
 The header value is URL encoded, with one `alias` key per alias and one `description` key per description.
 Descriptions are matched to aliases in order: the first `description` goes with the first `alias`, and so on.

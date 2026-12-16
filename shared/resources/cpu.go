@@ -219,7 +219,7 @@ func getCPUdmi() (string, string, error) {
 	return "", "", errors.New("No DMI table found")
 }
 
-// GetCPU returns a filled api.ResourcesCPU struct ready for use by Incus.
+// GetCPU returns a filled api.ResourcesCPU struct ready for use by HyperVE.
 func GetCPU() (*api.ResourcesCPU, error) {
 	cpu := api.ResourcesCPU{}
 

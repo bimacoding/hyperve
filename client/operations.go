@@ -1,4 +1,4 @@
-package incus
+package hyperve
 
 import (
 	"context"
@@ -15,11 +15,11 @@ import (
 	"github.com/lxc/incus/v7/shared/api"
 )
 
-// The Operation type represents an ongoing Incus operation (asynchronous processing).
+// The Operation type represents an ongoing HyperVE operation (asynchronous processing).
 type operation struct {
 	api.Operation
 
-	r            *ProtocolIncus
+	r            *ProtocolHyperVE
 	listener     *EventListener
 	handlerReady bool
 	handlerLock  sync.Mutex
@@ -89,7 +89,7 @@ func (op *operation) AddHandler(function func(api.Operation)) (*EventTarget, err
 	return target, nil
 }
 
-// Cancel will request that Incus cancels the operation (if supported).
+// Cancel will request that HyperVE cancels the operation (if supported).
 func (op *operation) Cancel() error {
 	return op.r.DeleteOperation(op.ID)
 }
@@ -476,7 +476,7 @@ func (op *operation) setupListener() error {
 	return nil
 }
 
-// The remoteOperation type represents an ongoing Incus operation between two servers.
+// The remoteOperation type represents an ongoing HyperVE operation between two servers.
 type remoteOperation struct {
 	targetOp Operation
 

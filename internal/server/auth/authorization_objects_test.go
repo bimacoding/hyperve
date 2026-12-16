@@ -99,7 +99,7 @@ func (s *objectSuite) TestObjectProject() {
 func (s *objectSuite) TestObjectServer() {
 	s.Assert().NotPanics(func() {
 		o := ObjectServer()
-		s.Equal("server:incus", string(o))
+		s.Equal("server:hyperve", string(o))
 	})
 }
 
@@ -148,8 +148,8 @@ func (s *objectSuite) TestObjectFromString() {
 		err error
 	}{
 		{
-			in:  "server:incus",
-			out: Object("server:incus"),
+			in:  "server:hyperve",
+			out: Object("server:hyperve"),
 		},
 		{
 			in:  "certificate:weaowiejfoiawefpajewfpoawjfepojawef",
@@ -176,8 +176,8 @@ func (s *objectSuite) TestObjectFromString() {
 			out: Object("image_alias:default/windows11"),
 		},
 		{
-			in:  "network:default/incusbr0",
-			out: Object("network:default/incusbr0"),
+			in:  "network:default/hypervebr0",
+			out: Object("network:default/hypervebr0"),
 		},
 		{
 			in:  "network_acl:default/acl1",

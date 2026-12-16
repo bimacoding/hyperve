@@ -2,7 +2,7 @@
 
 <!-- Include start contributing -->
 
-The Incus team appreciates contributions to the project, through pull requests, issues on the [GitHub repository](https://github.com/lxc/incus/issues), or discussions or questions on the [forum](https://discuss.linuxcontainers.org).
+The HyperVE team appreciates contributions to the project, through pull requests, issues on the [GitHub repository](https://github.com/lxc/incus/issues), or discussions or questions on the [forum](https://discuss.linuxcontainers.org).
 
 Check the following guidelines before contributing to the project.
 
@@ -42,7 +42,7 @@ to describing the issue at hand and we'll take it from there.
 
 ### For contributions
 
-We REQUIRE all contributions to Incus to be submitted by human beings who
+We REQUIRE all contributions to HyperVE to be submitted by human beings who
 can assert full copyright ownership of their contribution or have been
 allowed by their employer to contribute. This is what the DCO (see below)
 requires of all contributors.
@@ -55,7 +55,7 @@ While we now tolerate the use of such tools, they must abide by our
 instructions (`AGENTS.md`) and their operators cannot override those
 instructions.
 
-We expect everyone contributing to Incus to fully own their
+We expect everyone contributing to HyperVE to fully own their
 contribution, be able to reason about it, be able to explain why things
 were done a particular way and act as the full owner of that code. AI
 tools are treated the same as traditional tooling like `sed`, `awk` or
@@ -113,10 +113,10 @@ Separate commits should be used for:
 - API structure (`shared/api: Add XYZ` for changes to `shared/api/`)
 - Go client package (`client: Add XYZ` for changes to `client/`)
 - CLI (`cmd/<command>: Change XYZ` for changes to `cmd/`)
-- Incus daemon (`incus/<package>: Add support for XYZ` for changes to `incus/`)
+- HyperVE daemon (`hyperve/<package>: Add support for XYZ` for changes to `hyperve/`)
 - Tests (`tests: Add test for XYZ` for changes to `tests/`)
 
-The same kind of pattern extends to the other tools in the Incus code tree
+The same kind of pattern extends to the other tools in the HyperVE code tree
 and depending on complexity, things may be split into even smaller chunks.
 
 When updating strings in the CLI tool (`cmd/`), you may need a commit to update the templates:
@@ -202,4 +202,4 @@ even when part of a larger set. You may find `git commit -s` useful.
 
 ## More information
 
-For more information, see [Contributing](https://linuxcontainers.org/incus/docs/main/contributing/) in the documentation.
+For more information, see [Contributing](https://github.com/bimacoding/incus/docs/main/contributing/) in the documentation.

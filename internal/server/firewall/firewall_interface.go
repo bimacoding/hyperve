@@ -15,7 +15,7 @@ type FirewallRules struct {
 	EgressLogged  bool
 }
 
-// Firewall represents an Incus firewall.
+// Firewall represents an HyperVE firewall.
 type Firewall interface {
 	String() string
 	Compat() (bool, error)

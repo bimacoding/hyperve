@@ -1,21 +1,21 @@
 (backups)=
 
-# How to back up an Incus server
+# How to back up an HyperVE server
 
-In a production setup, you should always back up the contents of your Incus server.
+In a production setup, you should always back up the contents of your HyperVE server.
 
-The Incus server contains a variety of different entities, and when choosing
+The HyperVE server contains a variety of different entities, and when choosing
 your backup strategy, you must decide which of these entities you want to
  back up and how frequently you want to save them.
 
 ## What to back up
 
-The various contents of your Incus server are located on your file system and, in
-addition, recorded in the {ref}`Incus database <database>`.
+The various contents of your HyperVE server are located on your file system and, in
+addition, recorded in the {ref}`HyperVE database <database>`.
 Therefore, only backing up the database or only backing up the files on disk
 does not give you a full functional backup.
 
-Your Incus server contains the following entities:
+Your HyperVE server contains the following entities:
 
 - Instances (database records and file systems)
 - Images (database records, image files, and file systems)
@@ -26,40 +26,40 @@ Your Incus server contains the following entities:
 Consider which of these you need to back up.
 For example, if you don't use custom images, you don't need to back up your
 images since they are available on the image server.
-If you use only the `default` profile, or only the standard `incusbr0` network bridge,
+If you use only the `default` profile, or only the standard `hypervebr0` network bridge,
 you might not need to worry about backing them up, because they can easily be re-created.
 
 ## Full backup
 
-To create a full backup of all contents of your Incus server,
-back up the `/var/lib/incus` directory.
+To create a full backup of all contents of your HyperVE server,
+back up the `/var/lib/hyperve` directory.
 
-This directory contains your local storage, the Incus database, and your configuration.
+This directory contains your local storage, the HyperVE database, and your configuration.
 It does not contain separate storage devices, however.
 That means that whether the directory also contains the data of your
 instances depends on the storage drivers that you use.
 
 ```{important}
-If your Incus server uses any external storage
+If your HyperVE server uses any external storage
 (for example, LVM volume groups, ZFS zpools, or any other resource that isn't
-directly self-contained to Incus), you must back this up separately.
+directly self-contained to HyperVE), you must back this up separately.
 ```
 
-To back up your data, create a tarball of `/var/lib/incus`.
+To back up your data, create a tarball of `/var/lib/hyperve`.
 If your system uses `/etc/subuid` and `/etc/subgid` file, you
 should also back up these files.
 Restoring them avoids needless shifting of instance file systems.
 
 To restore your data, complete the following steps:
 
-1. Stop Incus on your server (for example, with
-   `sudo systemctl stop incus.service incus.socket`).
-1. Delete the directory (`/var/lib/incus/`).
+1. Stop HyperVE on your server (for example, with
+   `sudo systemctl stop hyperve.service hyperve.socket`).
+1. Delete the directory (`/var/lib/hyperve/`).
 1. Restore the directory from the backup.
 1. Delete and restore any external storage devices.
 1. Restore the `/etc/subuid` and `/etc/subgid` files if present.
-1. Restart Incus (for example, with
-   `sudo systemctl start incus.socket incus.service` or by restarting your machine).
+1. Restart HyperVE (for example, with
+   `sudo systemctl start hyperve.socket hyperve.service` or by restarting your machine).
 
 ## Partial backup
 
@@ -68,7 +68,7 @@ have different options for how to do this.
 You should consider doing some of these partial backups even
 if you are doing full backups in addition.
 It can be easier and safer to, for example, restore a single instance
-or reconfigure a profile than to restore the full Incus server.
+or reconfigure a profile than to restore the full HyperVE server.
 
 ### Back up instances and volumes
 
@@ -80,9 +80,9 @@ See {ref}`instances-backup` and {ref}`howto-storage-backup-volume` for detailed 
 The following sections give a brief summary of the options you have
 for backing up instances and volumes.
 
-#### Secondary backup Incus server
+#### Secondary backup HyperVE server
 
-Incus supports copying and moving instances and storage volumes between two hosts.
+HyperVE supports copying and moving instances and storage volumes between two hosts.
 See {ref}`move-instances` and {ref}`howto-storage-move-volume` for instructions.
 
 So if you have a spare server, you can regularly copy your
@@ -91,7 +91,7 @@ If needed, you can either switch over to the secondary server or
 copy your instances or storage volumes back from it.
 
 If you use the secondary server as a pure storage server, it doesn't
-need to be as powerful as your main Incus server.
+need to be as powerful as your main HyperVE server.
 
 #### Export tarballs
 
@@ -101,7 +101,7 @@ By default, those tarballs include all snapshots.
 You can use an optimized export option, which is usually quicker
 and results in a smaller size of the tarball.
 However, you must then use the same storage driver when restoring the backup tarball.
-See {ref}`backup-optimized-older` if you need to import such a tarball on an older version of Incus.
+See {ref}`backup-optimized-older` if you need to import such a tarball on an older version of HyperVE.
 
 See {ref}`instances-backup-export` and {ref}`storage-backup-export` for instructions.
 
@@ -111,7 +111,7 @@ See {ref}`instances-backup-export` and {ref}`storage-backup-export` for instruct
 Optimized tarballs are streamed directly from the storage driver.
 As the size of that data isn't known ahead of time, a large volume or snapshot gets stored as several consecutive entries of the same name (ending in `.bin`) in the tarball.
 
-Versions of Incus up to 7.7 only read the first of those entries and so fail to import such a tarball with an error about a short or incomplete stream.
+Versions of HyperVE up to 7.7 only read the first of those entries and so fail to import such a tarball with an error about a short or incomplete stream.
 To import it on such a server, first rebuild the tarball so that each of those files is back in one piece:
 
     mkdir repack
@@ -139,7 +139,7 @@ See {ref}`instances-snapshots` and {ref}`storage-backup-snapshots` for more info
 ### Back up the database
 
 While there is no trivial method to restore the contents of the
-{ref}`Incus database <database>`, it can still be very convenient
+{ref}`HyperVE database <database>`, it can still be very convenient
 to keep a backup of its content.
 Such a backup can make it much easier to re-create, for example,
 networks or profiles if the need arises.
@@ -147,13 +147,13 @@ networks or profiles if the need arises.
 Use the following command to dump the content of the local database to a file:
 
 ```bash
-incus admin sql local .dump > <output_file>
+hyperve admin sql local .dump > <output_file>
 ```
 
 Use the following command to dump the content of the global database to a file:
 
 ```bash
-incus admin sql global .dump > <output_file>
+hyperve admin sql global .dump > <output_file>
 ```
 
-You should include these two commands in your regular Incus backup.
+You should include these two commands in your regular HyperVE backup.

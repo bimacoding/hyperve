@@ -27,7 +27,7 @@ import (
 	"go.yaml.in/yaml/v4"
 	"golang.org/x/sync/errgroup"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	internalInstance "github.com/lxc/incus/v7/internal/instance"
 	"github.com/lxc/incus/v7/internal/instancewriter"
 	internalIO "github.com/lxc/incus/v7/internal/io"
@@ -73,7 +73,7 @@ var (
 // ConnectIfInstanceIsRemote is a reference to cluster.ConnectIfInstanceIsRemote.
 //
 //nolint:typecheck
-var ConnectIfInstanceIsRemote func(s *state.State, projectName string, instName string, r *http.Request) (incus.InstanceServer, error)
+var ConnectIfInstanceIsRemote func(s *state.State, projectName string, instName string, r *http.Request) (hyperve.InstanceServer, error)
 
 // instanceDiskVolumeEffectiveFields fields from the instance disks that are applied to the volume's effective
 // config (but not stored in the disk's volume database record).
@@ -772,7 +772,7 @@ func stripMetadata(instPath string) ([]string, error) {
 			return nil
 		}
 
-		// Keep the self-symlinks Incus itself maintains.
+		// Keep the self-symlinks HyperVE itself maintains.
 		if d.Type()&fs.ModeSymlink != 0 {
 			relPath, err := filepath.Rel(instPath, path)
 			if err != nil {
@@ -5092,7 +5092,7 @@ func (b *backend) ensureImage(l logger.Logger, fingerprint string, instVol *driv
 			}
 
 			// We have an unrecorded on-disk volume, assume it's a partial unpack and delete it.
-			// This can occur if Incus process exits unexpectedly during an image unpack or if the
+			// This can occur if HyperVE process exits unexpectedly during an image unpack or if the
 			// storage pool has been recovered (which would not recreate the image volume DB records).
 			l.Warn("Deleting leftover/partially unpacked image volume")
 			err = b.driver.DeleteVolume(imgVol, op)
@@ -5707,7 +5707,7 @@ func (b *backend) DeleteBucket(projectName string, bucketName string, op *operat
 }
 
 // ImportBucket takes an existing bucket on the storage backend and ensures that the DB records
-// are restored as needed to make it operational with Incus.
+// are restored as needed to make it operational with HyperVE.
 // Used during the recovery import stage.
 func (b *backend) ImportBucket(projectName string, poolVol *backupConfig.Config, op *operations.Operation) (revert.Hook, error) {
 	if poolVol.Bucket == nil {
@@ -5804,7 +5804,7 @@ func (b *backend) CreateBucketKey(projectName string, bucketName string, key api
 
 	if memberSpecific {
 		// For local buckets the credentials are stored solely in the
-		// Incus database; generate any missing fields here.
+		// HyperVE database; generate any missing fields here.
 		newCreds, err = generateLocalBucketKey(key.AccessKey, key.SecretKey)
 		if err != nil {
 			return nil, err
@@ -7606,7 +7606,7 @@ func (b *backend) UnmountCustomVolume(projectName, volName string, op *operation
 }
 
 // ImportCustomVolume takes an existing custom volume on the storage backend and ensures that the DB records,
-// volume directories and symlinks are restored as needed to make it operational with Incus.
+// volume directories and symlinks are restored as needed to make it operational with HyperVE.
 // Used during the recovery import stage.
 func (b *backend) ImportCustomVolume(projectName string, poolVol *backupConfig.Config, op *operations.Operation) (revert.Hook, error) {
 	if poolVol.Volume == nil {
@@ -8506,7 +8506,7 @@ func (b *backend) CheckInstanceBackupFileSnapshots(backupConf *backupConfig.Conf
 // ListUnknownVolumes returns volumes that exist on the storage pool but don't have records in the database.
 // Returns the unknown volumes parsed/generated backup config in a slice (keyed on project name).
 func (b *backend) ListUnknownVolumes(op *operations.Operation) (map[string][]*backupConfig.Config, error) {
-	// Get a list of volumes on the storage pool. We only expect to get 1 volume per logical Incus volume.
+	// Get a list of volumes on the storage pool. We only expect to get 1 volume per logical HyperVE volume.
 	// So for VMs we only expect to get the block volume for a VM and not its filesystem one too. This way we
 	// can operate on the volume using the existing storage pool functions and let the pool then handle the
 	// associated filesystem volume as needed.
@@ -8862,7 +8862,7 @@ func (b *backend) detectUnknownBuckets(vol *drivers.Volume, projectVols map[stri
 }
 
 // ImportInstance takes an existing instance volume on the storage backend and ensures that the volume directories
-// and symlinks are restored as needed to make it operational with Incus. Used during the recovery import stage.
+// and symlinks are restored as needed to make it operational with HyperVE. Used during the recovery import stage.
 // If the instance exists on the local cluster member then the local mount status is restored as needed.
 // If the optional poolVol argument is provided then it is used to create the storage volume database records.
 func (b *backend) ImportInstance(inst instance.Instance, poolVol *backupConfig.Config, op *operations.Operation) (revert.Hook, error) {
@@ -8975,7 +8975,7 @@ func (b *backend) ImportInstance(inst instance.Instance, poolVol *backupConfig.C
 		l.Debug("Restoring local instance mount status")
 
 		if inst.IsRunning() {
-			// If the instance is running then this implies the volume is mounted, but if the Incus
+			// If the instance is running then this implies the volume is mounted, but if the HyperVE
 			// daemon has been restarted since the DB records were removed then there will be no mount
 			// reference counter showing the volume is in use. If this is the case then call mount the
 			// volume to increment the reference counter.

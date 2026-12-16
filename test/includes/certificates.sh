@@ -4,7 +4,7 @@ cert_fingerprint() {
 
 # Generate a short lived ecdsa (self-signed) cert and key
 # using the NIST curve P-384 and SHA384 hash for signature
-# to match what Incus generates by default.
+# to match what HyperVE generates by default.
 gen_cert_and_key() {
     key_file="${1}"
     crt_file="${2}"

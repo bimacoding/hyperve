@@ -50,11 +50,11 @@ class UnixHTTPConnection(http.client.HTTPConnection):
         self.sock = sock
 
 
-class Incus(object):
+class HyperVE(object):
     workdir = None
 
     def __init__(self, path, project="default"):
-        self.incus = UnixHTTPConnection(path)
+        self.hyperve = UnixHTTPConnection(path)
         self.project = project
 
         # Create our workdir
@@ -68,15 +68,15 @@ class Incus(object):
     def rest_call(self, path, data=None, method="GET", headers={}):
         if method == "GET" and data:
             data["project"] = self.project
-            self.incus.request(
+            self.hyperve.request(
                 method,
                 "%s?%s" % "&".join(["%s=%s" % (key, value)
                                     for key, value in data.items()]), headers)
         else:
             path += "?project=%s" % self.project
-            self.incus.request(method, path, data, headers)
+            self.hyperve.request(method, path, data, headers)
 
-        r = self.incus.getresponse()
+        r = self.hyperve.getresponse()
         d = json.loads(r.read().decode("utf-8"))
         return r.status, d
 
@@ -114,7 +114,7 @@ class Incus(object):
     def images_upload(self, path, public, filename=None):
         headers = {}
         if public:
-            headers['X-Incus-public'] = "1"
+            headers['X-HyperVE-public'] = "1"
 
         if isinstance(path, str):
             headers['Content-Type'] = "application/octet-stream"
@@ -311,22 +311,22 @@ user.foo: {{ config_get("user.foo", "_unset_") }}
 
 
 if __name__ == "__main__":
-    if "INCUS_DIR" in os.environ:
-        incus_socket = os.path.join(os.environ['INCUS_DIR'], "unix.socket")
+    if "HYPERVE_DIR" in os.environ:
+        hyperve_socket = os.path.join(os.environ['HYPERVE_DIR'], "unix.socket")
     else:
-        incus_socket = "/var/lib/incus/unix.socket"
+        hyperve_socket = "/var/lib/hyperve/unix.socket"
 
-    if not os.path.exists(incus_socket):
-        print("Incus isn't running.")
+    if not os.path.exists(hyperve_socket):
+        print("HyperVE isn't running.")
         sys.exit(1)
 
     def setup_alias(aliases, fingerprint):
-        existing = incus.aliases_list()
+        existing = hyperve.aliases_list()
 
         for alias in aliases:
             if alias in existing:
-                incus.aliases_remove(alias)
-            incus.aliases_create(alias, fingerprint)
+                hyperve.aliases_remove(alias)
+            hyperve.aliases_create(alias, fingerprint)
             print("Setup alias: %s" % alias)
 
     def import_busybox(parser, args):
@@ -342,14 +342,14 @@ if __name__ == "__main__":
                     fingerprint = hashlib.sha256(meta_fd.read() +
                                                  rootfs_fd.read()).hexdigest()
 
-            if fingerprint in incus.images_list():
+            if fingerprint in hyperve.images_list():
                 parser.exit(1, "This image is already in the store.\n")
 
             if args.filename:
-                r = incus.images_upload((meta_path, rootfs_path), args.public,
+                r = hyperve.images_upload((meta_path, rootfs_path), args.public,
                                         meta_path.split("/")[-1])
             else:
-                r = incus.images_upload((meta_path, rootfs_path), args.public)
+                r = hyperve.images_upload((meta_path, rootfs_path), args.public)
             print("Image imported as: %s" % r['fingerprint'])
         else:
             path = busybox.create_tarball(template=args.template.split(","))
@@ -357,10 +357,10 @@ if __name__ == "__main__":
             with open(path, "rb") as fd:
                 fingerprint = hashlib.sha256(fd.read()).hexdigest()
 
-            if fingerprint in incus.images_list():
+            if fingerprint in hyperve.images_list():
                 parser.exit(1, "This image is already in the store.\n")
 
-            r = incus.images_upload(path, args.public)
+            r = hyperve.images_upload(path, args.public)
             print("Image imported as: %s" % r['fingerprint'])
 
         setup_alias(args.alias, fingerprint)
@@ -383,7 +383,7 @@ if __name__ == "__main__":
     # Call the function
     args = parser.parse_args()
 
-    incus = Incus(incus_socket, project=args.project)
+    hyperve = HyperVE(hyperve_socket, project=args.project)
 
     try:
         args.func(parser, args)

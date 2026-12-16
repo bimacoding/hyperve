@@ -15,5 +15,5 @@ var ErrNotFound = ovsdbClient.ErrNotFound
 // ErrTooMany is returned when one match is expected but multiple are found.
 var ErrTooMany = errors.New("too many objects found")
 
-// ErrNotManaged indicates that a DB record wasn't created by Incus.
-var ErrNotManaged = errors.New("object not incus-managed")
+// ErrNotManaged indicates that a DB record wasn't created by HyperVE.
+var ErrNotManaged = errors.New("object not hyperve-managed")

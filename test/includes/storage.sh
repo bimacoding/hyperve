@@ -8,7 +8,7 @@ storage_backend_available() {
     if [ "${backends#*"$1"}" != "$backends" ]; then
         true
         return
-    elif [ "${1}" = "cephfs" ] && [ "${backends#*"ceph"}" != "$backends" ] && [ -n "${INCUS_CEPH_CEPHFS:-}" ]; then
+    elif [ "${1}" = "cephfs" ] && [ "${backends#*"ceph"}" != "$backends" ] && [ -n "${HYPERVE_CEPH_CEPHFS:-}" ]; then
         true
         return
     fi
@@ -16,15 +16,15 @@ storage_backend_available() {
     false
 }
 
-# Choose a random available backend, excluding INCUS_BACKEND
+# Choose a random available backend, excluding HYPERVE_BACKEND
 random_storage_backend() {
     # shellcheck disable=2046
     shuf -e $(available_storage_backends) | head -n 1
 }
 
-# Return the storage backend being used by an incus instance
+# Return the storage backend being used by an hyperve instance
 storage_backend() {
-    cat "$1/incus.backend"
+    cat "$1/hyperve.backend"
 }
 
 # Return a list of available storage backends
@@ -35,10 +35,10 @@ available_storage_backends() {
     backends="dir" # always available
 
     storage_backends="btrfs lvm zfs"
-    if [ -n "${INCUS_CEPH_CLUSTER:-}" ]; then
+    if [ -n "${HYPERVE_CEPH_CLUSTER:-}" ]; then
         storage_backends="${storage_backends} ceph"
     fi
-    if [ -n "${INCUS_LINSTOR_CLUSTER:-}" ]; then
+    if [ -n "${HYPERVE_LINSTOR_CLUSTER:-}" ]; then
         storage_backends="${storage_backends} linstor"
     fi
 
@@ -48,7 +48,7 @@ available_storage_backends() {
         fi
     done
 
-    if [ -n "${INCUS_TRUENAS_DATASET:-}" ] && command -v "truenas_incus_ctl" > /dev/null 2>&1; then
+    if [ -n "${HYPERVE_TRUENAS_DATASET:-}" ] && command -v "truenas_hyperve_ctl" > /dev/null 2>&1; then
         backends="$backends truenas"
     fi
 
@@ -166,18 +166,18 @@ storage_check_create_options_applied() {
     volume_name="vol-createopts-${filesystem}-${mode}"
 
     if [ "${mode}" = "volume" ]; then
-        incus storage volume create "${pool}" "${volume_name}" block.filesystem="${filesystem}" block.create_options="${create_options}" size=512MiB
+        hyperve storage volume create "${pool}" "${volume_name}" block.filesystem="${filesystem}" block.create_options="${create_options}" size=512MiB
     elif [ "${mode}" = "pool" ]; then
-        incus storage set "${pool}" volume.block.create_options="${create_options}"
-        incus storage volume create "${pool}" "${volume_name}" block.filesystem="${filesystem}" size=512MiB
+        hyperve storage set "${pool}" volume.block.create_options="${create_options}"
+        hyperve storage volume create "${pool}" "${volume_name}" block.filesystem="${filesystem}" size=512MiB
     else
         echo "Unsupported mode '${mode}' for create_options test"
         return 1
     fi
 
-    incus storage volume attach "${pool}" "${volume_name}" "${instance}" createOptsDevice /mnt/createopts
+    hyperve storage volume attach "${pool}" "${volume_name}" "${instance}" createOptsDevice /mnt/createopts
 
-    mount_path="${INCUS_DIR}/storage-pools/${pool}/custom/default_${volume_name}"
+    mount_path="${HYPERVE_DIR}/storage-pools/${pool}/custom/default_${volume_name}"
     timeout 10 sh -c "until findmnt -n -o SOURCE '${mount_path}' >/dev/null 2>&1; do sleep 0.1; done"
     dev_path=$(findmnt -n -o SOURCE "${mount_path}")
 
@@ -187,10 +187,10 @@ storage_check_create_options_applied() {
         xfs_info "${dev_path}" | grep -q "isize=512"
     fi
 
-    incus storage volume detach "${pool}" "${volume_name}" "${instance}" createOptsDevice
-    incus storage volume delete "${pool}" "${volume_name}"
+    hyperve storage volume detach "${pool}" "${volume_name}" "${instance}" createOptsDevice
+    hyperve storage volume delete "${pool}" "${volume_name}"
 
     if [ "${mode}" = "pool" ]; then
-        incus storage unset "${pool}" volume.block.create_options
+        hyperve storage unset "${pool}" volume.block.create_options
     fi
 }

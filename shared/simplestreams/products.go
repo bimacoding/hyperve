@@ -249,7 +249,7 @@ func (s *Products) ToAPI() ([]api.Image, map[string][][]string) {
 					// Locate source image fingerprint
 					var srcFingerprint string
 					for _, item := range srcImage.Items {
-						if item.FileType != "incus.tar.xz" {
+						if item.FileType != "hyperve.tar.xz" {
 							continue
 						}
 
@@ -280,14 +280,14 @@ func (s *Products) ToAPI() ([]api.Image, map[string][][]string) {
 
 			// Locate a valid image
 			for _, item := range version.Items {
-				if item.FileType == "incus_combined.tar.gz" {
+				if item.FileType == "hyperve_combined.tar.gz" {
 					err := addImage(&item, nil)
 					if err != nil {
 						continue
 					}
 				}
 
-				if item.FileType == "incus.tar.xz" {
+				if item.FileType == "hyperve.tar.xz" {
 					// Locate the root files
 					for _, subItem := range version.Items {
 						if slices.Contains([]string{"disk1.img", "disk-kvm.img", "uefi1.img", "root.tar.xz", "squashfs"}, subItem.FileType) {

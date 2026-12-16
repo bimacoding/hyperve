@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"net/http"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	serverCluster "github.com/lxc/incus/v7/internal/server/cluster"
 	"github.com/lxc/incus/v7/internal/server/db"
 	"github.com/lxc/incus/v7/internal/server/db/cluster"
@@ -159,7 +159,7 @@ func Create(s *state.State, projectName string, zoneInfo *api.NetworkZonesPost) 
 		return err
 	}
 
-	err = notifier(func(client incus.InstanceServer) error {
+	err = notifier(func(client hyperve.InstanceServer) error {
 		return client.UseProject(projectName).UpdateNetworkZone(zoneInfo.Name, zoneInfo.NetworkZonePut, "")
 	})
 	if err != nil {

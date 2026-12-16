@@ -1,4 +1,4 @@
-package incus
+package hyperve
 
 import (
 	"context"
@@ -12,9 +12,9 @@ import (
 // eventChannelSize is the buffer size used for channels added without an explicit size.
 const eventChannelSize = 1000
 
-// The EventListener struct is used to interact with an Incus event stream.
+// The EventListener struct is used to interact with an HyperVE event stream.
 type EventListener struct {
-	r         *ProtocolIncus
+	r         *ProtocolHyperVE
 	ctx       context.Context
 	ctxCancel context.CancelFunc
 	err       error

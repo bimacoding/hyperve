@@ -873,7 +873,7 @@ func (d *ceph) deleteVolume(vol Volume) (int, error) {
 
 			// Only delete the parent snapshot of the instance if it is a zombie.
 			// This includes both if the parent volume itself is a zombie, or if the just the snapshot
-			// is a zombie. If it is not we know that Incus is still using it.
+			// is a zombie. If it is not we know that HyperVE is still using it.
 			if parentVol.isDeleted || strings.HasPrefix(parentSnapshotName, "zombie_") {
 				ret, err := d.deleteVolumeSnapshot(parentVol, parentSnapshotName)
 				if ret < 0 {
@@ -952,7 +952,7 @@ func (d *ceph) deleteVolumeSnapshot(vol Volume, snapshotName string) (int, error
 			return -1, err
 		}
 
-		// Only delete the parent image if it is a zombie. If it is not we know that Incus is still using it.
+		// Only delete the parent image if it is a zombie. If it is not we know that HyperVE is still using it.
 		if vol.isDeleted {
 			ret, err := d.deleteVolume(vol)
 			if ret < 0 {
@@ -1007,7 +1007,7 @@ func (d *ceph) deleteVolumeSnapshot(vol Volume, snapshotName string) (int, error
 		}
 
 		// Only delete the parent image if it is a zombie. If it
-		// is not we know that Incus is still using it.
+		// is not we know that HyperVE is still using it.
 		if vol.isDeleted {
 			ret, err := d.deleteVolume(vol)
 			if ret < 0 {
@@ -1473,7 +1473,7 @@ func (d *ceph) getRBDVolumeName(vol Volume, snapName string, withPoolName bool) 
 }
 
 // Let's say we want to send the a container "a" including snapshots "snap0" and
-// "snap1" on storage pool "pool1" from Incus "l1" to Incus "l2" on storage pool
+// "snap1" on storage pool "pool1" from HyperVE "l1" to HyperVE "l2" on storage pool
 // "pool2":
 //
 // The pool layout on "l1" would be:
@@ -1486,7 +1486,7 @@ func (d *ceph) getRBDVolumeName(vol Volume, snapName string, withPoolName bool) 
 //
 //	rbd export-diff pool1/container_a@snapshot_snap0 - | rbd import-diff - pool2/container_a
 //
-// (Note that pool2/container_a must have been created by the receiving Incus
+// (Note that pool2/container_a must have been created by the receiving HyperVE
 // instance before.)
 //
 //	rbd export-diff pool1/container_a@snapshot_snap1 --from-snap snapshot_snap0 - | rbd import-diff - pool2/container_a

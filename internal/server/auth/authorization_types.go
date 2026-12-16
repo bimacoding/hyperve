@@ -114,7 +114,7 @@ const (
 	EntitlementCanManageSnapshots Entitlement = "can_manage_snapshots"
 )
 
-// ObjectType is a type of resource within Incus.
+// ObjectType is a type of resource within HyperVE.
 type ObjectType string
 
 const (

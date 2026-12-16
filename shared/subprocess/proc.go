@@ -50,7 +50,7 @@ type Process struct {
 }
 
 func (p *Process) hasApparmor() bool {
-	if util.IsFalse(os.Getenv("INCUS_SECURITY_APPARMOR")) {
+	if util.IsFalse(os.Getenv("HYPERVE_SECURITY_APPARMOR")) {
 		return false
 	}
 

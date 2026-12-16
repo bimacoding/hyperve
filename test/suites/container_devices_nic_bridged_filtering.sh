@@ -18,7 +18,7 @@ EOF
 
 test_container_devices_nic_bridged_filtering() {
     ensure_import_testimage
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # Record how many nics we started with.
     startNicCount=$(find /sys/class/net | wc -l)
@@ -27,56 +27,56 @@ test_container_devices_nic_bridged_filtering() {
     brName="inct$$"
 
     # Standard bridge with random subnet and a bunch of options.
-    incus network create "${brName}"
-    incus network set "${brName}" dns.mode managed
-    incus network set "${brName}" dns.domain blah
-    incus network set "${brName}" ipv4.nat true
+    hyperve network create "${brName}"
+    hyperve network set "${brName}" dns.mode managed
+    hyperve network set "${brName}" dns.domain blah
+    hyperve network set "${brName}" ipv4.nat true
 
     # Routing is required for container to container traffic as filtering requires br_netfilter module.
     # This then causes bridged traffic to go through the FORWARD chain in netfilter.
-    incus network set "${brName}" ipv4.routing true
-    incus network set "${brName}" ipv6.routing true
+    hyperve network set "${brName}" ipv4.routing true
+    hyperve network set "${brName}" ipv6.routing true
 
-    incus network set "${brName}" ipv6.dhcp.stateful true
-    incus network set "${brName}" bridge.hwaddr 00:11:22:33:44:55
-    incus network set "${brName}" ipv4.address 192.0.2.1/24
-    incus network set "${brName}" ipv6.address 2001:db8:1::1/64
+    hyperve network set "${brName}" ipv6.dhcp.stateful true
+    hyperve network set "${brName}" bridge.hwaddr 00:11:22:33:44:55
+    hyperve network set "${brName}" ipv4.address 192.0.2.1/24
+    hyperve network set "${brName}" ipv6.address 2001:db8:1::1/64
     [ "$(cat /sys/class/net/${brName}/address)" = "00:11:22:33:44:55" ]
 
     # Create profile for new containers.
-    incus profile copy default "${ctPrefix}"
+    hyperve profile copy default "${ctPrefix}"
 
     # Modify profile nictype and parent in atomic operation to ensure validation passes.
-    incus profile show "${ctPrefix}" | sed "s/nictype: p2p/nictype: bridged\\n    parent: ${brName}/" | incus profile edit "${ctPrefix}"
+    hyperve profile show "${ctPrefix}" | sed "s/nictype: p2p/nictype: bridged\\n    parent: ${brName}/" | hyperve profile edit "${ctPrefix}"
 
     # Launch first container.
-    incus init testimage "${ctPrefix}A" -p "${ctPrefix}"
-    incus config device add "${ctPrefix}A" eth0 nic nictype=nic name=eth0 nictype=bridged parent="${brName}"
-    incus start "${ctPrefix}A"
-    incus exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
+    hyperve init testimage "${ctPrefix}A" -p "${ctPrefix}"
+    hyperve config device add "${ctPrefix}A" eth0 nic nictype=nic name=eth0 nictype=bridged parent="${brName}"
+    hyperve start "${ctPrefix}A"
+    hyperve exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
 
     # Launch second container.
-    incus init testimage "${ctPrefix}B" -p "${ctPrefix}"
-    incus config device add "${ctPrefix}B" eth0 nic nictype=nic name=eth0 nictype=bridged parent="${brName}"
-    incus start "${ctPrefix}B"
-    incus exec "${ctPrefix}B" -- ip a add 192.0.2.3/24 dev eth0
+    hyperve init testimage "${ctPrefix}B" -p "${ctPrefix}"
+    hyperve config device add "${ctPrefix}B" eth0 nic nictype=nic name=eth0 nictype=bridged parent="${brName}"
+    hyperve start "${ctPrefix}B"
+    hyperve exec "${ctPrefix}B" -- ip a add 192.0.2.3/24 dev eth0
 
     # Check basic connectivity without any filtering.
-    incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1
-    incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3
+    hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1
+    hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3
 
     # Enable MAC filtering on CT A and test.
-    incus config device set "${ctPrefix}A" eth0 security.mac_filtering true
-    ctAMAC=$(incus config get "${ctPrefix}A" volatile.eth0.hwaddr)
+    hyperve config device set "${ctPrefix}A" eth0 security.mac_filtering true
+    ctAMAC=$(hyperve config get "${ctPrefix}A" volatile.eth0.hwaddr)
 
     # Check MAC filter is present in firewall.
-    ctAHost=$(incus config get "${ctPrefix}A" volatile.eth0.host_name)
+    ctAHost=$(hyperve config get "${ctPrefix}A" volatile.eth0.host_name)
     macHex=$(echo "${ctAMAC}" | sed "s/://g")
     macDec=$(printf "%d" 0x"${macHex}")
     macHex=$(printf "0x%x" "${macDec}")
 
     for table in "in" "fwd"; do
-        rules=$(nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0")
+        rules=$(nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0")
 
         if ! echo "${rules}" | grep -e "iifname \"${ctAHost}\" ether saddr != ${ctAMAC} drop"; then
             echo "MAC filter not applied as part of mac_filtering in nftables (${table}.${ctPrefix}A.eth0)"
@@ -93,180 +93,180 @@ test_container_devices_nic_bridged_filtering() {
     done
 
     # Setup fake MAC inside container.
-    incus exec "${ctPrefix}A" -- ip link set dev eth0 address 00:11:22:33:44:56 up
+    hyperve exec "${ctPrefix}A" -- ip link set dev eth0 address 00:11:22:33:44:56 up
 
     # Check that ping is no longer working (i.e its filtered after fake MAC setup).
-    if incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1; then
+    if hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1; then
         echo "MAC filter not working to host"
         false
     fi
 
     # Check that ping is no longer working (i.e its filtered after fake MAC setup).
-    if incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3; then
+    if hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3; then
         echo "MAC filter not working to other container"
         false
     fi
 
     # Restore real MAC
-    incus exec "${ctPrefix}A" -- ip link set dev eth0 address "${ctAMAC}" up
+    hyperve exec "${ctPrefix}A" -- ip link set dev eth0 address "${ctAMAC}" up
 
     # Check basic connectivity with MAC filtering but real MAC configured.
-    incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1
-    incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3
+    hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1
+    hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3
 
     # Stop CT A and check filters are cleaned up.
-    incus stop -f "${ctPrefix}A"
+    hyperve stop -f "${ctPrefix}A"
     for table in "in" "fwd"; do
-        if nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
+        if nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
             echo "MAC filter still applied as part of mac_filtering in nftables (${table}.${ctPrefix}A.eth0)"
             false
         fi
     done
 
     # Add a fake IPv4 and check connectivity
-    incus start "${ctPrefix}A"
-    incus exec "${ctPrefix}A" -- ip link set dev eth0 address "${ctAMAC}" up
-    incus exec "${ctPrefix}A" -- ip a add 192.0.2.254/24 dev eth0
-    incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1
-    incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3
+    hyperve start "${ctPrefix}A"
+    hyperve exec "${ctPrefix}A" -- ip link set dev eth0 address "${ctAMAC}" up
+    hyperve exec "${ctPrefix}A" -- ip a add 192.0.2.254/24 dev eth0
+    hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1
+    hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3
 
     # Enable IPv4 filtering on CT A and test (disable security.mac_filtering to check its applied too).
-    incus config device set "${ctPrefix}A" eth0 ipv4.address 192.0.2.2
-    incus config device set "${ctPrefix}A" eth0 security.mac_filtering false
-    incus config device set "${ctPrefix}A" eth0 security.ipv4_filtering true
-    incus config device set "${ctPrefix}A" eth0 ipv4.routes 198.51.100.0/24
-    incus config device set "${ctPrefix}A" eth0 ipv4.routes.external 203.0.113.0/24
+    hyperve config device set "${ctPrefix}A" eth0 ipv4.address 192.0.2.2
+    hyperve config device set "${ctPrefix}A" eth0 security.mac_filtering false
+    hyperve config device set "${ctPrefix}A" eth0 security.ipv4_filtering true
+    hyperve config device set "${ctPrefix}A" eth0 ipv4.routes 198.51.100.0/24
+    hyperve config device set "${ctPrefix}A" eth0 ipv4.routes.external 203.0.113.0/24
 
     # Check MAC and IPv4 filter is present in firewall.
-    ctAHost=$(incus config get "${ctPrefix}A" volatile.eth0.host_name)
+    ctAHost=$(hyperve config get "${ctPrefix}A" volatile.eth0.host_name)
     for table in "in" "fwd"; do
-        if ! nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether saddr != ${ctAMAC} drop"; then
+        if ! nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether saddr != ${ctAMAC} drop"; then
             echo "MAC filter not applied as part of ipv4_filtering in nftables (${table}.${ctPrefix}A.eth0)"
             false
         fi
-        if ! nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" arp saddr ether != ${ctAMAC} drop"; then
+        if ! nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" arp saddr ether != ${ctAMAC} drop"; then
             echo "MAC ARP filter not applied as part of ipv4_filtering in nftables (${table}.${ctPrefix}A.eth0)"
             false
         fi
-        if ! nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ip saddr != { 192.0.2.2, 198.51.100.0/24, 203.0.113.0/24 } drop"; then
+        if ! nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ip saddr != { 192.0.2.2, 198.51.100.0/24, 203.0.113.0/24 } drop"; then
             echo "IPv4 filter not applied as part of ipv4_filtering in nftables (${table}.${ctPrefix}A.eth0)"
             false
         fi
-        if ! nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" arp saddr ip != { 192.0.2.2, 198.51.100.0/24, 203.0.113.0/24 } drop"; then
+        if ! nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" arp saddr ip != { 192.0.2.2, 198.51.100.0/24, 203.0.113.0/24 } drop"; then
             echo "IPv4 ARP filter not applied as part of ipv4_filtering in nftables (${table}.${ctPrefix}A.eth0)"
             false
         fi
-        if ! nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ip saddr 0.0.0.0 ip daddr 255.255.255.255 udp dport 67 accept"; then
+        if ! nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ip saddr 0.0.0.0 ip daddr 255.255.255.255 udp dport 67 accept"; then
             echo "DHCPv4 exception not applied as part of ipv4_filtering in nftables (${table}.${ctPrefix}A.eth0)"
             false
         fi
     done
 
     # Check DHCPv4 allocation still works.
-    incus exec "${ctPrefix}A" -- ip link set dev eth0 address "${ctAMAC}" up
-    incus exec "${ctPrefix}A" -- udhcpc -f -i eth0 -n -q -t5
-    incus exec "${ctPrefix}A" -- ip a flush dev eth0
-    incus exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip link set dev eth0 address "${ctAMAC}" up
+    hyperve exec "${ctPrefix}A" -- udhcpc -f -i eth0 -n -q -t5
+    hyperve exec "${ctPrefix}A" -- ip a flush dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
 
     # Check basic connectivity with IPv4 filtering and real IPs configured.
-    incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1
-    incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3
+    hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1
+    hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3
 
     # Add a fake IP
-    incus exec "${ctPrefix}A" -- ip a flush dev eth0
-    incus exec "${ctPrefix}A" -- ip a add 192.0.2.254/24 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a flush dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a add 192.0.2.254/24 dev eth0
 
     # Check that ping is no longer working (i.e its filtered after fake IP setup).
-    if incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1; then
+    if hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1; then
         echo "IPv4 filter not working to host"
         false
     fi
 
     # Check that ping is no longer working (i.e its filtered after fake IP setup).
-    if incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3; then
+    if hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3; then
         echo "IPv4 filter not working to other container"
         false
     fi
 
     # Add an additional IP within ipv4.routes range (198.51.100.0/24) alongside the
     # configured ipv4.address so the host can still ARP-resolve the NIC's next-hop.
-    incus exec "${ctPrefix}A" -- ip a flush dev eth0
-    incus exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
-    incus exec "${ctPrefix}A" -- ip a add 198.51.100.1/32 dev eth0
-    incus exec "${ctPrefix}B" -- ip r add 198.51.100.0/24 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a flush dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a add 198.51.100.1/32 dev eth0
+    hyperve exec "${ctPrefix}B" -- ip r add 198.51.100.0/24 dev eth0
 
     # Check that ping is still working (i.e the filter did not apply to the ipv4.routes subnet).
-    if ! incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1; then
+    if ! hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1; then
         echo "IPv4 filter is preventing traffic from within ipv4.routes"
         false
     fi
 
     # Check that ping is still working (i.e the filter did not apply to the ipv4.routes subnet).
-    if ! incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3; then
+    if ! hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3; then
         echo "IPv4 filter is preventing traffic from within ipv4.routes"
         false
     fi
 
     # Add an additional IP within ipv4.routes.external range (203.0.113.0/24) alongside
     # the configured ipv4.address so the host can still ARP-resolve the NIC's next-hop.
-    incus exec "${ctPrefix}A" -- ip a flush dev eth0
-    incus exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
-    incus exec "${ctPrefix}A" -- ip a add 203.0.113.1/32 dev eth0
-    incus exec "${ctPrefix}B" -- ip r add 203.0.113.0/24 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a flush dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a add 203.0.113.1/32 dev eth0
+    hyperve exec "${ctPrefix}B" -- ip r add 203.0.113.0/24 dev eth0
 
     # Check that ping is still working (i.e the filter did not apply to the ipv4.routes.external subnet).
-    if ! incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1; then
+    if ! hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1; then
         echo "IPv4 filter is preventing traffic from within ipv4.routes.external"
         false
     fi
 
     # Check that ping is still working (i.e the filter did not apply to the ipv4.routes.external subnet).
-    if ! incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3; then
+    if ! hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.3; then
         echo "IPv4 filter is preventing traffic from within ipv4.routes.external"
         false
     fi
 
     # Stop CT A and check filters are cleaned up in firewall.
-    incus stop -f "${ctPrefix}A"
+    hyperve stop -f "${ctPrefix}A"
     for table in "in" "fwd"; do
-        if nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
+        if nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
             echo "IPv4 filter still applied as part of ipv4_filtering in nftables (${table}.${ctPrefix}A.eth0)"
             false
         fi
     done
 
     # Remove static IP and check IP filter works with previous DHCP lease.
-    rm "${INCUS_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"
-    incus config device unset "${ctPrefix}A" eth0 ipv4.address
-    incus start "${ctPrefix}A"
-    if ! grep "192.0.2.2" "${INCUS_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"; then
+    rm "${HYPERVE_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"
+    hyperve config device unset "${ctPrefix}A" eth0 ipv4.address
+    hyperve start "${ctPrefix}A"
+    if ! grep "192.0.2.2" "${HYPERVE_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"; then
         echo "dnsmasq host config doesn't contain previous lease as static IPv4 config"
         false
     fi
 
-    incus stop -f "${ctPrefix}A"
-    incus config device set "${ctPrefix}A" eth0 security.ipv4_filtering false
-    rm "${INCUS_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"
+    hyperve stop -f "${ctPrefix}A"
+    hyperve config device set "${ctPrefix}A" eth0 security.ipv4_filtering false
+    rm "${HYPERVE_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"
 
     # Simulate 192.0.2.2 being used by another container, next free IP is 192.0.2.3
-    kill "$(awk '/^pid/ {print $2}' "${INCUS_DIR}"/networks/"${brName}"/dnsmasq.pid)"
-    echo "$(date --date="1hour" +%s) 10:66:6a:55:4c:fd 192.0.2.2 c1 ff:6f:c3:ab:c5:00:02:00:00:ab:11:f8:5c:3d:73:db:b2:6a:06" > "${INCUS_DIR}/networks/${brName}/dnsmasq.leases"
-    shutdown_incus "${INCUS_DIR}"
-    respawn_incus "${INCUS_DIR}" true
-    incus config device set "${ctPrefix}A" eth0 security.ipv4_filtering true
-    incus start "${ctPrefix}A"
+    kill "$(awk '/^pid/ {print $2}' "${HYPERVE_DIR}"/networks/"${brName}"/dnsmasq.pid)"
+    echo "$(date --date="1hour" +%s) 10:66:6a:55:4c:fd 192.0.2.2 c1 ff:6f:c3:ab:c5:00:02:00:00:ab:11:f8:5c:3d:73:db:b2:6a:06" > "${HYPERVE_DIR}/networks/${brName}/dnsmasq.leases"
+    shutdown_hyperve "${HYPERVE_DIR}"
+    respawn_hyperve "${HYPERVE_DIR}" true
+    hyperve config device set "${ctPrefix}A" eth0 security.ipv4_filtering true
+    hyperve start "${ctPrefix}A"
 
-    if ! grep "192.0.2.3" "${INCUS_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"; then
+    if ! grep "192.0.2.3" "${HYPERVE_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"; then
         echo "dnsmasq host config doesn't contain sequentially allocated static IPv4 config"
         false
     fi
 
     # Simulate changing DHCPv4 ranges.
-    incus stop -f "${ctPrefix}A"
-    incus network set "${brName}" ipv4.dhcp.ranges "192.0.2.100-192.0.2.110"
-    incus start "${ctPrefix}A"
+    hyperve stop -f "${ctPrefix}A"
+    hyperve network set "${brName}" ipv4.dhcp.ranges "192.0.2.100-192.0.2.110"
+    hyperve start "${ctPrefix}A"
 
-    if ! grep "192.0.2.100" "${INCUS_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"; then
+    if ! grep "192.0.2.100" "${HYPERVE_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"; then
         echo "dnsmasq host config doesn't contain sequentially range allocated static IPv4 config"
         false
     fi
@@ -275,34 +275,34 @@ test_container_devices_nic_bridged_filtering() {
     modprobe br_netfilter || true
     if ! grep 1 /proc/sys/net/bridge/bridge-nf-call-ip6tables; then
         echo "br_netfilter didn't load, skipping IPv6 filter checks"
-        incus delete -f "${ctPrefix}A"
-        incus delete -f "${ctPrefix}B"
-        incus profile delete "${ctPrefix}"
-        incus network delete "${brName}"
+        hyperve delete -f "${ctPrefix}A"
+        hyperve delete -f "${ctPrefix}B"
+        hyperve profile delete "${ctPrefix}"
+        hyperve network delete "${brName}"
         return
     fi
 
     # Add a fake IPv6 and check connectivity
-    incus exec "${ctPrefix}B" -- ip -6 a add 2001:db8:1::3/64 dev eth0
+    hyperve exec "${ctPrefix}B" -- ip -6 a add 2001:db8:1::3/64 dev eth0
     wait_for_dad "${ctPrefix}B" eth0
 
-    incus exec "${ctPrefix}A" -- ip link set dev eth0 address "${ctAMAC}" up
-    incus exec "${ctPrefix}A" -- ip -6 a add 2001:db8:1::254 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip link set dev eth0 address "${ctAMAC}" up
+    hyperve exec "${ctPrefix}A" -- ip -6 a add 2001:db8:1::254 dev eth0
     wait_for_dad "${ctPrefix}A" eth0
-    incus exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::1
-    incus exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::3
+    hyperve exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::1
+    hyperve exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::3
 
     # Enable IPv6 filtering on CT A and test (disable security.mac_filtering to check its applied too).
-    incus config device set "${ctPrefix}A" eth0 ipv6.address 2001:db8:1::2
-    incus config device set "${ctPrefix}A" eth0 security.mac_filtering false
-    incus config device set "${ctPrefix}A" eth0 security.ipv6_filtering true
+    hyperve config device set "${ctPrefix}A" eth0 ipv6.address 2001:db8:1::2
+    hyperve config device set "${ctPrefix}A" eth0 security.mac_filtering false
+    hyperve config device set "${ctPrefix}A" eth0 security.ipv6_filtering true
 
     # Set the ipv6.routes with mask ::ffff (i.e. subnet is last four hex digits)
-    incus config device set "${ctPrefix}A" eth0 ipv6.routes 2001:db8:2::/64
-    incus config device set "${ctPrefix}A" eth0 ipv6.routes.external 2001:db8:3::/64
+    hyperve config device set "${ctPrefix}A" eth0 ipv6.routes 2001:db8:2::/64
+    hyperve config device set "${ctPrefix}A" eth0 ipv6.routes.external 2001:db8:3::/64
 
     # Check MAC filter is present in firewall.
-    ctAHost=$(incus config get "${ctPrefix}A" volatile.eth0.host_name)
+    ctAHost=$(hyperve config get "${ctPrefix}A" volatile.eth0.host_name)
     macHex=$(echo "${ctAMAC}" | sed "s/://g")
     macDec=$(printf "%d" 0x"${macHex}")
     macHex=$(printf "0x%x" "${macDec}")
@@ -315,7 +315,7 @@ test_container_devices_nic_bridged_filtering() {
     ipv6LinkLocal=$(macToLinkLocal "${ctAMAC}")
     ipv6LinkLocalHex=$(macToLinkLocalHex "${ctAMAC}")
 
-    rules=$(nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0")
+    rules=$(nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0")
 
     for table in "in" "fwd"; do
         if ! echo "${rules}" | grep "iifname \"${ctAHost}\" ether saddr != ${ctAMAC} drop"; then
@@ -345,149 +345,149 @@ test_container_devices_nic_bridged_filtering() {
     done
 
     # Check DHCPv6 allocation still works (if udhcpc6 is in busybox image).
-    incus exec "${ctPrefix}A" -- ip link set dev eth0 address "${ctAMAC}" up
+    hyperve exec "${ctPrefix}A" -- ip link set dev eth0 address "${ctAMAC}" up
 
     busyboxUdhcpc6=1
-    if ! incus exec "${ctPrefix}A" -- busybox --list | grep udhcpc6; then
+    if ! hyperve exec "${ctPrefix}A" -- busybox --list | grep udhcpc6; then
         busyboxUdhcpc6=0
     fi
 
     if [ "$busyboxUdhcpc6" = "1" ]; then
-        incus exec "${ctPrefix}A" -- udhcpc6 -f -i eth0 -n -q -t5 2>&1 | grep 'IPv6 obtained'
+        hyperve exec "${ctPrefix}A" -- udhcpc6 -f -i eth0 -n -q -t5 2>&1 | grep 'IPv6 obtained'
     fi
 
-    incus exec "${ctPrefix}A" -- ip -6 a flush dev eth0
-    incus exec "${ctPrefix}A" -- ip -6 a add 2001:db8:1::2/64 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a flush dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a add 2001:db8:1::2/64 dev eth0
     wait_for_dad "${ctPrefix}A" eth0
 
     # Check basic connectivity with IPv6 filtering and real IPs configured.
-    incus exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::1
-    incus exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::3
+    hyperve exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::1
+    hyperve exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::3
 
     # Check the host can reach the EUI-64 link-local address (needed for DHCPv6 replies).
-    incus exec "${ctPrefix}A" -- ip -6 a add "${ipv6LinkLocal}/64" dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a add "${ipv6LinkLocal}/64" dev eth0
     wait_for_dad "${ctPrefix}A" eth0
     ping6 -c2 -W5 "${ipv6LinkLocal}%${brName}"
 
     # Check a spoofed link-local address is filtered.
-    incus exec "${ctPrefix}A" -- ip -6 a add fe80::1234/64 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a add fe80::1234/64 dev eth0
     wait_for_dad "${ctPrefix}A" eth0
     if ping6 -c2 -W5 "fe80::1234%${brName}"; then
         echo "IPv6 filter not working to spoofed link-local address"
         false
     fi
 
-    incus exec "${ctPrefix}A" -- ip -6 a del fe80::1234/64 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a del fe80::1234/64 dev eth0
 
     # Add a fake IP
-    incus exec "${ctPrefix}A" -- ip -6 a flush dev eth0
-    incus exec "${ctPrefix}A" -- ip -6 a add 2001:db8:1::254/64 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a flush dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a add 2001:db8:1::254/64 dev eth0
     wait_for_dad "${ctPrefix}A" eth0
 
     # Check that ping is no longer working (i.e its filtered after fake IP setup).
-    if incus exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::1; then
+    if hyperve exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::1; then
         echo "IPv6 filter not working to host"
         false
     fi
 
     # Check that ping is no longer working (i.e its filtered after fake IP setup).
-    if incus exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::3; then
+    if hyperve exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::3; then
         echo "IPv6 filter not working to other container"
         false
     fi
 
     # Add an additional IP within ipv6.routes range (2001:db8:2::/64) alongside the
     # configured ipv6.address so the host can still NDP-resolve the NIC's next-hop.
-    incus exec "${ctPrefix}A" -- ip -6 a flush dev eth0
-    incus exec "${ctPrefix}A" -- ip -6 a add 2001:db8:1::2/64 dev eth0
-    incus exec "${ctPrefix}A" -- ip -6 a add 2001:db8:2::1/128 dev eth0
-    incus exec "${ctPrefix}B" -- ip -6 r add 2001:db8:2::/64 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a flush dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a add 2001:db8:1::2/64 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a add 2001:db8:2::1/128 dev eth0
+    hyperve exec "${ctPrefix}B" -- ip -6 r add 2001:db8:2::/64 dev eth0
     wait_for_dad "${ctPrefix}A" eth0
 
     # Check that ping is still working (i.e the filter did not apply to the ipv6.routes subnet).
-    if ! incus exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::1; then
+    if ! hyperve exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::1; then
         echo "IPv6 filter is preventing traffic from from within ipv6.routes"
         false
     fi
 
     # Check that ping is still working (i.e the filter did not apply to the ipv6.routes subnet).
-    if ! incus exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::3; then
+    if ! hyperve exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::3; then
         echo "IPv6 filter is preventing traffic from within ipv6.routes"
         false
     fi
 
     # Add an additional IP within ipv6.routes.external range (2001:db8:3::/64) alongside
     # the configured ipv6.address so the host can still NDP-resolve the NIC's next-hop.
-    incus exec "${ctPrefix}A" -- ip -6 a flush dev eth0
-    incus exec "${ctPrefix}A" -- ip -6 a add 2001:db8:1::2/64 dev eth0
-    incus exec "${ctPrefix}A" -- ip -6 a add 2001:db8:3::1/128 dev eth0
-    incus exec "${ctPrefix}B" -- ip -6 r add 2001:db8:3::/64 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a flush dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a add 2001:db8:1::2/64 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip -6 a add 2001:db8:3::1/128 dev eth0
+    hyperve exec "${ctPrefix}B" -- ip -6 r add 2001:db8:3::/64 dev eth0
     wait_for_dad "${ctPrefix}A" eth0
 
     # Check that ping is still working (i.e the filter did not apply to the ipv6.routes.external subnet).
-    if ! incus exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::1; then
+    if ! hyperve exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::1; then
         echo "IPv6 filter is preventing traffic from within ipv6.routes.external"
         false
     fi
 
     # Check that ping is still working (i.e the filter did not apply to the ipv6.routes subnet).
-    if ! incus exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::3; then
+    if ! hyperve exec "${ctPrefix}A" -- ping6 -c2 -W5 2001:db8:1::3; then
         echo "IPv6 filter is preventing traffic from within ipv6.routes.external"
         false
     fi
 
     # Stop CT A and check filters are cleaned up.
-    incus stop -f "${ctPrefix}A"
+    hyperve stop -f "${ctPrefix}A"
     for table in "in" "fwd"; do
-        if nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
+        if nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
             echo "IPv6 filter still applied as part of ipv4_filtering in nftables (${table}.${ctPrefix}A.eth0)"
             false
         fi
     done
 
     # Check volatile cleanup on stop.
-    if incus config show "${ctPrefix}A" | grep volatile.eth0 | grep -v volatile.eth0.hwaddr; then
+    if hyperve config show "${ctPrefix}A" | grep volatile.eth0 | grep -v volatile.eth0.hwaddr; then
         echo "unexpected volatile key remains"
         false
     fi
 
     # Set static MAC so that SLAAC address is derived predictably and check it is applied to static config.
-    incus config device unset "${ctPrefix}A" eth0 ipv6.address
-    incus config device set "${ctPrefix}A" eth0 hwaddr 10:66:6a:92:f3:c1
-    incus config device set "${ctPrefix}A" eth0 security.ipv6_filtering false
-    rm "${INCUS_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"
-    incus config device set "${ctPrefix}A" eth0 security.ipv6_filtering true
-    incus start "${ctPrefix}A"
-    if ! grep "\\[2001:db8:1:0:1266:6aff:fe92:f3c1\\]" "${INCUS_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"; then
+    hyperve config device unset "${ctPrefix}A" eth0 ipv6.address
+    hyperve config device set "${ctPrefix}A" eth0 hwaddr 10:66:6a:92:f3:c1
+    hyperve config device set "${ctPrefix}A" eth0 security.ipv6_filtering false
+    rm "${HYPERVE_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"
+    hyperve config device set "${ctPrefix}A" eth0 security.ipv6_filtering true
+    hyperve start "${ctPrefix}A"
+    if ! grep "\\[2001:db8:1:0:1266:6aff:fe92:f3c1\\]" "${HYPERVE_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"; then
         echo "dnsmasq host config doesn't contain dynamically allocated static IPv6 config"
         false
     fi
 
-    incus stop -f "${ctPrefix}A"
-    incus config device set "${ctPrefix}A" eth0 security.ipv6_filtering false
-    rm "${INCUS_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"
+    hyperve stop -f "${ctPrefix}A"
+    hyperve config device set "${ctPrefix}A" eth0 security.ipv6_filtering false
+    rm "${HYPERVE_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"
 
     # Simulate SLAAC 2001:db8:1::1266:6aff:fe92:f3c1 being used by another container, next free IP is 2001:db8:1::2
-    kill "$(awk '/^pid/ {print $2}' "${INCUS_DIR}"/networks/"${brName}"/dnsmasq.pid)"
-    echo "$(date --date="1hour" +%s) 1875094469 2001:db8:1::1266:6aff:fe92:f3c1 c1 00:02:00:00:ab:11:f8:5c:3d:73:db:b2:6a:06" > "${INCUS_DIR}/networks/${brName}/dnsmasq.leases"
-    shutdown_incus "${INCUS_DIR}"
-    respawn_incus "${INCUS_DIR}" true
-    incus config device set "${ctPrefix}A" eth0 security.ipv6_filtering true
-    incus start "${ctPrefix}A"
-    if ! grep "\\[2001:db8:1::2\\]" "${INCUS_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"; then
+    kill "$(awk '/^pid/ {print $2}' "${HYPERVE_DIR}"/networks/"${brName}"/dnsmasq.pid)"
+    echo "$(date --date="1hour" +%s) 1875094469 2001:db8:1::1266:6aff:fe92:f3c1 c1 00:02:00:00:ab:11:f8:5c:3d:73:db:b2:6a:06" > "${HYPERVE_DIR}/networks/${brName}/dnsmasq.leases"
+    shutdown_hyperve "${HYPERVE_DIR}"
+    respawn_hyperve "${HYPERVE_DIR}" true
+    hyperve config device set "${ctPrefix}A" eth0 security.ipv6_filtering true
+    hyperve start "${ctPrefix}A"
+    if ! grep "\\[2001:db8:1::2\\]" "${HYPERVE_DIR}/networks/${brName}/dnsmasq.hosts/${ctPrefix}A.eth0"; then
         echo "dnsmasq host config doesn't contain sequentially allocated static IPv6 config"
         false
     fi
 
-    incus stop -f "${ctPrefix}A"
-    incus stop -f "${ctPrefix}B"
+    hyperve stop -f "${ctPrefix}A"
+    hyperve stop -f "${ctPrefix}B"
 
-    incus delete -f "${ctPrefix}A"
-    incus delete -f "${ctPrefix}B"
+    hyperve delete -f "${ctPrefix}A"
+    hyperve delete -f "${ctPrefix}B"
 
     # Check filtering works when ipv4 and ipv6 addresses are set to none on the nic device and the parent network is managed.
-    incus init testimage "${ctPrefix}A" -p "${ctPrefix}"
-    incus config device add "${ctPrefix}A" eth0 nic \
+    hyperve init testimage "${ctPrefix}A" -p "${ctPrefix}"
+    hyperve config device add "${ctPrefix}A" eth0 nic \
         name=eth0 \
         nictype=bridged \
         parent="${brName}" \
@@ -495,28 +495,28 @@ test_container_devices_nic_bridged_filtering() {
         security.ipv6_filtering=true \
         ipv4.address=none \
         ipv6.address=none
-    incus start "${ctPrefix}A"
-    ctAHost=$(incus config get "${ctPrefix}A" volatile.eth0.host_name)
+    hyperve start "${ctPrefix}A"
+    ctAHost=$(hyperve config get "${ctPrefix}A" volatile.eth0.host_name)
 
     # When IPv{n} addresses are "none", every packet should be dropped.
     for table in "in" "fwd"; do
-        nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x0806 drop" # ARP
-        nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x0800 drop" # IPv4
-        nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x86dd drop" # IPv6
+        nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x0806 drop" # ARP
+        nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x0800 drop" # IPv4
+        nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x86dd drop" # IPv6
     done
 
-    incus delete -f "${ctPrefix}A"
+    hyperve delete -f "${ctPrefix}A"
 
     # Check filtering works with non-DHCP statically defined IPs and a bridge with no IP address and DHCP disabled.
-    incus network set "${brName}" ipv4.dhcp false
-    incus network set "${brName}" ipv4.address none
+    hyperve network set "${brName}" ipv4.dhcp false
+    hyperve network set "${brName}" ipv4.address none
 
-    incus network set "${brName}" ipv6.dhcp false
-    incus network set "${brName}" ipv6.address none
+    hyperve network set "${brName}" ipv6.dhcp false
+    hyperve network set "${brName}" ipv6.address none
 
-    incus network set "${brName}" ipv6.dhcp.stateful false
-    incus init testimage "${ctPrefix}A" -p "${ctPrefix}"
-    incus config device add "${ctPrefix}A" eth0 nic \
+    hyperve network set "${brName}" ipv6.dhcp.stateful false
+    hyperve init testimage "${ctPrefix}A" -p "${ctPrefix}"
+    hyperve config device add "${ctPrefix}A" eth0 nic \
         nictype=nic \
         name=eth0 \
         nictype=bridged \
@@ -525,11 +525,11 @@ test_container_devices_nic_bridged_filtering() {
         ipv6.address=2001:db8::2 \
         security.ipv4_filtering=true \
         security.ipv6_filtering=true
-    incus start "${ctPrefix}A"
+    hyperve start "${ctPrefix}A"
 
     # Check MAC filter is present in firewall.
-    ctAHost=$(incus config get "${ctPrefix}A" volatile.eth0.host_name)
-    ctAMAC=$(incus config get "${ctPrefix}A" volatile.eth0.hwaddr)
+    ctAHost=$(hyperve config get "${ctPrefix}A" volatile.eth0.host_name)
+    ctAMAC=$(hyperve config get "${ctPrefix}A" volatile.eth0.hwaddr)
     macHex=$(echo "${ctAMAC}" | sed "s/://g")
     macDec=$(printf "%d" 0x"${macHex}")
     macHex=$(printf "0x%x" "${macDec}")
@@ -538,7 +538,7 @@ test_container_devices_nic_bridged_filtering() {
     ipv6LinkLocal=$(macToLinkLocal "${ctAMAC}")
     ipv6LinkLocalHex=$(macToLinkLocalHex "${ctAMAC}")
 
-    rules=$(nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0")
+    rules=$(nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0")
 
     for table in "in" "fwd"; do
         if ! echo "${rules}" | grep "iifname \"${ctAHost}\" ether saddr != ${ctAMAC} drop"; then
@@ -564,18 +564,18 @@ test_container_devices_nic_bridged_filtering() {
     done
 
     # Check that you cannot remove static IPs with filtering enabled and DHCP disabled.
-    if incus config device unset "${ctPrefix}A" eth0 ipv4.address; then
+    if hyperve config device unset "${ctPrefix}A" eth0 ipv4.address; then
         echo "Shouldn't be able to unset IPv4 address with ipv4_filtering enabled and DHCPv4 disabled"
     fi
 
-    if incus config device unset "${ctPrefix}A" eth0 ipv6.address; then
+    if hyperve config device unset "${ctPrefix}A" eth0 ipv6.address; then
         echo "Shouldn't be able to unset IPv6 address with ipv4_filtering enabled and DHCPv6 disabled"
     fi
 
     # Delete container and check filters are cleaned up.
-    incus delete -f "${ctPrefix}A"
+    hyperve delete -f "${ctPrefix}A"
     for table in "in" "fwd"; do
-        if nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
+        if nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
             echo "nftables filter still applied after delete (${table}.${ctPrefix}A.eth0)"
             false
         fi
@@ -587,24 +587,24 @@ test_container_devices_nic_bridged_filtering() {
     ip a add 2001:db8::1/64 dev "${brName}2"
     ip link set "${brName}2" up
 
-    incus init testimage "${ctPrefix}A" -p "${ctPrefix}"
-    incus config device add "${ctPrefix}A" eth0 nic \
+    hyperve init testimage "${ctPrefix}A" -p "${ctPrefix}"
+    hyperve config device add "${ctPrefix}A" eth0 nic \
         nictype=nic \
         name=eth0 \
         nictype=bridged \
         parent="${brName}2" \
         security.mac_filtering=true
-    incus start "${ctPrefix}A"
+    hyperve start "${ctPrefix}A"
 
     # Check MAC filter is present in firewall.
-    ctAHost=$(incus config get "${ctPrefix}A" volatile.eth0.host_name)
-    ctAMAC=$(incus config get "${ctPrefix}A" volatile.eth0.hwaddr)
+    ctAHost=$(hyperve config get "${ctPrefix}A" volatile.eth0.host_name)
+    ctAMAC=$(hyperve config get "${ctPrefix}A" volatile.eth0.hwaddr)
 
     macHex=$(echo "${ctAMAC}" | sed "s/://g")
     macDec=$(printf "%d" 0x"${macHex}")
     macHex=$(printf "0x%x" "${macDec}")
 
-    rules=$(nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0")
+    rules=$(nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0")
 
     for table in "in" "fwd"; do
         if ! echo "${rules}" | grep "iifname \"${ctAHost}\" ether saddr != ${ctAMAC} drop"; then
@@ -623,88 +623,88 @@ test_container_devices_nic_bridged_filtering() {
     done
 
     # Stop container and check filters are cleaned up.
-    incus stop -f "${ctPrefix}A"
+    hyperve stop -f "${ctPrefix}A"
     for table in "in" "fwd"; do
-        if nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
+        if nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
             echo "MAC filter still applied as part of mac_filtering in nftables (${table}.${ctPrefix}A.eth0)"
             false
         fi
     done
 
     # Check manual IPs cannot be specified on an unmanaged bridged without using IP filtering.
-    ! incus config device set "${ctPrefix}A" eth0 ipv4.address=192.0.2.2 || false
-    ! incus config device set "${ctPrefix}A" eth0 ipv6.address=2001:db8::2 || false
+    ! hyperve config device set "${ctPrefix}A" eth0 ipv4.address=192.0.2.2 || false
+    ! hyperve config device set "${ctPrefix}A" eth0 ipv6.address=2001:db8::2 || false
 
-    # Check IP filtering cannot be enabled without manual IP assigned in Incus config.
-    ! incus config device set "${ctPrefix}A" eth0 security.ipv4_filtering=true || false
-    incus config device set "${ctPrefix}A" eth0 ipv4.address=192.0.2.2 security.ipv4_filtering=true
-    ! incus config device set "${ctPrefix}A" eth0 security.ipv6_filtering=true || false
-    incus config device set "${ctPrefix}A" eth0 ipv6.address=2001:db8::2 security.ipv6_filtering=true
+    # Check IP filtering cannot be enabled without manual IP assigned in HyperVE config.
+    ! hyperve config device set "${ctPrefix}A" eth0 security.ipv4_filtering=true || false
+    hyperve config device set "${ctPrefix}A" eth0 ipv4.address=192.0.2.2 security.ipv4_filtering=true
+    ! hyperve config device set "${ctPrefix}A" eth0 security.ipv6_filtering=true || false
+    hyperve config device set "${ctPrefix}A" eth0 ipv6.address=2001:db8::2 security.ipv6_filtering=true
 
-    incus start "${ctPrefix}A"
-    incus exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
-    incus exec "${ctPrefix}A" -- ip a add 2001:db8::2/64 dev eth0
+    hyperve start "${ctPrefix}A"
+    hyperve exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a add 2001:db8::2/64 dev eth0
 
     # Check basic connectivity without any filtering.
-    incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1
-    incus exec "${ctPrefix}A" -- ping -c2 -W5 2001:db8::1
+    hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1
+    hyperve exec "${ctPrefix}A" -- ping -c2 -W5 2001:db8::1
 
     # Check fraudulent IPs are blocked.
-    incus exec "${ctPrefix}A" -- ip a flush dev eth0
-    incus exec "${ctPrefix}A" -- ip a add 192.0.2.3/24 dev eth0
-    incus exec "${ctPrefix}A" -- ip a add 2001:db8::3/64 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a flush dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a add 192.0.2.3/24 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a add 2001:db8::3/64 dev eth0
 
-    ! incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1 || false
-    ! incus exec "${ctPrefix}A" -- ping -c2 -W5 2001:db8::1 || false
+    ! hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1 || false
+    ! hyperve exec "${ctPrefix}A" -- ping -c2 -W5 2001:db8::1 || false
 
-    # Check IP filtering can be enabled with IP assigned as none in Incus config.
-    incus config device set "${ctPrefix}A" eth0 ipv4.address=none security.ipv4_filtering=true
-    incus config device set "${ctPrefix}A" eth0 ipv6.address=none security.ipv6_filtering=true
-    incus exec "${ctPrefix}A" -- ip a flush dev eth0
-    incus exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
-    incus exec "${ctPrefix}A" -- ip a add 2001:db8::2/64 dev eth0
-    ! incus exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1 || false
-    ! incus exec "${ctPrefix}A" -- ping -c2 -W5 2001:db8::1 || false
+    # Check IP filtering can be enabled with IP assigned as none in HyperVE config.
+    hyperve config device set "${ctPrefix}A" eth0 ipv4.address=none security.ipv4_filtering=true
+    hyperve config device set "${ctPrefix}A" eth0 ipv6.address=none security.ipv6_filtering=true
+    hyperve exec "${ctPrefix}A" -- ip a flush dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a add 192.0.2.2/24 dev eth0
+    hyperve exec "${ctPrefix}A" -- ip a add 2001:db8::2/64 dev eth0
+    ! hyperve exec "${ctPrefix}A" -- ping -c2 -W5 192.0.2.1 || false
+    ! hyperve exec "${ctPrefix}A" -- ping -c2 -W5 2001:db8::1 || false
 
-    incus delete -f "${ctPrefix}A"
+    hyperve delete -f "${ctPrefix}A"
     ip link delete "${brName}2"
 
     # Check filtering works with no IP addresses (total protocol blocking).
-    incus network set "${brName}" ipv4.dhcp false
-    incus network set "${brName}" ipv4.address none
-    incus network set "${brName}" ipv6.dhcp false
-    incus network set "${brName}" ipv6.address none
-    incus network set "${brName}" ipv6.dhcp.stateful false
+    hyperve network set "${brName}" ipv4.dhcp false
+    hyperve network set "${brName}" ipv4.address none
+    hyperve network set "${brName}" ipv6.dhcp false
+    hyperve network set "${brName}" ipv6.address none
+    hyperve network set "${brName}" ipv6.dhcp.stateful false
 
-    incus init testimage "${ctPrefix}A" -p "${ctPrefix}"
-    incus config device add "${ctPrefix}A" eth0 nic \
+    hyperve init testimage "${ctPrefix}A" -p "${ctPrefix}"
+    hyperve config device add "${ctPrefix}A" eth0 nic \
         nictype=nic \
         name=eth0 \
         nictype=bridged \
         parent="${brName}" \
         security.ipv4_filtering=true \
         security.ipv6_filtering=true
-    incus start "${ctPrefix}A"
-    ctAHost=$(incus config get "${ctPrefix}A" volatile.eth0.host_name)
+    hyperve start "${ctPrefix}A"
+    ctAHost=$(hyperve config get "${ctPrefix}A" volatile.eth0.host_name)
 
     for table in "in" "fwd"; do
-        nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x0806 drop" # ARP
-        nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x0800 drop" # IPv4
-        nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x86dd drop" # IPv6
+        nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x0806 drop" # ARP
+        nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x0800 drop" # IPv4
+        nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "iifname \"${ctAHost}\" ether type 0x86dd drop" # IPv6
     done
 
     # Delete container and check filters are cleaned up.
-    incus delete -f "${ctPrefix}A"
+    hyperve delete -f "${ctPrefix}A"
     for table in "in" "fwd"; do
-        if nft -nn list chain bridge incus "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
+        if nft -nn list chain bridge hyperve "${table}.${ctPrefix}A.eth0" | grep -e "${ctAHost}"; then
             echo "Filters still applied as part of IP filtering in nftables (${table}.${ctPrefix}A.eth0)"
             false
         fi
     done
 
     # Cleanup.
-    incus profile delete "${ctPrefix}"
-    incus network delete "${brName}"
+    hyperve profile delete "${ctPrefix}"
+    hyperve network delete "${brName}"
 
     # Check we haven't left any NICS lying around.
     endNicCount=$(find /sys/class/net | wc -l)

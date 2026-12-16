@@ -1,5 +1,5 @@
-# shellcheck disable=SC2153,SC2031 # INCUS_DIR/INCUS_UI are distinct harness env vars; a per-command INCUS_DIR prefix is not a lost assignment.
-# Regression tests for fixed, publicly disclosed Incus security advisories.
+# shellcheck disable=SC2153,SC2031 # HYPERVE_DIR/HYPERVE_UI are distinct harness env vars; a per-command HYPERVE_DIR prefix is not a lost assignment.
+# Regression tests for fixed, publicly disclosed HyperVE security advisories.
 #
 # Each block is tagged with its GHSA and CVE and reproduces the original attack
 # through the public API or client, then asserts the fixed behavior. A block
@@ -17,8 +17,8 @@
 #     header validation in internal/server/storage.
 #   - GHSA-579w-c4rw-c8q3 (symlink traversal on migration receive): the nosymfollow
 #     receive mount in internal/linux.
-#   - GHSA-wfvq-qh87-gm4j (client file write via a malicious incus-agent): the
-#     recursive pull symlink handling in cmd/incus.
+#   - GHSA-wfvq-qh87-gm4j (client file write via a malicious hyperve-agent): the
+#     recursive pull symlink handling in cmd/hyperve.
 
 # secreg_expect_fail MESSAGE CMD...
 # Runs CMD, aborting the test if it succeeds, or if it fails without MESSAGE in
@@ -42,15 +42,15 @@ secreg_expect_fail() {
     fi
 }
 
-# secreg_incus ARGS...
-# Invokes the incus binary directly, bypassing the eval-based test wrapper, so
+# secreg_hyperve ARGS...
+# Invokes the hyperve binary directly, bypassing the eval-based test wrapper, so
 # arguments containing quotes and spaces (JSON request bodies) survive verbatim.
 # --data (not --data-file) is used by callers so the body is sent as JSON and
 # the client still waits on any resulting operation.
-secreg_incus() {
+secreg_hyperve() {
     # shellcheck disable=SC2039,3043
     local bin
-    bin="$(unset -f incus incus_remote 2>/dev/null; command -v incus)"
+    bin="$(unset -f hyperve hyperve_remote 2>/dev/null; command -v hyperve)"
     "${bin}" --force-local "$@"
 }
 
@@ -65,7 +65,7 @@ secreg_query_reject() {
     path="${3}"
     json="${4}"
 
-    if out="$(secreg_incus query -X "${method}" --data "${json}" "${path}" 2>&1)"; then
+    if out="$(secreg_hyperve query -X "${method}" --data "${json}" "${path}" 2>&1)"; then
         echo "FAIL: ${method} ${path} was expected to be rejected but succeeded" >&2
         return 1
     fi
@@ -81,7 +81,7 @@ secreg_query_reject() {
 test_security_regression_config_injection() {
     ensure_import_testimage
 
-    incus init testimage c-secreg
+    hyperve init testimage c-secreg
 
     # The values carry a literal line break (JSON \n), sent straight to the API
     # so the server-side validator is exercised (the CLI would mangle newlines).
@@ -122,7 +122,7 @@ test_security_regression_config_injection() {
 
     [ ! -e /root/secreg-pwned ] || { echo "FAIL: a config/compression injection wrote /root/secreg-pwned" >&2; false; }
 
-    incus delete -f c-secreg
+    hyperve delete -f c-secreg
 }
 
 test_security_regression_restricted_project() {
@@ -130,9 +130,9 @@ test_security_regression_restricted_project() {
 
     # shellcheck disable=SC2039,3043
     local pool
-    pool="$(incus storage list --format csv --columns n | head -n1)"
+    pool="$(hyperve storage list --format csv --columns n | head -n1)"
 
-    incus project create secreg-proj \
+    hyperve project create secreg-proj \
         -c restricted=true \
         -c features.images=false
 
@@ -143,18 +143,18 @@ test_security_regression_restricted_project() {
 
     # GHSA-4cph-ccqv-hm3c / CVE-2026-115372: the same restriction must also hold
     # when the option is introduced through a volume update (incomplete fix of 62867).
-    secreg_incus query -X POST --data '{"name":"secreg-vol","type":"custom","content_type":"block"}' "/1.0/storage-pools/${pool}/volumes/custom?project=secreg-proj"
+    secreg_hyperve query -X POST --data '{"name":"secreg-vol","type":"custom","content_type":"block"}' "/1.0/storage-pools/${pool}/volumes/custom?project=secreg-proj"
     secreg_query_reject '"block.create_options" cannot be set in a restricted project' PUT "/1.0/storage-pools/${pool}/volumes/custom/secreg-vol?project=secreg-proj" \
         '{"config":{"block.create_options":"-p /root/secreg-pwned"}}'
-    incus storage volume delete "${pool}" secreg-vol --project secreg-proj
+    hyperve storage volume delete "${pool}" secreg-vol --project secreg-proj
 
     # GHSA-53cg-qvg7-m8vg / CVE-2026-62313: a project restricted to isolated
     # containers must reject an instance that omits security.idmap.isolated.
-    incus project set secreg-proj restricted.containers.privilege=isolated
+    hyperve project set secreg-proj restricted.containers.privilege=isolated
     secreg_expect_fail 'security.idmap.isolated' \
-        incus init testimage secreg-iso --project secreg-proj
+        hyperve init testimage secreg-iso --project secreg-proj
 
-    incus project delete secreg-proj
+    hyperve project delete secreg-proj
 
     [ ! -e /root/secreg-pwned ] || { echo "FAIL: a restricted-project bypass wrote /root/secreg-pwned" >&2; false; }
 }
@@ -168,7 +168,7 @@ secreg_import_reject() {
     tarf="${2}"
     shift 2
 
-    if out="$(secreg_incus import "${tarf}" "$@" 2>&1)"; then
+    if out="$(secreg_hyperve import "${tarf}" "$@" 2>&1)"; then
         echo "FAIL: import of ${tarf} was expected to be rejected but succeeded" >&2
         return 1
     fi
@@ -184,7 +184,7 @@ secreg_import_reject() {
 # secreg_assert_alive
 # Confirms the daemon is still responsive (i.e. a crafted input did not crash it).
 secreg_assert_alive() {
-    if ! secreg_incus info >/dev/null 2>&1; then
+    if ! secreg_hyperve info >/dev/null 2>&1; then
         echo "FAIL: the daemon became unresponsive" >&2
         return 1
     fi
@@ -198,7 +198,7 @@ secreg_import_fails_safely() {
     tarf="${1}"
     shift
 
-    if out="$(secreg_incus import "${tarf}" "$@" 2>&1)"; then
+    if out="$(secreg_hyperve import "${tarf}" "$@" 2>&1)"; then
         echo "FAIL: import of ${tarf} was expected to be rejected but succeeded" >&2
         return 1
     fi
@@ -215,15 +215,15 @@ test_security_regression_backup_import() {
 
     # shellcheck disable=SC2039,3043
     local pool work d out
-    pool="$(incus storage list --format csv --columns n | head -n1)"
-    work="${INCUS_DIR}/secreg-backup"
+    pool="$(hyperve storage list --format csv --columns n | head -n1)"
+    work="${HYPERVE_DIR}/secreg-backup"
     rm -rf "${work}"
     mkdir -p "${work}"
 
     # A clean, uncompressed instance backup used as the base to tamper with.
-    incus init testimage secreg-src
-    incus export secreg-src "${work}/base.tar" --instance-only --compression none
-    incus delete -f secreg-src
+    hyperve init testimage secreg-src
+    hyperve export secreg-src "${work}/base.tar" --instance-only --compression none
+    hyperve delete -f secreg-src
 
     # GHSA-26gp-p5fw-3r2h / CVE-2026-81496: a path-traversal instance name in
     # backup/index.yaml escaped the storage pool on import.
@@ -238,18 +238,18 @@ test_security_regression_backup_import() {
     secreg_assert_alive
 
     # GHSA-67qw-68v3-36h6 / CVE-2026-81495: a path-traversal volume name in the
-    # X-Incus-name header of a custom volume import escaped the storage pool.
+    # X-HyperVE-name header of a custom volume import escaped the storage pool.
     # The octet-stream import path keys on Content-Type, so send it raw.
-    incus storage volume create "${pool}" secreg-volsrc
-    incus storage volume export "${pool}" secreg-volsrc "${work}/base-vol.tar" --compression none
-    incus storage volume delete "${pool}" secreg-volsrc
-    out="$(curl -s --unix-socket "${INCUS_DIR}/unix.socket" -X POST \
-        -H 'X-Incus-name: ../../../../../../root/secreg-pwned' \
+    hyperve storage volume create "${pool}" secreg-volsrc
+    hyperve storage volume export "${pool}" secreg-volsrc "${work}/base-vol.tar" --compression none
+    hyperve storage volume delete "${pool}" secreg-volsrc
+    out="$(curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" -X POST \
+        -H 'X-HyperVE-name: ../../../../../../root/secreg-pwned' \
         -H 'Content-Type: application/octet-stream' \
         --data-binary "@${work}/base-vol.tar" \
         "http://localhost/1.0/storage-pools/${pool}/volumes/custom")"
     if ! printf '%s\n' "${out}" | grep -qF 'Name contains invalid character'; then
-        echo "FAIL: custom volume import accepted a path-traversal X-Incus-name" >&2
+        echo "FAIL: custom volume import accepted a path-traversal X-HyperVE-name" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
@@ -277,8 +277,8 @@ test_security_regression_backup_import() {
 # secreg_trust_restricted NAME PROJECTS
 # Generates a client certificate and trusts it, restricted to PROJECTS.
 secreg_trust_restricted() {
-    gen_cert_and_key "${INCUS_CONF}/${1}.key" "${INCUS_CONF}/${1}.crt" "${1}.local"
-    incus config trust add-certificate "${INCUS_CONF}/${1}.crt" --restricted --projects "${2}"
+    gen_cert_and_key "${HYPERVE_CONF}/${1}.key" "${HYPERVE_CONF}/${1}.crt" "${1}.local"
+    hyperve config trust add-certificate "${HYPERVE_CONF}/${1}.crt" --restricted --projects "${2}"
 }
 
 # secreg_cert_forbidden NAME PATH [CURL ARGS...]
@@ -291,7 +291,7 @@ secreg_cert_forbidden() {
     path="${2}"
     shift 2
 
-    out="$(curl -k -s --cert "${INCUS_CONF}/${cert}.crt" --key "${INCUS_CONF}/${cert}.key" "$@" "https://${INCUS_ADDR}${path}")"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/${cert}.crt" --key "${HYPERVE_CONF}/${cert}.key" "$@" "https://${HYPERVE_ADDR}${path}")"
     if ! printf '%s\n' "${out}" | grep -q '"error_code":403'; then
         echo "FAIL: ${path} was expected to be forbidden for a restricted certificate" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -310,7 +310,7 @@ secreg_cert_allowed() {
     path="${2}"
     shift 2
 
-    out="$(curl -k -s --cert "${INCUS_CONF}/${cert}.crt" --key "${INCUS_CONF}/${cert}.key" "$@" "https://${INCUS_ADDR}${path}")"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/${cert}.crt" --key "${HYPERVE_CONF}/${cert}.key" "$@" "https://${HYPERVE_ADDR}${path}")"
     if printf '%s\n' "${out}" | grep -q '"error_code":403'; then
         echo "FAIL: ${path} was expected to be allowed for the restricted certificate" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -321,20 +321,20 @@ secreg_cert_allowed() {
 test_security_regression_project_isolation() {
     ensure_import_testimage
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local pool opid opcreate
-    pool="$(incus storage list --format csv --columns n | head -n1)"
+    pool="$(hyperve storage list --format csv --columns n | head -n1)"
 
     # An empty project the "outsider" certificate is confined to, and a secret
     # project (sharing default's images/profiles for a usable root disk) holding
     # resources it must not be able to reach.
-    incus project create secreg-cp -c features.profiles=false
-    incus project create secreg-secret -c features.images=false -c features.profiles=false
-    incus network address-set create secreg-aset --project default
-    incus storage volume create "${pool}" secreg-secretvol --project secreg-secret
-    incus launch testimage secreg-secretinst --project secreg-secret
+    hyperve project create secreg-cp -c features.profiles=false
+    hyperve project create secreg-secret -c features.images=false -c features.profiles=false
+    hyperve network address-set create secreg-aset --project default
+    hyperve storage volume create "${pool}" secreg-secretvol --project secreg-secret
+    hyperve launch testimage secreg-secretinst --project secreg-secret
 
     # Outsider certificate: can only see the empty secreg-cp project.
     secreg_trust_restricted secreg-out secreg-cp
@@ -367,9 +367,9 @@ test_security_regression_project_isolation() {
     # operation (command line, environment, secrets).
     # A wait-for-websocket exec operation stays Running with no client attached,
     # so the operation id is stable without a flaky background exec channel.
-    opcreate="$(curl -k -s --unix-socket "${INCUS_DIR}/unix.socket" -X POST \
+    opcreate="$(curl -k -s --unix-socket "${HYPERVE_DIR}/unix.socket" -X POST \
         -d '{"command":["/bin/sleep","300"],"wait-for-websocket":true,"interactive":false,"environment":{}}' \
-        "incus/1.0/instances/secreg-secretinst/exec?project=secreg-secret")"
+        "hyperve/1.0/instances/secreg-secretinst/exec?project=secreg-secret")"
     opid="$(printf '%s\n' "${opcreate}" | jq -r '.metadata.id // empty')"
     if [ -z "${opid}" ]; then
         echo "FAIL: could not create a running operation for the GHSA-mfwv test" >&2
@@ -388,25 +388,25 @@ test_security_regression_project_isolation() {
     secreg_cert_forbidden secreg-out "/1.0/profiles?project=secreg-cp" \
         -X POST -d '{"name":"secreg-evilprof"}'
 
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-out.crt")"
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-def.crt")"
-    incus delete -f secreg-secretinst --project secreg-secret
-    incus storage volume delete "${pool}" secreg-secretvol --project secreg-secret
-    incus network address-set delete secreg-aset --project default
-    incus project delete secreg-secret
-    incus project delete secreg-cp
-    rm -f "${INCUS_CONF}/secreg-out.crt" "${INCUS_CONF}/secreg-out.key" "${INCUS_CONF}/secreg-def.crt" "${INCUS_CONF}/secreg-def.key"
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-out.crt")"
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-def.crt")"
+    hyperve delete -f secreg-secretinst --project secreg-secret
+    hyperve storage volume delete "${pool}" secreg-secretvol --project secreg-secret
+    hyperve network address-set delete secreg-aset --project default
+    hyperve project delete secreg-secret
+    hyperve project delete secreg-cp
+    rm -f "${HYPERVE_CONF}/secreg-out.crt" "${HYPERVE_CONF}/secreg-out.key" "${HYPERVE_CONF}/secreg-def.crt" "${HYPERVE_CONF}/secreg-def.key"
 }
 
 test_security_regression_storage_pool_perms() {
     # GHSA-56mx-8g9f-5crf / CVE-2025-64507: storage pool directories were world
-    # traversable, letting an unprivileged incus-group user reach a shifted
+    # traversable, letting an unprivileged hyperve-group user reach a shifted
     # custom volume and plant a setuid binary. Pool directories must not be
     # accessible to other users.
-    incus storage create secreg-pool dir
+    hyperve storage create secreg-pool dir
     # shellcheck disable=SC2039,3043
     local src mode other
-    src="$(incus storage get secreg-pool source)"
+    src="$(hyperve storage get secreg-pool source)"
 
     for dir in "${src}" "${src}/containers" "${src}/custom" "${src}/images" "${src}/buckets"; do
         [ -d "${dir}" ] || continue
@@ -421,7 +421,7 @@ test_security_regression_storage_pool_perms() {
         esac
     done
 
-    incus storage delete secreg-pool
+    hyperve storage delete secreg-pool
 }
 
 # secreg_import_no_panic TARFILE [IMPORT ARGS...]
@@ -433,7 +433,7 @@ secreg_import_no_panic() {
     tarf="${1}"
     shift
 
-    out="$(secreg_incus import "${tarf}" "$@" 2>&1 || true)"
+    out="$(secreg_hyperve import "${tarf}" "$@" 2>&1 || true)"
     if printf '%s\n' "${out}" | grep -qiE 'panic|runtime error|invalid memory address|segmentation|slice bounds out of range'; then
         echo "FAIL: import of ${tarf} triggered a panic" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -450,7 +450,7 @@ secreg_volimport_reject() {
     pool="${2}"
     tarf="${3}"
 
-    if out="$(secreg_incus storage volume import "${pool}" "${tarf}" 2>&1)"; then
+    if out="$(secreg_hyperve storage volume import "${pool}" "${tarf}" 2>&1)"; then
         echo "FAIL: volume import of ${tarf} was expected to be rejected but succeeded" >&2
         return 1
     fi
@@ -471,7 +471,7 @@ secreg_volimport_no_panic() {
     pool="${1}"
     tarf="${2}"
 
-    out="$(secreg_incus storage volume import "${pool}" "${tarf}" 2>&1 || true)"
+    out="$(secreg_hyperve storage volume import "${pool}" "${tarf}" 2>&1 || true)"
     if printf '%s\n' "${out}" | grep -qiE 'panic|runtime error|invalid memory address|segmentation|slice bounds out of range'; then
         echo "FAIL: volume import of ${tarf} triggered a panic" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -502,23 +502,23 @@ test_security_regression_backup_dos() {
 
     # shellcheck disable=SC2039,3043
     local pool work d
-    pool="$(incus storage list --format csv --columns n | head -n1)"
-    work="${INCUS_DIR}/secreg-dos"
+    pool="$(hyperve storage list --format csv --columns n | head -n1)"
+    work="${HYPERVE_DIR}/secreg-dos"
     rm -rf "${work}"
     mkdir -p "${work}"
 
     # Base instance backups (with and without a snapshot) to tamper with.
-    incus init testimage secreg-src
-    incus export secreg-src "${work}/inst.tar" --instance-only --compression none
-    incus snapshot create secreg-src snap0
-    incus export secreg-src "${work}/inst-snap.tar" --compression none
-    incus delete -f secreg-src
+    hyperve init testimage secreg-src
+    hyperve export secreg-src "${work}/inst.tar" --instance-only --compression none
+    hyperve snapshot create secreg-src snap0
+    hyperve export secreg-src "${work}/inst-snap.tar" --compression none
+    hyperve delete -f secreg-src
 
     # Base custom volume backup with a snapshot.
-    incus storage volume create "${pool}" secreg-volsrc
-    incus storage volume snapshot create "${pool}" secreg-volsrc vsnap0
-    incus storage volume export "${pool}" secreg-volsrc "${work}/vol.tar" --compression none
-    incus storage volume delete "${pool}" secreg-volsrc
+    hyperve storage volume create "${pool}" secreg-volsrc
+    hyperve storage volume snapshot create "${pool}" secreg-volsrc vsnap0
+    hyperve storage volume export "${pool}" secreg-volsrc "${work}/vol.tar" --compression none
+    hyperve storage volume delete "${pool}" secreg-volsrc
 
     # GHSA-hpjh-q53p-f27r / CVE-2026-115375: a dependent custom volume in an
     # instance backup whose name is a traversal chain escaped the pool on import
@@ -559,7 +559,7 @@ EOF
     rm -rf "${d}"
     secreg_import_no_panic "${work}/8g7m.tar"
     secreg_assert_alive
-    incus delete -f secreg-src 2>/dev/null || true
+    hyperve delete -f secreg-src 2>/dev/null || true
 
     # GHSA-4m88-wxj4-9qj6 / CVE-2026-40251: a physical snapshot with empty snapshot
     # metadata caused an out-of-bounds slice panic during restore.
@@ -571,7 +571,7 @@ EOF
     rm -rf "${d}"
     secreg_import_no_panic "${work}/4m88.tar"
     secreg_assert_alive
-    incus delete -f secreg-src 2>/dev/null || true
+    hyperve delete -f secreg-src 2>/dev/null || true
 
     # GHSA-r7w7-mmxr-47r9 / CVE-2026-40197: a null entry in volume_snapshots
     # crashed a custom volume import with a nil dereference.
@@ -593,7 +593,7 @@ EOF
     rm -rf "${d}"
     secreg_volimport_no_panic "${pool}" "${work}/xhqx.tar"
     secreg_assert_alive
-    incus storage volume delete "${pool}" secreg-volsrc 2>/dev/null || true
+    hyperve storage volume delete "${pool}" secreg-volsrc 2>/dev/null || true
 
     # GHSA-x6pw-mh5w-pq73: a null entry in an instance backup's snapshot list
     # dereferenced a nil snapshot while rewriting backup.yaml on import. The config
@@ -611,7 +611,7 @@ EOF
     rm -rf "${d}"
     secreg_import_reject "Bad snapshot definition found in index" "${work}/x6pw.tar"
     secreg_assert_alive
-    incus delete -f secreg-src 2>/dev/null || true
+    hyperve delete -f secreg-src 2>/dev/null || true
 
     # GHSA-p45f-gqqj-6qq3: the snapshot names in the volume config section of a
     # backup index were used as path segments without validation. They must now be
@@ -624,7 +624,7 @@ EOF
     rm -rf "${d}"
     secreg_volimport_reject "Invalid snapshot name" "${pool}" "${work}/p45f.tar"
     secreg_assert_alive
-    incus storage volume delete "${pool}" secreg-volsrc 2>/dev/null || true
+    hyperve storage volume delete "${pool}" secreg-volsrc 2>/dev/null || true
 
     rm -rf "${work}"
     [ ! -e /root/secreg-pwned ] || { echo "FAIL: a backup import DoS case wrote /root/secreg-pwned" >&2; false; }
@@ -639,7 +639,7 @@ secreg_bktimport_reject() {
     pool="${2}"
     tarf="${3}"
 
-    if out="$(secreg_incus storage bucket import "${pool}" "${tarf}" 2>&1)"; then
+    if out="$(secreg_hyperve storage bucket import "${pool}" "${tarf}" 2>&1)"; then
         echo "FAIL: bucket import of ${tarf} was expected to be rejected but succeeded" >&2
         return 1
     fi
@@ -660,7 +660,7 @@ secreg_bktimport_no_panic() {
     pool="${1}"
     tarf="${2}"
 
-    out="$(secreg_incus storage bucket import "${pool}" "${tarf}" 2>&1 || true)"
+    out="$(secreg_hyperve storage bucket import "${pool}" "${tarf}" 2>&1 || true)"
     if printf '%s\n' "${out}" | grep -qiE 'panic|runtime error|invalid memory address|segmentation|slice bounds out of range'; then
         echo "FAIL: bucket import of ${tarf} triggered a panic" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -673,13 +673,13 @@ test_security_regression_image_symlink() {
 
     # shellcheck disable=SC2039,3043
     local work ex f out
-    work="${INCUS_DIR}/secreg-img"
+    work="${HYPERVE_DIR}/secreg-img"
     rm -rf "${work}"
     mkdir -p "${work}"
     rm -f /tmp/secreg-pwned
 
     # Export the real test image to use as a valid container base to tamper.
-    incus image export testimage "${work}/base"
+    hyperve image export testimage "${work}/base"
     f="$(find "${work}" -maxdepth 1 -name 'base*' | head -1)"
     ex="$(mktemp -d "${work}/XXXXXX")"
     tar xf "${f}" -C "${ex}"
@@ -687,14 +687,14 @@ test_security_regression_image_symlink() {
     # GHSA-6rqx-22hc-qm36 / CVE-2026-63125: an image shipping backup.yaml as a
     # symlink made the daemon write the instance config through it at create
     # (e.g. backup.yaml -> /etc/ld.so.preload for host code execution).
-    # incus init reads stdin for a preseed, so it is fed /dev/null to avoid a hang.
+    # hyperve init reads stdin for a preseed, so it is fed /dev/null to avoid a hang.
     ln -sf /tmp/secreg-pwned "${ex}/backup.yaml"
     tar czf "${work}/evil-backup.tar.gz" -C "${ex}" .
     rm -rf "${ex}"
-    incus image import "${work}/evil-backup.tar.gz" --alias secreg-img-backup
-    out="$(incus init secreg-img-backup secreg-imginst < /dev/null 2>&1 || true)"
-    incus delete -f secreg-imginst 2>/dev/null || true
-    incus image delete secreg-img-backup
+    hyperve image import "${work}/evil-backup.tar.gz" --alias secreg-img-backup
+    out="$(hyperve init secreg-img-backup secreg-imginst < /dev/null 2>&1 || true)"
+    hyperve delete -f secreg-imginst 2>/dev/null || true
+    hyperve image delete secreg-img-backup
     if ! printf '%s\n' "${out}" | grep -qF "disallowed entries"; then
         echo "FAIL: image backup.yaml symlink was not rejected at instance create" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -710,10 +710,10 @@ test_security_regression_image_symlink() {
     ln -s /tmp/secreg-pwned "${ex}/templates"
     tar czf "${work}/evil-templates.tar.gz" -C "${ex}" .
     rm -rf "${ex}"
-    incus image import "${work}/evil-templates.tar.gz" --alias secreg-img-tpl
-    out="$(incus init secreg-img-tpl secreg-imgtplinst < /dev/null 2>&1 || true)"
-    incus delete -f secreg-imgtplinst 2>/dev/null || true
-    incus image delete secreg-img-tpl
+    hyperve image import "${work}/evil-templates.tar.gz" --alias secreg-img-tpl
+    out="$(hyperve init secreg-img-tpl secreg-imgtplinst < /dev/null 2>&1 || true)"
+    hyperve delete -f secreg-imgtplinst 2>/dev/null || true
+    hyperve image delete secreg-img-tpl
     if ! printf '%s\n' "${out}" | grep -qF "disallowed entries"; then
         echo "FAIL: image templates symlink was not rejected at instance create" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -728,10 +728,10 @@ test_security_regression_image_symlink() {
     ln -s /tmp/secreg-pwned "${ex}/exec-output"
     tar czf "${work}/evil-execout.tar.gz" -C "${ex}" .
     rm -rf "${ex}"
-    incus image import "${work}/evil-execout.tar.gz" --alias secreg-img-execout
-    out="$(incus init secreg-img-execout secreg-imgexecinst < /dev/null 2>&1 || true)"
-    incus delete -f secreg-imgexecinst 2>/dev/null || true
-    incus image delete secreg-img-execout
+    hyperve image import "${work}/evil-execout.tar.gz" --alias secreg-img-execout
+    out="$(hyperve init secreg-img-execout secreg-imgexecinst < /dev/null 2>&1 || true)"
+    hyperve delete -f secreg-imgexecinst 2>/dev/null || true
+    hyperve image delete secreg-img-execout
     if ! printf '%s\n' "${out}" | grep -qF "disallowed entries"; then
         echo "FAIL: image exec-output symlink was not rejected at instance create" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -747,10 +747,10 @@ test_security_regression_image_symlink() {
     mkfifo "${ex}/secreg-fifo"
     tar czf "${work}/evil-fifo.tar.gz" -C "${ex}" .
     rm -rf "${ex}"
-    incus image import "${work}/evil-fifo.tar.gz" --alias secreg-img-fifo
-    out="$(incus init secreg-img-fifo secreg-imgfifoinst < /dev/null 2>&1 || true)"
-    incus delete -f secreg-imgfifoinst 2>/dev/null || true
-    incus image delete secreg-img-fifo
+    hyperve image import "${work}/evil-fifo.tar.gz" --alias secreg-img-fifo
+    out="$(hyperve init secreg-img-fifo secreg-imgfifoinst < /dev/null 2>&1 || true)"
+    hyperve delete -f secreg-imgfifoinst 2>/dev/null || true
+    hyperve image delete secreg-img-fifo
     if ! printf '%s\n' "${out}" | grep -qF "disallowed entries"; then
         echo "FAIL: a special file in image metadata was not rejected at instance create" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -771,15 +771,15 @@ test_security_regression_image_symlink() {
     tar rf "${work}/evil-rootfs.tar" -C "${sl}" rootfs
     rm -rf "${sl}"
     gzip -f "${work}/evil-rootfs.tar"
-    incus image import "${work}/evil-rootfs.tar.gz" --alias secreg-img-rootfs
-    if incus init secreg-img-rootfs secreg-imgrootfsinst < /dev/null >/dev/null 2>&1; then
+    hyperve image import "${work}/evil-rootfs.tar.gz" --alias secreg-img-rootfs
+    if hyperve init secreg-img-rootfs secreg-imgrootfsinst < /dev/null >/dev/null 2>&1; then
         echo "FAIL: image rootfs symlink was accepted at instance create" >&2
-        incus delete -f secreg-imgrootfsinst 2>/dev/null || true
-        incus image delete secreg-img-rootfs 2>/dev/null || true
+        hyperve delete -f secreg-imgrootfsinst 2>/dev/null || true
+        hyperve image delete secreg-img-rootfs 2>/dev/null || true
         false
     fi
-    incus delete -f secreg-imgrootfsinst 2>/dev/null || true
-    incus image delete secreg-img-rootfs
+    hyperve delete -f secreg-imgrootfsinst 2>/dev/null || true
+    hyperve image delete secreg-img-rootfs
     secreg_assert_alive
 
     rm -rf "${work}"
@@ -788,17 +788,17 @@ test_security_regression_image_symlink() {
 
 test_security_regression_bucket_dos() {
     # shellcheck disable=SC2039,3043
-    local incus_backend poolName buckets_addr loop_file_1 loop_device_1 mnt work d isz keep
+    local hyperve_backend poolName buckets_addr loop_file_1 loop_device_1 mnt work d isz keep
 
-    incus_backend=$(storage_backend "$INCUS_DIR")
-    poolName=$(incus profile device get default root pool)
-    work="${INCUS_DIR}/secreg-bktdos"
+    hyperve_backend=$(storage_backend "$HYPERVE_DIR")
+    poolName=$(hyperve profile device get default root pool)
+    work="${HYPERVE_DIR}/secreg-bktdos"
     rm -rf "${work}"
     mkdir -p "${work}"
     mnt=""
 
     # Buckets on a dir pool need a real filesystem (the test suite may run on tmpfs).
-    if [ "${incus_backend}" = "dir" ]; then
+    if [ "${hyperve_backend}" = "dir" ]; then
         configure_loop_device loop_file_1 loop_device_1
         mkfs.ext4 "${loop_device_1}"
         mnt="${TEST_DIR}/secreg-bktdos-mnt"
@@ -806,12 +806,12 @@ test_security_regression_bucket_dos() {
         mount "${loop_device_1}" "${mnt}"
         losetup -d "${loop_device_1}"
         mkdir "${mnt}/s3"
-        incus storage create secreg-s3 dir source="${mnt}/s3"
+        hyperve storage create secreg-s3 dir source="${mnt}/s3"
         poolName="secreg-s3"
     fi
 
     buckets_addr="127.0.0.1:$(local_tcp_port)"
-    incus config set core.storage_buckets_address "${buckets_addr}"
+    hyperve config set core.storage_buckets_address "${buckets_addr}"
 
     # GHSA-gc7j-g665-rxr9 / CVE-2026-40195: a bucket backup index.yaml without a
     # config block dereferenced a nil Config.Bucket.
@@ -848,7 +848,7 @@ EOF
     rm -rf "${d}"
     secreg_bktimport_no_panic "${poolName}" "${work}/vg76.tar.gz"
     secreg_assert_alive
-    incus storage bucket delete "${poolName}" secreg-bkt 2>/dev/null || true
+    hyperve storage bucket delete "${poolName}" secreg-bkt 2>/dev/null || true
 
     # GHSA-fwj8-62r8-8p8m / CVE-2026-41647: a truncated bucket backup made tr.Next()
     # return a non-EOF error with a nil header, dereferenced in UploadAllFiles. The
@@ -881,11 +881,11 @@ EOF
     rm -rf "${d}"
     secreg_bktimport_no_panic "${poolName}" "${work}/fwj8.tar"
     secreg_assert_alive
-    incus storage bucket delete "${poolName}" secreg-bkt 2>/dev/null || true
+    hyperve storage bucket delete "${poolName}" secreg-bkt 2>/dev/null || true
 
-    incus config unset core.storage_buckets_address
-    if [ "${incus_backend}" = "dir" ]; then
-        incus storage delete secreg-s3
+    hyperve config unset core.storage_buckets_address
+    if [ "${hyperve_backend}" = "dir" ]; then
+        hyperve storage delete secreg-s3
         [ -z "${mnt}" ] || umount "${mnt}" 2>/dev/null || true
         deconfigure_loop_device "${loop_file_1}" "${loop_device_1}"
     fi
@@ -923,9 +923,9 @@ secreg_tpl_rejected() {
     local inst snip
     inst="${1}"
     snip="${2}"
-    if ! grep -F "instance=${inst}" "${INCUS_DIR}/incus.log" 2>/dev/null | grep -qF "${snip}"; then
+    if ! grep -F "instance=${inst}" "${HYPERVE_DIR}/hyperve.log" 2>/dev/null | grep -qF "${snip}"; then
         echo "FAIL: ${inst} template start was not rejected with: ${snip}" >&2
-        grep -F "instance=${inst}" "${INCUS_DIR}/incus.log" 2>/dev/null | tail -n5 >&2 || true
+        grep -F "instance=${inst}" "${HYPERVE_DIR}/hyperve.log" 2>/dev/null | tail -n5 >&2 || true
         return 1
     fi
 }
@@ -936,7 +936,7 @@ test_security_regression_template_traversal() {
     # shellcheck disable=SC2039,3043
     local work f ex arch
 
-    work="${INCUS_DIR}/secreg-tpl"
+    work="${HYPERVE_DIR}/secreg-tpl"
     rm -rf "${work}"
     mkdir -p "${work}"
     rm -f /tmp/secreg-tpl-pwned
@@ -944,7 +944,7 @@ test_security_regression_template_traversal() {
     # A real container base to tamper with. Templates apply inside the start
     # hook (forklxc), so a rejection surfaces as a start failure with the real
     # cause recorded in the daemon log. init/start read stdin, fed /dev/null.
-    incus image export testimage "${work}/base"
+    hyperve image export testimage "${work}/base"
     f="$(find "${work}" -maxdepth 1 -name 'base*' | head -1)"
     ex="$(mktemp -d "${work}/XXXXXX")"
     tar xf "${f}" -C "${ex}"
@@ -959,17 +959,17 @@ test_security_regression_template_traversal() {
     secreg_tpl_metadata "${ex}/metadata.yaml" "${arch}" "/output" "../../../../../../etc/hostname" create
     tar czf "${work}/tpl-read.tar.gz" -C "${ex}" .
     rm -rf "${ex}"
-    incus image import "${work}/tpl-read.tar.gz" --alias secreg-tpl-read
-    incus init secreg-tpl-read secreg-tplread < /dev/null
-    if incus start secreg-tplread < /dev/null >/dev/null 2>&1; then
+    hyperve image import "${work}/tpl-read.tar.gz" --alias secreg-tpl-read
+    hyperve init secreg-tpl-read secreg-tplread < /dev/null
+    if hyperve start secreg-tplread < /dev/null >/dev/null 2>&1; then
         echo "FAIL: template source traversal was accepted at start" >&2
-        incus delete -f secreg-tplread 2>/dev/null || true
-        incus image delete secreg-tpl-read 2>/dev/null || true
+        hyperve delete -f secreg-tplread 2>/dev/null || true
+        hyperve image delete secreg-tpl-read 2>/dev/null || true
         false
     fi
     secreg_tpl_rejected secreg-tplread "attempting to read outside of template directory"
-    incus delete -f secreg-tplread 2>/dev/null || true
-    incus image delete secreg-tpl-read
+    hyperve delete -f secreg-tplread 2>/dev/null || true
+    hyperve image delete secreg-tpl-read
     secreg_assert_alive
 
     # GHSA-83xr-5xxr-mh92 / CVE-2026-33897: a template whose target path escaped
@@ -980,17 +980,17 @@ test_security_regression_template_traversal() {
     secreg_tpl_metadata "${ex}/metadata.yaml" "${arch}" "/../../../../../../tmp/secreg-tpl-pwned" "template.tpl" create
     tar czf "${work}/tpl-write.tar.gz" -C "${ex}" .
     rm -rf "${ex}"
-    incus image import "${work}/tpl-write.tar.gz" --alias secreg-tpl-write
-    incus init secreg-tpl-write secreg-tplwrite < /dev/null
-    if incus start secreg-tplwrite < /dev/null >/dev/null 2>&1; then
+    hyperve image import "${work}/tpl-write.tar.gz" --alias secreg-tpl-write
+    hyperve init secreg-tpl-write secreg-tplwrite < /dev/null
+    if hyperve start secreg-tplwrite < /dev/null >/dev/null 2>&1; then
         echo "FAIL: template target traversal was accepted at start" >&2
-        incus delete -f secreg-tplwrite 2>/dev/null || true
-        incus image delete secreg-tpl-write 2>/dev/null || true
+        hyperve delete -f secreg-tplwrite 2>/dev/null || true
+        hyperve image delete secreg-tpl-write 2>/dev/null || true
         false
     fi
     secreg_tpl_rejected secreg-tplwrite "path escapes from parent"
-    incus delete -f secreg-tplwrite 2>/dev/null || true
-    incus image delete secreg-tpl-write
+    hyperve delete -f secreg-tplwrite 2>/dev/null || true
+    hyperve image delete secreg-tpl-write
     secreg_assert_alive
 
     rm -rf "${work}"
@@ -1013,7 +1013,7 @@ test_security_regression_vm_template_traversal() {
     # shellcheck disable=SC2039,3043
     local work out
 
-    work="${INCUS_DIR}/secreg-4qxq"
+    work="${HYPERVE_DIR}/secreg-4qxq"
     rm -rf "${work}"
     mkdir -p "${work}"
 
@@ -1024,13 +1024,13 @@ test_security_regression_vm_template_traversal() {
     tar cf "${work}/meta.tar" -C "${work}" metadata.yaml
     qemu-img create -f qcow2 "${work}/rootfs.img" 16M >/dev/null 2>&1
 
-    incus image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-4qxq < /dev/null
-    incus init secreg-4qxq secreg-4qxqvm --vm < /dev/null
+    hyperve image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-4qxq < /dev/null
+    hyperve init secreg-4qxq secreg-4qxqvm --vm < /dev/null
 
-    out="$(incus start secreg-4qxqvm < /dev/null 2>&1 || true)"
-    incus stop -f secreg-4qxqvm 2>/dev/null || true
-    incus delete -f secreg-4qxqvm 2>/dev/null || true
-    incus image delete secreg-4qxq 2>/dev/null || true
+    out="$(hyperve start secreg-4qxqvm < /dev/null 2>&1 || true)"
+    hyperve stop -f secreg-4qxqvm 2>/dev/null || true
+    hyperve delete -f secreg-4qxqvm 2>/dev/null || true
+    hyperve image delete secreg-4qxq 2>/dev/null || true
     rm -rf "${work}"
 
     if ! printf '%s\n' "${out}" | grep -qF "attempting to read outside of template directory"; then
@@ -1045,7 +1045,7 @@ test_security_regression_vm_template_traversal() {
 
 test_security_regression_vm_screenshot_symlink() {
     # GHSA-q9vp-3wcg-8p4x / CVE-2026-33711: the VM VGA screenshot handler created
-    # /tmp/incus_screenshot_<id> with os.Create, which follows a pre-planted
+    # /tmp/hyperve_screenshot_<id> with os.Create, which follows a pre-planted
     # symlink and truncates and chmods the target as root. The fix removes the
     # path first and recreates it with O_EXCL, discarding any planted symlink.
 
@@ -1059,27 +1059,27 @@ test_security_regression_vm_screenshot_symlink() {
     local work sockpath id captured victim out protected
 
     work="$(mktemp -d -p "${TEST_DIR}" XXX)"
-    sockpath="${INCUS_DIR}/unix.socket"
+    sockpath="${HYPERVE_DIR}/unix.socket"
     victim="${work}/victim"
 
     printf 'architecture: %s\ncreation_date: 1700000000\nproperties:\n  description: secreg-q9vp\n  os: secreg\n' "$(uname -m)" > "${work}/metadata.yaml"
     tar cf "${work}/meta.tar" -C "${work}" metadata.yaml
     qemu-img create -f qcow2 "${work}/rootfs.img" 64M >/dev/null 2>&1
 
-    incus image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-q9vp < /dev/null
-    incus init secreg-q9vp secreg-q9vpvm --vm < /dev/null
+    hyperve image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-q9vp < /dev/null
+    hyperve init secreg-q9vp secreg-q9vpvm --vm < /dev/null
 
     # A blank framebuffer is enough.
-    incus start secreg-q9vpvm < /dev/null
+    hyperve start secreg-q9vpvm < /dev/null
 
     # The screenshot path is derived from the instance's database ID.
-    id="$(incus admin sql global --format csv,noheader "SELECT id FROM instances WHERE name = 'secreg-q9vpvm'")"
+    id="$(hyperve admin sql global --format csv,noheader "SELECT id FROM instances WHERE name = 'secreg-q9vpvm'")"
     if [ -z "${id}" ]; then
         echo "FAIL: could not look up the instance ID for the screenshot path" >&2
         false
     fi
 
-    captured="/tmp/incus_screenshot_${id}"
+    captured="/tmp/hyperve_screenshot_${id}"
 
     # The attack needs symlink following, which the kernel blocks by default in
     # sticky world-writable dirs; the advisory only bites where it is disabled.
@@ -1089,7 +1089,7 @@ test_security_regression_vm_screenshot_symlink() {
     printf 'KEEPKEEPKEEP' > "${victim}"
     ln -sf "${victim}" "${captured}"
 
-    curl -k -s --unix-socket "${sockpath}" "incus/1.0/instances/secreg-q9vpvm/console?type=vga" -o /dev/null 2>/dev/null || true
+    curl -k -s --unix-socket "${sockpath}" "hyperve/1.0/instances/secreg-q9vpvm/console?type=vga" -o /dev/null 2>/dev/null || true
 
     out="$(cat "${victim}" 2>/dev/null || true)"
 
@@ -1103,9 +1103,9 @@ test_security_regression_vm_screenshot_symlink() {
     fi
 
     rm -f "${captured}"
-    incus stop -f secreg-q9vpvm 2>/dev/null || true
-    incus delete -f secreg-q9vpvm 2>/dev/null || true
-    incus image delete secreg-q9vp 2>/dev/null || true
+    hyperve stop -f secreg-q9vpvm 2>/dev/null || true
+    hyperve delete -f secreg-q9vpvm 2>/dev/null || true
+    hyperve image delete secreg-q9vp 2>/dev/null || true
     rm -rf "${work}"
 
     if [ "${out}" != "KEEPKEEPKEEP" ]; then
@@ -1141,19 +1141,19 @@ test_security_regression_vm_smbios_key() {
     tar cf "${work}/meta.tar" -C "${work}" metadata.yaml
     qemu-img create -f qcow2 "${work}/rootfs.img" 64M >/dev/null 2>&1
 
-    incus image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-wxrh < /dev/null
-    incus init secreg-wxrh secreg-wxrhvm --vm < /dev/null
+    hyperve image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-wxrh < /dev/null
+    hyperve init secreg-wxrh secreg-wxrhvm --vm < /dev/null
 
     # A key that would turn into "value=secreg,path=<secret>,value=x".
-    secreg_incus query -X PATCH --data '{"config":{"smbios11.secreg,path='"${secret}"',value":"x"}}' /1.0/instances/secreg-wxrhvm
-    if ! incus start secreg-wxrhvm < /dev/null; then
+    secreg_hyperve query -X PATCH --data '{"config":{"smbios11.secreg,path='"${secret}"',value":"x"}}' /1.0/instances/secreg-wxrhvm
+    if ! hyperve start secreg-wxrhvm < /dev/null; then
         echo "FAIL: an smbios11 key name changed the QEMU command line and the VM didn't start" >&2
-        incus delete -f secreg-wxrhvm
-        incus image delete secreg-wxrh
+        hyperve delete -f secreg-wxrhvm
+        hyperve image delete secreg-wxrh
         false
     fi
 
-    pid="$(incus info secreg-wxrhvm | awk '/^PID:/ {print $2}')"
+    pid="$(hyperve info secreg-wxrhvm | awk '/^PID:/ {print $2}')"
     if [ -z "${pid}" ]; then
         echo "FAIL: could not look up the QEMU process, test inconclusive" >&2
         false
@@ -1161,8 +1161,8 @@ test_security_regression_vm_smbios_key() {
 
     if tr '\0' '\n' < "/proc/${pid}/cmdline" | grep -qF "${secret}"; then
         echo "FAIL: an smbios11 key name added a host file path to the QEMU command line" >&2
-        incus delete -f secreg-wxrhvm
-        incus image delete secreg-wxrh
+        hyperve delete -f secreg-wxrhvm
+        hyperve image delete secreg-wxrh
         false
     fi
 
@@ -1172,14 +1172,14 @@ test_security_regression_vm_smbios_key() {
         false
     fi
 
-    incus stop -f secreg-wxrhvm
-    incus delete -f secreg-wxrhvm
-    incus image delete secreg-wxrh
+    hyperve stop -f secreg-wxrhvm
+    hyperve delete -f secreg-wxrhvm
+    hyperve image delete secreg-wxrh
     rm -rf "${work}"
 }
 
 test_security_regression_nbd_socket() {
-    # GHSA-3rgf-297m-775x: the NBD servers Incus runs to migrate or export a VM's
+    # GHSA-3rgf-297m-775x: the NBD servers HyperVE runs to migrate or export a VM's
     # disk bound abstract unix sockets, which live in the network namespace with no
     # permission check, so any local user could connect while a transfer ran and
     # read or write the disk. The sockets are now path sockets in the root only run
@@ -1203,13 +1203,13 @@ test_security_regression_nbd_socket() {
     tar cf "${work}/meta.tar" -C "${work}" metadata.yaml
     qemu-img create -f qcow2 "${work}/rootfs.img" 64M >/dev/null 2>&1
 
-    incus image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-3rgf < /dev/null
-    incus init secreg-3rgf secreg-3rgfvm --vm < /dev/null
-    incus start secreg-3rgfvm < /dev/null
+    hyperve image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-3rgf < /dev/null
+    hyperve init secreg-3rgf secreg-3rgfvm --vm < /dev/null
+    hyperve start secreg-3rgfvm < /dev/null
 
     # Expose the VM's disks over a local NBD proxy; the backend NBD server starts on
     # the first client connection and stays up while that connection is held.
-    secreg_incus low-level nbd secreg-3rgfvm --address 127.0.0.1:0 > "${work}/nbd.out" 2>&1 &
+    secreg_hyperve low-level nbd secreg-3rgfvm --address 127.0.0.1:0 > "${work}/nbd.out" 2>&1 &
     nbdpid=$!
 
     port=""
@@ -1223,8 +1223,8 @@ test_security_regression_nbd_socket() {
         echo "FAIL: the NBD proxy did not announce a listening port" >&2
         cat "${work}/nbd.out" >&2 2>/dev/null || true
         kill "${nbdpid}" 2>/dev/null || true
-        incus delete -f secreg-3rgfvm 2>/dev/null || true
-        incus image delete secreg-3rgf 2>/dev/null || true
+        hyperve delete -f secreg-3rgfvm 2>/dev/null || true
+        hyperve image delete secreg-3rgf 2>/dev/null || true
         false
         return
     fi
@@ -1253,7 +1253,7 @@ EOF
     # Give the backend server a moment to bind after the proxy accepted the client.
     sock=""
     for i in $(seq 1 50); do
-        sock="$(find "${INCUS_DIR}/run" -name qemu.nbd -type s 2>/dev/null | head -1)"
+        sock="$(find "${HYPERVE_DIR}/run" -name qemu.nbd -type s 2>/dev/null | head -1)"
         [ -n "${sock}" ] && break
         sleep 0.2
     done
@@ -1261,8 +1261,8 @@ EOF
     kill "${holdpid}" "${nbdpid}" 2>/dev/null || true
     wait "${holdpid}" "${nbdpid}" 2>/dev/null || true
 
-    incus delete -f secreg-3rgfvm
-    incus image delete secreg-3rgf
+    hyperve delete -f secreg-3rgfvm
+    hyperve image delete secreg-3rgf
     rm -rf "${work}"
 
     if [ -z "${sock}" ]; then
@@ -1368,16 +1368,16 @@ secreg_s3_sign() {
 
 test_security_regression_bucket_security() {
     # shellcheck disable=SC2039,3043
-    local incus_backend poolName loop_file_1 loop_device_1 mnt rc
+    local hyperve_backend poolName loop_file_1 loop_device_1 mnt rc
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
-    incus_backend="$(storage_backend "$INCUS_DIR")"
-    poolName="$(incus profile device get default root pool)"
+    hyperve_backend="$(storage_backend "$HYPERVE_DIR")"
+    poolName="$(hyperve profile device get default root pool)"
     mnt=""
 
     # Buckets on a dir pool need a real filesystem (the suite may run on tmpfs).
-    if [ "${incus_backend}" = "dir" ]; then
+    if [ "${hyperve_backend}" = "dir" ]; then
         configure_loop_device loop_file_1 loop_device_1
         mkfs.ext4 "${loop_device_1}"
         mnt="${TEST_DIR}/secreg-s3sig-mnt"
@@ -1385,7 +1385,7 @@ test_security_regression_bucket_security() {
         mount "${loop_device_1}" "${mnt}"
         losetup -d "${loop_device_1}"
         mkdir "${mnt}/s3"
-        incus storage create secreg-s3sig dir source="${mnt}/s3"
+        hyperve storage create secreg-s3sig dir source="${mnt}/s3"
         poolName="secreg-s3sig"
     fi
 
@@ -1398,8 +1398,8 @@ test_security_regression_bucket_security() {
     rc=$?
     set -e
 
-    if [ "${incus_backend}" = "dir" ]; then
-        incus storage delete secreg-s3sig || true
+    if [ "${hyperve_backend}" = "dir" ]; then
+        hyperve storage delete secreg-s3sig || true
         umount -l "${mnt}" 2>/dev/null || true
         deconfigure_loop_device "${loop_file_1}" "${loop_device_1}"
     fi
@@ -1414,13 +1414,13 @@ secreg_bucket_security_run() {
     poolName="${1}"
 
     buckets_addr="127.0.0.1:$(local_tcp_port)"
-    incus config set core.storage_buckets_address "${buckets_addr}"
+    hyperve config set core.storage_buckets_address "${buckets_addr}"
     endpoint="https://${buckets_addr}"
 
     ak="SECREGS3ACCESS0001"
     sk="secregs3secretkey0001"
-    incus storage bucket create "${poolName}" secreg-s3bkt
-    incus storage bucket key create "${poolName}" secreg-s3bkt signer --role=admin --access-key="${ak}" --secret-key="${sk}" >/dev/null
+    hyperve storage bucket create "${poolName}" secreg-s3bkt
+    hyperve storage bucket key create "${poolName}" secreg-s3bkt signer --role=admin --access-key="${ak}" --secret-key="${sk}" >/dev/null
 
     # Sanity: a correctly signed request is accepted, so the rejections below are
     # the security checks firing and not a broken signing helper.
@@ -1468,7 +1468,7 @@ secreg_bucket_security_run() {
     # (The view/edit split that x8gj's key endpoints and pf5w's recursive key
     # stripping rely on needs a fine-grained authorizer; a TLS cert has full access
     # within its own projects, so those are covered by the OpenFGA suite instead.)
-    incus project create secreg-x8p -c features.storage.buckets=false
+    hyperve project create secreg-x8p -c features.storage.buckets=false
     secreg_trust_restricted secreg-x8 secreg-x8p
 
     # GHSA-8r3h-vc36-6xpx: the inherited read is only allowed when reached through a
@@ -1479,7 +1479,7 @@ secreg_bucket_security_run() {
     # against the declared decoded length, so a bucket key holder could make the
     # daemon reserve gigabytes per request. A 2GiB chunk is declared for a one
     # byte payload; it must be refused without the buffer being allocated.
-    vsz="$(awk '/^VmSize:/ {print $2}' "/proc/$(cat "${INCUS_DIR}/incus.pid")/status")"
+    vsz="$(awk '/^VmSize:/ {print $2}' "/proc/$(cat "${HYPERVE_DIR}/hyperve.pid")/status")"
     out="$(SECREG_S3_SHA256=STREAMING-UNSIGNED-PAYLOAD-TRAILER SECREG_S3_DECODED_LENGTH=1 secreg_s3_sign "${endpoint}" secreg-s3bkt "${ak}" "${sk}" chunkedkey "" "$(printf '80000000;chunk-signature=\r\nAAAAAAAAAAAAAAAA')" \
         "Content-Encoding: aws-chunked")"
     if ! printf '%s\n' "${out}" | grep -q 'chunk size'; then
@@ -1488,9 +1488,9 @@ secreg_bucket_security_run() {
         false
     fi
 
-    vsz2="$(awk '/^VmSize:/ {print $2}' "/proc/$(cat "${INCUS_DIR}/incus.pid")/status")"
+    vsz2="$(awk '/^VmSize:/ {print $2}' "/proc/$(cat "${HYPERVE_DIR}/hyperve.pid")/status")"
     if [ $((vsz2 - vsz)) -gt 524288 ]; then
-        echo "FAIL: incusd grew by $(((vsz2 - vsz) / 1024))MiB on a declared 2GiB chunk" >&2
+        echo "FAIL: hyperved grew by $(((vsz2 - vsz) / 1024))MiB on a declared 2GiB chunk" >&2
         false
     fi
 
@@ -1523,13 +1523,13 @@ secreg_bucket_security_run() {
     secreg_cert_forbidden secreg-x8 "/1.0/storage-pools/${poolName}/buckets/secreg-s3bkt/keys?project=default"
     secreg_cert_forbidden secreg-x8 "/1.0/storage-pools/${poolName}/buckets/secreg-s3bkt/keys/signer?project=default"
 
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-x8.crt")"
-    incus project delete secreg-x8p
-    rm -f "${INCUS_CONF}/secreg-x8.crt" "${INCUS_CONF}/secreg-x8.key"
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-x8.crt")"
+    hyperve project delete secreg-x8p
+    rm -f "${HYPERVE_CONF}/secreg-x8.crt" "${HYPERVE_CONF}/secreg-x8.key"
     secreg_assert_alive
 
-    incus storage bucket delete "${poolName}" secreg-s3bkt
-    incus config unset core.storage_buckets_address
+    hyperve storage bucket delete "${poolName}" secreg-s3bkt
+    hyperve config unset core.storage_buckets_address
 }
 
 test_security_regression_systemd_credential() {
@@ -1539,16 +1539,16 @@ test_security_regression_systemd_credential() {
     local key out
 
     rm -f /tmp/secreg-cred-pwned
-    incus init testimage secreg-credinst < /dev/null
+    hyperve init testimage secreg-credinst < /dev/null
 
     # GHSA-q4q8-7f2j-9h9f / CVE-2026-33945: a systemd credential name may itself
     # contain periods and slashes, so "systemd.credential.../../../path" escaped
     # the per-instance credentials directory and wrote an arbitrary host file as
     # root at start. The write is now confined to that directory via os.Root.
     key="systemd.credential.$(secreg_dotdot 12)tmp/secreg-cred-pwned"
-    incus config set secreg-credinst "${key}=pwned"
-    out="$(incus start secreg-credinst < /dev/null 2>&1 || true)"
-    incus delete -f secreg-credinst 2>/dev/null || true
+    hyperve config set secreg-credinst "${key}=pwned"
+    out="$(hyperve start secreg-credinst < /dev/null 2>&1 || true)"
+    hyperve delete -f secreg-credinst 2>/dev/null || true
     if ! printf '%s\n' "${out}" | grep -qF "path escapes from parent"; then
         echo "FAIL: systemd credential name traversal was not rejected at start" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -1571,17 +1571,17 @@ test_security_regression_rebuild_idmap() {
     # when one already existed, so the container booted with an identity map and ran
     # as privileged (container root = host root). A map must be allocated when none
     # is set. Inside the guest the uid map must therefore not map root to host uid 0.
-    incus init testimage secreg-rb < /dev/null
-    incus rebuild testimage secreg-rb < /dev/null
-    incus start secreg-rb < /dev/null
+    hyperve init testimage secreg-rb < /dev/null
+    hyperve rebuild testimage secreg-rb < /dev/null
+    hyperve start secreg-rb < /dev/null
 
     base=""
     for i in $(seq 1 30); do
-        base="$(incus exec secreg-rb -- cat /proc/self/uid_map 2>/dev/null | awk 'NR==1{print $2}')"
+        base="$(hyperve exec secreg-rb -- cat /proc/self/uid_map 2>/dev/null | awk 'NR==1{print $2}')"
         [ -n "${base}" ] && break
         sleep 0.5
     done
-    incus delete -f secreg-rb
+    hyperve delete -f secreg-rb
 
     if [ -z "${base}" ]; then
         echo "FAIL: could not read the container uid map after rebuild and start" >&2
@@ -1595,7 +1595,7 @@ test_security_regression_rebuild_idmap() {
 
 test_security_regression_operation_cancel() {
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local opid
@@ -1605,13 +1605,13 @@ test_security_regression_operation_cancel() {
     # by UUID. Cancellation is now limited to the operation's requestor or a client
     # that can edit the project. A restricted certificate scoped elsewhere must not
     # be able to cancel the pending token operation.
-    incus project create secreg-opcp
+    hyperve project create secreg-opcp
     secreg_trust_restricted secreg-opout secreg-opcp
 
-    incus config trust add secreg-optok >/dev/null
+    hyperve config trust add secreg-optok >/dev/null
     opid=""
     for _ in $(seq 1 20); do
-        opid="$(incus operation list --all-projects --format csv 2>/dev/null | awk -F, '$2 == "TOKEN" && $4 == "RUNNING" { print $1; exit }')"
+        opid="$(hyperve operation list --all-projects --format csv 2>/dev/null | awk -F, '$2 == "TOKEN" && $4 == "RUNNING" { print $1; exit }')"
         [ -n "${opid}" ] && break
         sleep 0.5
     done
@@ -1622,10 +1622,10 @@ test_security_regression_operation_cancel() {
 
     secreg_cert_forbidden secreg-opout "/1.0/operations/${opid}" -X DELETE
 
-    incus operation delete "${opid}" 2>/dev/null || true
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-opout.crt")"
-    incus project delete secreg-opcp
-    rm -f "${INCUS_CONF}/secreg-opout.crt" "${INCUS_CONF}/secreg-opout.key"
+    hyperve operation delete "${opid}" 2>/dev/null || true
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-opout.crt")"
+    hyperve project delete secreg-opcp
+    rm -f "${HYPERVE_CONF}/secreg-opout.crt" "${HYPERVE_CONF}/secreg-opout.key"
 }
 
 test_security_regression_operation_secret() {
@@ -1641,12 +1641,12 @@ test_security_regression_operation_secret() {
     # secrets are now returned only in the synchronous create response and stripped
     # from every other render. Exec exercises the same render path without a live
     # migration: its metadata carries the "fds" secret map.
-    incus launch testimage secreg-opsec
-    sock="${INCUS_DIR}/unix.socket"
+    hyperve launch testimage secreg-opsec
+    sock="${HYPERVE_DIR}/unix.socket"
 
     create="$(curl -s --unix-socket "${sock}" -X POST \
         -d '{"command":["/bin/sh"],"wait-for-websocket":true,"interactive":false,"environment":{}}' \
-        incus/1.0/instances/secreg-opsec/exec)"
+        hyperve/1.0/instances/secreg-opsec/exec)"
 
     # The create response is the one-time secret delivery, so it must carry the
     # secrets; otherwise their absence from the query below would prove nothing.
@@ -1659,7 +1659,7 @@ test_security_regression_operation_secret() {
 
     opid="$(printf '%s\n' "${create}" | jq -r '.metadata.id')"
 
-    getop="$(curl -s --unix-socket "${sock}" "incus/1.0/operations/${opid}")"
+    getop="$(curl -s --unix-socket "${sock}" "hyperve/1.0/operations/${opid}")"
 
     # Querying the operation must not return the secrets.
     if printf '%s\n' "${getop}" | jq -e '.metadata.metadata.fds' >/dev/null 2>&1; then
@@ -1676,8 +1676,8 @@ test_security_regression_operation_secret() {
         false
     fi
 
-    incus operation delete "${opid}" 2>/dev/null || true
-    incus delete -f secreg-opsec
+    hyperve operation delete "${opid}" 2>/dev/null || true
+    hyperve delete -f secreg-opsec
 }
 
 test_security_regression_guestapi_image() {
@@ -1686,10 +1686,10 @@ test_security_regression_guestapi_image() {
     # shellcheck disable=SC2039,3043
     local fp_other fp_local out
 
-    # Build the /dev/incus guest-API client; busybox has no HTTP-over-unix-socket
+    # Build the /dev/hyperve guest-API client; busybox has no HTTP-over-unix-socket
     # tool, so the request from inside the container goes through this helper.
     (
-        cd dev_incus-client || return
+        cd dev_hyperve-client || return
         go build -tags netgo -buildvcs=false ./...
     )
 
@@ -1699,31 +1699,31 @@ test_security_regression_guestapi_image() {
     # project is now pinned to the instance's own project.
 
     # A distinct public image present only in another project.
-    incus project create secreg-gimg -c features.images=true -c features.profiles=false
-    incus image copy testimage local: --project default --target-project secreg-gimg --alias secreg-base
-    incus init secreg-base secreg-gpub --project secreg-gimg
+    hyperve project create secreg-gimg -c features.images=true -c features.profiles=false
+    hyperve image copy testimage local: --project default --target-project secreg-gimg --alias secreg-base
+    hyperve init secreg-base secreg-gpub --project secreg-gimg
 
     # Two unmodified instances published in the same second get the same fingerprint.
-    echo secreg-other | incus file push - secreg-gpub/secreg-other --project secreg-gimg
+    echo secreg-other | hyperve file push - secreg-gpub/secreg-other --project secreg-gimg
 
-    incus publish secreg-gpub --project secreg-gimg --alias secreg-other --public
-    incus delete secreg-gpub --project secreg-gimg
+    hyperve publish secreg-gpub --project secreg-gimg --alias secreg-other --public
+    hyperve delete secreg-gpub --project secreg-gimg
     # The guest-API export matches on the exact (full) fingerprint.
-    fp_other="$(incus image info secreg-other --project secreg-gimg | awk '/^Fingerprint:/ {print $2}')"
+    fp_other="$(hyperve image info secreg-other --project secreg-gimg | awk '/^Fingerprint:/ {print $2}')"
 
     # A distinct public image in the container's own (default) project, for the
     # positive control below.
-    incus init testimage secreg-lpub
-    incus publish secreg-lpub --alias secreg-local --public
-    incus delete secreg-lpub
-    fp_local="$(incus image info secreg-local | awk '/^Fingerprint:/ {print $2}')"
+    hyperve init testimage secreg-lpub
+    hyperve publish secreg-lpub --alias secreg-local --public
+    hyperve delete secreg-lpub
+    fp_local="$(hyperve image info secreg-local | awk '/^Fingerprint:/ {print $2}')"
 
-    incus launch testimage secreg-gctr -c security.guestapi=true -c security.guestapi.images=true
-    incus file push --mode 0755 dev_incus-client/dev_incus-client secreg-gctr/bin/
+    hyperve launch testimage secreg-gctr -c security.guestapi=true -c security.guestapi.images=true
+    hyperve file push --mode 0755 dev_hyperve-client/dev_hyperve-client secreg-gctr/bin/
 
     # Sanity: a public image in the container's own project exports, so the
     # cross-project rejection below is the pin and not a broken client.
-    out="$(incus exec secreg-gctr -- dev_incus-client image-export "${fp_local}" default)"
+    out="$(hyperve exec secreg-gctr -- dev_hyperve-client image-export "${fp_local}" default)"
     if [ "${out}" != "status=200" ]; then
         echo "FAIL: guest-API export of an in-project public image did not return 200" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -1732,24 +1732,24 @@ test_security_regression_guestapi_image() {
 
     # The attack: the other project's image does not exist in the instance's own
     # project, so pinning must turn the export into a not-found instead of leaking it.
-    out="$(incus exec secreg-gctr -- dev_incus-client image-export "${fp_other}" secreg-gimg)"
+    out="$(hyperve exec secreg-gctr -- dev_hyperve-client image-export "${fp_other}" secreg-gimg)"
     if [ "${out}" != "status=404" ]; then
         echo "FAIL: the guest API exported an image from another project" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    incus delete -f secreg-gctr
-    incus image delete secreg-local
-    incus image delete secreg-other --project secreg-gimg
-    incus image delete secreg-base --project secreg-gimg
-    incus project delete secreg-gimg
-    rm -f dev_incus-client/dev_incus-client
+    hyperve delete -f secreg-gctr
+    hyperve image delete secreg-local
+    hyperve image delete secreg-other --project secreg-gimg
+    hyperve image delete secreg-base --project secreg-gimg
+    hyperve project delete secreg-gimg
+    rm -f dev_hyperve-client/dev_hyperve-client
 }
 
 test_security_regression_networkacl_events() {
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local out
@@ -1759,7 +1759,7 @@ test_security_regression_networkacl_events() {
     # and a client with view-events on any single project received every project's
     # ACL logs. network-acl is now a privileged event type (like logging): a client
     # without server-level privileged-event access is refused when it asks for it.
-    incus project create secreg-aclp
+    hyperve project create secreg-aclp
     secreg_trust_restricted secreg-aclc secreg-aclp
 
     secreg_cert_forbidden secreg-aclc "/1.0/events?project=secreg-aclp&type=network-acl"
@@ -1768,17 +1768,17 @@ test_security_regression_networkacl_events() {
     # on its project, so the rejection above is the privileged-type gate and not a
     # blanket events or project denial. The stream stays open, so bound the wait.
     out="$(curl -k -s --max-time 3 \
-        --cert "${INCUS_CONF}/secreg-aclc.crt" --key "${INCUS_CONF}/secreg-aclc.key" \
-        "https://${INCUS_ADDR}/1.0/events?project=secreg-aclp&type=lifecycle" 2>/dev/null || true)"
+        --cert "${HYPERVE_CONF}/secreg-aclc.crt" --key "${HYPERVE_CONF}/secreg-aclc.key" \
+        "https://${HYPERVE_ADDR}/1.0/events?project=secreg-aclp&type=lifecycle" 2>/dev/null || true)"
     if printf '%s\n' "${out}" | grep -q '"error_code":403'; then
         echo "FAIL: the restricted cert could not subscribe to a non-privileged event type (setup/authz issue)" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-aclc.crt")"
-    incus project delete secreg-aclp
-    rm -f "${INCUS_CONF}/secreg-aclc.crt" "${INCUS_CONF}/secreg-aclc.key"
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-aclc.crt")"
+    hyperve project delete secreg-aclp
+    rm -f "${HYPERVE_CONF}/secreg-aclc.crt" "${HYPERVE_CONF}/secreg-aclc.key"
 }
 
 test_security_regression_guestapi_cgroup() {
@@ -1789,7 +1789,7 @@ test_security_regression_guestapi_cgroup() {
 
     # Build the guest-API client; busybox has no HTTP-over-unix-socket tool.
     (
-        cd dev_incus-client || return
+        cd dev_hyperve-client || return
         go build -tags netgo -buildvcs=false ./...
     )
 
@@ -1800,24 +1800,24 @@ test_security_regression_guestapi_cgroup() {
     # container's guest API. Only the first lxc.payload./lxc.monitor. component is
     # trusted now. Both instances share the default idmap so the guest-API uid check
     # (root maps to the same host uid) does not mask the misidentification.
-    incus launch testimage secreg-cgvictim
-    incus launch testimage secreg-cgattack
-    incus file push --mode 0755 dev_incus-client/dev_incus-client secreg-cgattack/bin/
+    hyperve launch testimage secreg-cgvictim
+    hyperve launch testimage secreg-cgattack
+    hyperve file push --mode 0755 dev_hyperve-client/dev_hyperve-client secreg-cgattack/bin/
 
     # The attack script forges a cgroup named after the victim, moves the querying
     # process into it, then hits the guest API. It is pushed as a file (not an inline
-    # exec) to survive the test incus wrapper's argument handling. meta-data names
+    # exec) to survive the test hyperve wrapper's argument handling. meta-data names
     # the identified instance; the SETUP_FAIL markers ensure the attack was actually
     # staged, so a pass can't come from the forged cgroup silently not taking effect.
-    cat > "${INCUS_DIR}/secreg-cgattack.sh" << 'SCRIPT'
+    cat > "${HYPERVE_DIR}/secreg-cgattack.sh" << 'SCRIPT'
 #!/bin/sh
 mkdir -p /sys/fs/cgroup/lxc.monitor.secreg-cgvictim 2>/dev/null || { echo SETUP_FAIL_MKDIR; exit 0; }
 echo $$ > /sys/fs/cgroup/lxc.monitor.secreg-cgvictim/cgroup.procs 2>/dev/null || { echo SETUP_FAIL_MOVE; exit 0; }
 grep -q lxc.monitor.secreg-cgvictim /proc/self/cgroup || { echo SETUP_FAIL_APPLY; exit 0; }
-exec dev_incus-client meta-data
+exec dev_hyperve-client meta-data
 SCRIPT
-    incus file push --mode 0755 "${INCUS_DIR}/secreg-cgattack.sh" secreg-cgattack/root/secreg-cgattack.sh
-    out="$(secreg_incus exec secreg-cgattack -- /root/secreg-cgattack.sh)"
+    hyperve file push --mode 0755 "${HYPERVE_DIR}/secreg-cgattack.sh" secreg-cgattack/root/secreg-cgattack.sh
+    out="$(secreg_hyperve exec secreg-cgattack -- /root/secreg-cgattack.sh)"
 
     case "${out}" in
         *SETUP_FAIL*)
@@ -1839,18 +1839,18 @@ SCRIPT
         false
     fi
 
-    incus delete -f secreg-cgattack secreg-cgvictim
-    rm -f dev_incus-client/dev_incus-client "${INCUS_DIR}/secreg-cgattack.sh"
+    hyperve delete -f secreg-cgattack secreg-cgvictim
+    rm -f dev_hyperve-client/dev_hyperve-client "${HYPERVE_DIR}/secreg-cgattack.sh"
 }
 
 test_security_regression_s3_signed_payload() {
     # shellcheck disable=SC2039,3043
-    local incus_backend poolName buckets_addr loop_file_1 loop_device_1 mnt ak sk
+    local hyperve_backend poolName buckets_addr loop_file_1 loop_device_1 mnt ak sk
     # shellcheck disable=SC2039,3043
     local pid baseline peak growth body bodyHash auth date code curlpid cur i
 
-    incus_backend="$(storage_backend "$INCUS_DIR")"
-    case "${incus_backend}" in
+    hyperve_backend="$(storage_backend "$HYPERVE_DIR")"
+    case "${hyperve_backend}" in
         ceph | linstor)
             echo "==> SKIP: Local storage needed for the S3 bucket server"
             export TEST_UNMET_REQUIREMENT="local storage needed for the S3 bucket server"
@@ -1863,11 +1863,11 @@ test_security_regression_s3_signed_payload() {
     # signature. Anyone knowing a valid access key could make the daemon buffer an
     # arbitrarily large body. The signature is now checked first and the body is
     # hashed as it streams, so a bad-signature request is rejected without buffering.
-    poolName="$(incus profile device get default root pool)"
+    poolName="$(hyperve profile device get default root pool)"
     mnt=""
 
     # Buckets on a dir pool need a real filesystem (the suite may run on tmpfs).
-    if [ "${incus_backend}" = "dir" ]; then
+    if [ "${hyperve_backend}" = "dir" ]; then
         configure_loop_device loop_file_1 loop_device_1
         mkfs.ext4 "${loop_device_1}"
         mnt="${TEST_DIR}/secreg-s3dos-mnt"
@@ -1875,17 +1875,17 @@ test_security_regression_s3_signed_payload() {
         mount "${loop_device_1}" "${mnt}"
         losetup -d "${loop_device_1}"
         mkdir "${mnt}/s3"
-        incus storage create secreg-s3dos dir source="${mnt}/s3"
+        hyperve storage create secreg-s3dos dir source="${mnt}/s3"
         poolName="secreg-s3dos"
     fi
 
     buckets_addr="127.0.0.1:$(local_tcp_port)"
-    incus config set core.storage_buckets_address "${buckets_addr}"
+    hyperve config set core.storage_buckets_address "${buckets_addr}"
 
     ak="SECREGS3DOSKEY0001"
     sk="secregs3dossecret0001"
-    incus storage bucket create "${poolName}" secreg-s3dos
-    incus storage bucket key create "${poolName}" secreg-s3dos signer --role=admin --access-key="${ak}" --secret-key="${sk}" > /dev/null
+    hyperve storage bucket create "${poolName}" secreg-s3dos
+    hyperve storage bucket key create "${poolName}" secreg-s3dos signer --role=admin --access-key="${ak}" --secret-key="${sk}" > /dev/null
 
     # A valid access key, a signed-payload hash (so the body-hash path is taken) and a
     # deliberately wrong signature. The hash need not match the body: pre-fix the body
@@ -1908,7 +1908,7 @@ test_security_regression_s3_signed_payload() {
             ;;
     esac
 
-    pid="$(cat "${INCUS_DIR}/incus.pid")"
+    pid="$(cat "${HYPERVE_DIR}/hyperve.pid")"
     body="${TEST_DIR}/secreg-s3dos-body"
     head -c 209715200 /dev/zero > "${body}"
 
@@ -1947,17 +1947,17 @@ test_security_regression_s3_signed_payload() {
     growth=$((peak - baseline))
     echo "==> s3_signed_payload RSS baseline=${baseline}kB peak=${peak}kB growth=${growth}kB"
     if [ "${growth}" -gt 51200 ]; then
-        echo "FAIL: a 200MiB bad-signature request grew incusd RSS by ${growth}kB (buffered body)" >&2
+        echo "FAIL: a 200MiB bad-signature request grew hyperved RSS by ${growth}kB (buffered body)" >&2
         false
     fi
 
     secreg_assert_alive
 
     rm -f "${body}"
-    incus storage bucket delete "${poolName}" secreg-s3dos
-    incus config unset core.storage_buckets_address
-    if [ "${incus_backend}" = "dir" ]; then
-        incus storage delete secreg-s3dos
+    hyperve storage bucket delete "${poolName}" secreg-s3dos
+    hyperve config unset core.storage_buckets_address
+    if [ "${hyperve_backend}" = "dir" ]; then
+        hyperve storage delete secreg-s3dos
         [ -z "${mnt}" ] || umount "${mnt}" 2>/dev/null || true
         deconfigure_loop_device "${loop_file_1}" "${loop_device_1}"
     fi
@@ -1969,7 +1969,7 @@ test_security_regression_copy_privileged() {
     # shellcheck disable=SC2039,3043
     local pool
 
-    pool="$(incus storage list --format csv --columns n | head -n1)"
+    pool="$(hyperve storage list --format csv --columns n | head -n1)"
 
     # GHSA-mq9x-prm8-3vpw / CVE-2026-62941: on a cross-project instance copy the
     # project restriction check ran only BEFORE the source instance's config was
@@ -1984,22 +1984,22 @@ test_security_regression_copy_privileged() {
     # carried by that same merge, so with no profiles the only restricted key is
     # security.privileged, making "Privileged containers are forbidden" the sole
     # possible rejection rather than an unrelated device restriction.
-    incus project create secreg-mq9x -c restricted=true
+    hyperve project create secreg-mq9x -c restricted=true
 
-    incus init testimage secreg-mq9x-src -c security.privileged=true
-    incus config device add secreg-mq9x-src root disk pool="${pool}" path=/
+    hyperve init testimage secreg-mq9x-src -c security.privileged=true
+    hyperve config device add secreg-mq9x-src root disk pool="${pool}" path=/
 
     secreg_query_reject 'Privileged containers are forbidden' POST "/1.0/instances?project=secreg-mq9x" \
         '{"name":"secreg-mq9x-dst","source":{"type":"copy","source":"secreg-mq9x-src","project":"default"},"profiles":[],"config":{},"devices":{}}'
 
-    if incus info secreg-mq9x-dst --project secreg-mq9x > /dev/null 2>&1; then
+    if hyperve info secreg-mq9x-dst --project secreg-mq9x > /dev/null 2>&1; then
         echo "FAIL: a privileged instance was copied into a restricted project" >&2
-        incus delete -f secreg-mq9x-dst --project secreg-mq9x
+        hyperve delete -f secreg-mq9x-dst --project secreg-mq9x
         false
     fi
 
-    incus delete -f secreg-mq9x-src
-    incus project delete secreg-mq9x
+    hyperve delete -f secreg-mq9x-src
+    hyperve project delete secreg-mq9x
 }
 
 test_security_regression_snapshot_restore_privileged() {
@@ -2008,7 +2008,7 @@ test_security_regression_snapshot_restore_privileged() {
     # shellcheck disable=SC2039,3043
     local pool
 
-    pool="$(incus storage list --format csv --columns n | head -n1)"
+    pool="$(hyperve storage list --format csv --columns n | head -n1)"
 
     # GHSA-48q5-w887-33wv / CVE-2026-48751: snapshot restore ignored project
     # restrictions, so a snapshot carrying a restricted key (raw.lxc, raw.qemu,
@@ -2024,18 +2024,18 @@ test_security_regression_snapshot_restore_privileged() {
     # a different key first; raw.lxc changes nothing volatile, isolating the low-level
     # restriction. Restore reverts config in place rather than re-creating, so this
     # check (not a create-path one) is what blocks it.
-    incus project create secreg-48q5 -c restricted=true -c restricted.containers.lowlevel=allow -c restricted.snapshots=allow -c features.images=false
-    incus profile device add default root disk pool="${pool}" path=/ --project secreg-48q5
-    incus init testimage secreg-48q5-c1 --project secreg-48q5 -c raw.lxc="lxc.environment=SECREG=1"
-    incus snapshot create secreg-48q5-c1 snap0 --project secreg-48q5
-    incus config unset secreg-48q5-c1 raw.lxc --project secreg-48q5
-    incus project set secreg-48q5 restricted.containers.lowlevel=block
+    hyperve project create secreg-48q5 -c restricted=true -c restricted.containers.lowlevel=allow -c restricted.snapshots=allow -c features.images=false
+    hyperve profile device add default root disk pool="${pool}" path=/ --project secreg-48q5
+    hyperve init testimage secreg-48q5-c1 --project secreg-48q5 -c raw.lxc="lxc.environment=SECREG=1"
+    hyperve snapshot create secreg-48q5-c1 snap0 --project secreg-48q5
+    hyperve config unset secreg-48q5-c1 raw.lxc --project secreg-48q5
+    hyperve project set secreg-48q5 restricted.containers.lowlevel=block
 
     secreg_expect_fail 'Use of low-level config "raw.lxc"' \
-        incus snapshot restore secreg-48q5-c1 snap0 --project secreg-48q5
+        hyperve snapshot restore secreg-48q5-c1 snap0 --project secreg-48q5
 
-    incus delete -f secreg-48q5-c1 --project secreg-48q5
-    incus project delete secreg-48q5
+    hyperve delete -f secreg-48q5-c1 --project secreg-48q5
+    hyperve project delete secreg-48q5
 }
 
 test_security_regression_import_body_limit() {
@@ -2055,7 +2055,7 @@ test_security_regression_import_body_limit() {
         printf '"}}'
     } > "${big}"
 
-    out="$(curl -s --unix-socket "${INCUS_DIR}/unix.socket" -X POST -H "Content-Type: application/json" --data-binary @"${big}" incus/1.0/profiles)"
+    out="$(curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" -X POST -H "Content-Type: application/json" --data-binary @"${big}" hyperve/1.0/profiles)"
     if ! printf '%s\n' "${out}" | grep -q "request body too large"; then
         echo "FAIL: a 2MiB body on a non-large endpoint was not rejected" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -2063,12 +2063,12 @@ test_security_regression_import_body_limit() {
     fi
 
     rm -f "${big}"
-    incus profile delete secreg-98vh 2>/dev/null || true
+    hyperve profile delete secreg-98vh 2>/dev/null || true
 }
 
 test_security_regression_cert_chain() {
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local out
@@ -2078,13 +2078,13 @@ test_security_regression_cert_chain() {
     # chain. The trust checks looped over the whole chain and matched each entry, so
     # a client could authenticate as any trust entry by appending that entry's
     # certificate to its own chain. Only the first peer certificate is trusted now.
-    gen_cert_and_key "${INCUS_CONF}/secreg-trusted.key" "${INCUS_CONF}/secreg-trusted.crt" "secreg-trusted.local"
-    incus config trust add-certificate "${INCUS_CONF}/secreg-trusted.crt"
-    gen_cert_and_key "${INCUS_CONF}/secreg-attacker.key" "${INCUS_CONF}/secreg-attacker.crt" "secreg-attacker.local"
+    gen_cert_and_key "${HYPERVE_CONF}/secreg-trusted.key" "${HYPERVE_CONF}/secreg-trusted.crt" "secreg-trusted.local"
+    hyperve config trust add-certificate "${HYPERVE_CONF}/secreg-trusted.crt"
+    gen_cert_and_key "${HYPERVE_CONF}/secreg-attacker.key" "${HYPERVE_CONF}/secreg-attacker.crt" "secreg-attacker.local"
 
     # Sanity: the trusted certificate on its own authenticates, so "untrusted" below
     # is the chain being rejected and not some unrelated breakage.
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-trusted.crt" --key "${INCUS_CONF}/secreg-trusted.key" "https://${INCUS_ADDR}/1.0")"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-trusted.crt" --key "${HYPERVE_CONF}/secreg-trusted.key" "https://${HYPERVE_ADDR}/1.0")"
     if ! printf '%s\n' "${out}" | grep -q '"auth":"trusted"'; then
         echo "FAIL: the trusted certificate did not authenticate; test setup is broken" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -2093,22 +2093,22 @@ test_security_regression_cert_chain() {
 
     # Present the untrusted attacker certificate as the leaf with the trusted
     # certificate appended; the connection must be treated as untrusted.
-    cat "${INCUS_CONF}/secreg-attacker.crt" "${INCUS_CONF}/secreg-trusted.crt" > "${INCUS_CONF}/secreg-chain.crt"
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-chain.crt" --key "${INCUS_CONF}/secreg-attacker.key" "https://${INCUS_ADDR}/1.0")"
+    cat "${HYPERVE_CONF}/secreg-attacker.crt" "${HYPERVE_CONF}/secreg-trusted.crt" > "${HYPERVE_CONF}/secreg-chain.crt"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-chain.crt" --key "${HYPERVE_CONF}/secreg-attacker.key" "https://${HYPERVE_ADDR}/1.0")"
     if ! printf '%s\n' "${out}" | grep -q '"auth":"untrusted"'; then
         echo "FAIL: a trusted certificate appended to an untrusted chain was accepted" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-trusted.crt")"
-    rm -f "${INCUS_CONF}/secreg-trusted.crt" "${INCUS_CONF}/secreg-trusted.key" \
-        "${INCUS_CONF}/secreg-attacker.crt" "${INCUS_CONF}/secreg-attacker.key" "${INCUS_CONF}/secreg-chain.crt"
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-trusted.crt")"
+    rm -f "${HYPERVE_CONF}/secreg-trusted.crt" "${HYPERVE_CONF}/secreg-trusted.key" \
+        "${HYPERVE_CONF}/secreg-attacker.crt" "${HYPERVE_CONF}/secreg-attacker.key" "${HYPERVE_CONF}/secreg-chain.crt"
 }
 
 test_security_regression_image_fingerprint() {
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local body
@@ -2120,8 +2120,8 @@ test_security_regression_image_fingerprint() {
     # validated as a hex string before any filesystem use. The check runs before the
     # download connects, so a secret request to the local server with a traversal
     # fingerprint is rejected up front.
-    body='{"source":{"type":"image","mode":"pull","server":"https://'"${INCUS_ADDR}"'","protocol":"incus","secret":"secreg","fingerprint":"../../../../../../tmp/secreg-p2v3"}}'
-    secreg_expect_fail 'Invalid image fingerprint' secreg_incus query --wait -X POST --data "${body}" /1.0/images
+    body='{"source":{"type":"image","mode":"pull","server":"https://'"${HYPERVE_ADDR}"'","protocol":"hyperve","secret":"secreg","fingerprint":"../../../../../../tmp/secreg-p2v3"}}'
+    secreg_expect_fail 'Invalid image fingerprint' secreg_hyperve query --wait -X POST --data "${body}" /1.0/images
     rm -f /tmp/secreg-p2v3.download /tmp/secreg-p2v3.download.rootfs
     secreg_assert_alive
 }
@@ -2129,7 +2129,7 @@ test_security_regression_image_fingerprint() {
 test_security_regression_image_cross_project() {
     ensure_import_testimage
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local fp op out sane
@@ -2144,21 +2144,21 @@ test_security_regression_image_cross_project() {
     # The source image must live in a non-default project: default-project images
     # are inherited by every project, so a restricted certificate legitimately holds
     # "can_view" on those and reusing them is not a disclosure.
-    fp="$(incus image info testimage | awk '/^Fingerprint:/ {print $2}')"
+    fp="$(hyperve image info testimage | awk '/^Fingerprint:/ {print $2}')"
 
-    incus project create secreg-c6wx-src
-    incus project create secreg-c6wx
-    incus image copy testimage localhost: --target-project secreg-c6wx-src
+    hyperve project create secreg-c6wx-src
+    hyperve project create secreg-c6wx
+    hyperve image copy testimage localhost: --target-project secreg-c6wx-src
     # Remove the default-project copy so the image exists only in the source
     # project, otherwise the inherited-images rule grants the restricted cert a
     # legitimate view and reuse is not a disclosure.
-    incus image delete testimage
+    hyperve image delete testimage
     secreg_trust_restricted secreg-c6wx secreg-c6wx
 
     # Sanity: the restricted certificate cannot see the image in the source project,
     # so a successful reuse below is a real cross-project disclosure.
-    sane="$(curl -k -s --cert "${INCUS_CONF}/secreg-c6wx.crt" --key "${INCUS_CONF}/secreg-c6wx.key" \
-        "https://${INCUS_ADDR}/1.0/images/${fp}?project=secreg-c6wx-src")"
+    sane="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-c6wx.crt" --key "${HYPERVE_CONF}/secreg-c6wx.key" \
+        "https://${HYPERVE_ADDR}/1.0/images/${fp}?project=secreg-c6wx-src")"
     if printf '%s' "${sane}" | grep -q '"status_code":200'; then
         echo "FAIL: the restricted certificate could already see the source image; setup is broken" >&2
         printf '  got: %s\n' "${sane}" >&2
@@ -2168,26 +2168,26 @@ test_security_regression_image_cross_project() {
     # As the restricted certificate, try to pull the private image into its own
     # project by fingerprint. A secret is set so alias resolution is skipped and a
     # valid protocol is recorded, meaning only the can_view check stops the reuse.
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-c6wx.crt" --key "${INCUS_CONF}/secreg-c6wx.key" \
-        -X POST --data '{"source":{"type":"image","mode":"pull","server":"https://'"${INCUS_ADDR}"'","protocol":"incus","secret":"secreg","fingerprint":"'"${fp}"'"}}' \
-        "https://${INCUS_ADDR}/1.0/images?project=secreg-c6wx")"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-c6wx.crt" --key "${HYPERVE_CONF}/secreg-c6wx.key" \
+        -X POST --data '{"source":{"type":"image","mode":"pull","server":"https://'"${HYPERVE_ADDR}"'","protocol":"hyperve","secret":"secreg","fingerprint":"'"${fp}"'"}}' \
+        "https://${HYPERVE_ADDR}/1.0/images?project=secreg-c6wx")"
     op="$(printf '%s' "${out}" | sed -n 's/.*"operation":"\([^"]*\)".*/\1/p')"
     if [ -n "${op}" ]; then
-        curl -k -s --cert "${INCUS_CONF}/secreg-c6wx.crt" --key "${INCUS_CONF}/secreg-c6wx.key" \
-            "https://${INCUS_ADDR}${op}/wait" >/dev/null
+        curl -k -s --cert "${HYPERVE_CONF}/secreg-c6wx.crt" --key "${HYPERVE_CONF}/secreg-c6wx.key" \
+            "https://${HYPERVE_ADDR}${op}/wait" >/dev/null
     fi
 
-    if incus image info "${fp}" --project secreg-c6wx >/dev/null 2>&1; then
+    if hyperve image info "${fp}" --project secreg-c6wx >/dev/null 2>&1; then
         echo "FAIL: a restricted client pulled a private cross-project image" >&2
-        incus image delete "${fp}" --project secreg-c6wx 2>/dev/null || true
+        hyperve image delete "${fp}" --project secreg-c6wx 2>/dev/null || true
         false
     fi
 
-    incus image delete "${fp}" --project secreg-c6wx-src
-    incus project delete secreg-c6wx
-    incus project delete secreg-c6wx-src
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-c6wx.crt")"
-    rm -f "${INCUS_CONF}/secreg-c6wx.crt" "${INCUS_CONF}/secreg-c6wx.key"
+    hyperve image delete "${fp}" --project secreg-c6wx-src
+    hyperve project delete secreg-c6wx
+    hyperve project delete secreg-c6wx-src
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-c6wx.crt")"
+    rm -f "${HYPERVE_CONF}/secreg-c6wx.crt" "${HYPERVE_CONF}/secreg-c6wx.key"
 }
 
 test_security_regression_image_url_ssrf() {
@@ -2233,20 +2233,20 @@ EOF
         i=$((i + 1))
     done
 
-    incus project create secreg-8gw4 \
+    hyperve project create secreg-8gw4 \
         -c restricted=true \
         -c restricted.images.servers=images.example.invalid
 
     # Import from a URL whose host is not in the allowed list.
     body='{"source":{"type":"url","url":"http://127.0.0.1:'"${port}"'/"}}'
-    out="$(secreg_incus query --wait -X POST --data "${body}" "/1.0/images?project=secreg-8gw4" 2>&1 || true)"
+    out="$(secreg_hyperve query --wait -X POST --data "${body}" "/1.0/images?project=secreg-8gw4" 2>&1 || true)"
 
     kill "${listener}" 2>/dev/null || true
     wait "${listener}" 2>/dev/null || true
 
     if [ -e "${marker}" ]; then
         echo "FAIL: a restricted project triggered a preflight HEAD to a disallowed server" >&2
-        incus project delete secreg-8gw4 2>/dev/null || true
+        hyperve project delete secreg-8gw4 2>/dev/null || true
         rm -f "${marker}" "${ready}"
         false
     fi
@@ -2256,12 +2256,12 @@ EOF
     if ! printf '%s\n' "${out}" | grep -qF "isn't allowed in this project"; then
         echo "FAIL: the URL import was not rejected by the image-server restriction" >&2
         printf '  got: %s\n' "${out}" >&2
-        incus project delete secreg-8gw4 2>/dev/null || true
+        hyperve project delete secreg-8gw4 2>/dev/null || true
         rm -f "${marker}" "${ready}"
         false
     fi
 
-    incus project delete secreg-8gw4
+    hyperve project delete secreg-8gw4
     rm -f "${marker}" "${ready}"
 }
 
@@ -2270,7 +2270,7 @@ test_security_regression_image_url_hash() {
     local port ready server body out victim i
 
     # GHSA-f6m5-xw2g-xc4x: a url-source image import issues a preflight HEAD and
-    # then downloads using the server-supplied Incus-Image-Hash as the on-disk file
+    # then downloads using the server-supplied HyperVE-Image-Hash as the on-disk file
     # name (protocol "direct", os.Create(<hash>.download)). A malicious image server
     # could therefore return a hash with path separators, causing the host to create
     # (truncating any existing file) and, on the inevitable hash mismatch, remove a
@@ -2295,8 +2295,8 @@ port, ready = int(sys.argv[1]), sys.argv[2]
 class H(BaseHTTPRequestHandler):
     def do_HEAD(self):
         self.send_response(200)
-        self.send_header("Incus-Image-Hash", "../../../../../../../../tmp/secreg-f6m5")
-        self.send_header("Incus-Image-URL", "http://127.0.0.1:%d/img" % port)
+        self.send_header("HyperVE-Image-Hash", "../../../../../../../../tmp/secreg-f6m5")
+        self.send_header("HyperVE-Image-URL", "http://127.0.0.1:%d/img" % port)
         self.end_headers()
 
     def do_GET(self):
@@ -2323,7 +2323,7 @@ EOF
     done
 
     body='{"source":{"type":"url","url":"http://127.0.0.1:'"${port}"'/"}}'
-    out="$(secreg_incus query --wait -X POST --data "${body}" /1.0/images 2>&1 || true)"
+    out="$(secreg_hyperve query --wait -X POST --data "${body}" /1.0/images 2>&1 || true)"
 
     kill "${server}" 2>/dev/null || true
     wait "${server}" 2>/dev/null || true
@@ -2347,7 +2347,7 @@ EOF
 
 test_security_regression_metadata_symlink() {
     # The instance directory is only directly accessible for file-based backends.
-    if [ "$(storage_backend "${INCUS_DIR}")" != "dir" ]; then
+    if [ "$(storage_backend "${HYPERVE_DIR}")" != "dir" ]; then
         echo "==> SKIP: dir storage needed to reach the instance directory"
         export TEST_UNMET_REQUIREMENT="dir storage needed to reach the instance directory"
         return
@@ -2366,21 +2366,21 @@ test_security_regression_metadata_symlink() {
     victim="/tmp/secreg-fmjx-secret"
     printf 'architecture: x86_64\nproperties:\n  secreg: SECREGFMJXLEAK\n' > "${victim}"
 
-    incus init testimage secreg-fmjx
-    cdir="${INCUS_DIR}/containers/secreg-fmjx"
+    hyperve init testimage secreg-fmjx
+    cdir="${HYPERVE_DIR}/containers/secreg-fmjx"
     rm -f "${cdir}/metadata.yaml"
     ln -s "${victim}" "${cdir}/metadata.yaml"
 
-    out="$(secreg_incus query /1.0/instances/secreg-fmjx/metadata 2>&1 || true)"
+    out="$(secreg_hyperve query /1.0/instances/secreg-fmjx/metadata 2>&1 || true)"
     if printf '%s\n' "${out}" | grep -qF "SECREGFMJXLEAK"; then
         echo "FAIL: the metadata API followed a symlink and disclosed a host file" >&2
         printf '  got: %s\n' "${out}" >&2
-        incus delete secreg-fmjx --force 2>/dev/null || true
+        hyperve delete secreg-fmjx --force 2>/dev/null || true
         rm -f "${victim}"
         false
     fi
 
-    incus delete secreg-fmjx --force
+    hyperve delete secreg-fmjx --force
     rm -f "${victim}"
     secreg_assert_alive
 }
@@ -2390,14 +2390,14 @@ test_security_regression_backup_nil_container() {
 
     # shellcheck disable=SC2039,3043
     local work d
-    work="${INCUS_DIR}/secreg-x5r6"
+    work="${HYPERVE_DIR}/secreg-x5r6"
     rm -rf "${work}"
     mkdir -p "${work}"
 
     # A clean, uncompressed instance backup used as the base to tamper with.
-    incus init testimage secreg-x5r6-src
-    incus export secreg-x5r6-src "${work}/base.tar" --instance-only --compression none
-    incus delete -f secreg-x5r6-src
+    hyperve init testimage secreg-x5r6-src
+    hyperve export secreg-x5r6-src "${work}/base.tar" --instance-only --compression none
+    hyperve delete -f secreg-x5r6-src
 
     # GHSA-x5r6-jr56-89pv: backup.GetInfo() trusts the inline backup/index.yaml, so a
     # backup can pass import preflight with a valid inline config while carrying a
@@ -2413,7 +2413,7 @@ test_security_regression_backup_nil_container() {
     secreg_import_no_panic "${work}/x5r6.tar"
     secreg_assert_alive
 
-    incus delete -f secreg-x5r6-src 2>/dev/null || true
+    hyperve delete -f secreg-x5r6-src 2>/dev/null || true
     rm -rf "${work}"
 }
 
@@ -2421,7 +2421,7 @@ test_security_regression_image_export_traversal() {
     # shellcheck disable=SC2039,3043
     local port work crt key ready target victim conf fp bin server i out
 
-    # GHSA-9pqw-c7m4-xvg7: `incus image export` took the local filename for a
+    # GHSA-9pqw-c7m4-xvg7: `hyperve image export` took the local filename for a
     # downloaded unified image from the server-controlled Content-Disposition header
     # and joined it with the target directory, so a malicious image server could
     # write the export outside the target through a "../"-laden filename. The name
@@ -2452,7 +2452,7 @@ test_security_regression_image_export_traversal() {
     printf 'secreg-9pqw image body\n' > "${work}/body"
     fp="$(sha256sum "${work}/body" | awk '{print $1}')"
 
-    # Malicious incus-protocol image server: public /1.0, alias lookups 404, and an
+    # Malicious hyperve-protocol image server: public /1.0, alias lookups 404, and an
     # export response whose Content-Disposition filename escapes the target dir.
     python3 - "${port}" "${crt}" "${key}" "${work}/body" "${ready}" <<'EOF' &
 import http.server, ssl, sys, json
@@ -2482,7 +2482,7 @@ class H(http.server.BaseHTTPRequestHandler):
                                    "status_code": 200, "metadata": meta}).encode())
         elif p.endswith("/export"):
             self._send(200, "application/octet-stream", body, {
-                "X-Incus-Type": "incus",
+                "X-HyperVE-Type": "hyperve",
                 "Content-Disposition": 'inline; filename="../secreg-9pqw-pwned"',
             })
         else:
@@ -2509,10 +2509,10 @@ EOF
     # Raw binary with an isolated config so the malicious remote and its cert do
     # not touch the test daemon's trust store. --force-local is omitted so the
     # named remote is actually used.
-    bin="$(unset -f incus incus_remote 2>/dev/null; command -v incus)"
+    bin="$(unset -f hyperve hyperve_remote 2>/dev/null; command -v hyperve)"
 
-    out="$(INCUS_CONF="${conf}" "${bin}" remote add secreg-9pqw "https://127.0.0.1:${port}" \
-        --protocol incus --public --accept-certificate 2>&1)" || {
+    out="$(HYPERVE_CONF="${conf}" "${bin}" remote add secreg-9pqw "https://127.0.0.1:${port}" \
+        --protocol hyperve --public --accept-certificate 2>&1)" || {
         echo "FAIL: could not add the malicious image remote" >&2
         printf '  got: %s\n' "${out}" >&2
         kill "${server}" 2>/dev/null || true
@@ -2522,7 +2522,7 @@ EOF
         return
     }
 
-    out="$(INCUS_CONF="${conf}" "${bin}" image export "secreg-9pqw:${fp}" "${target}" 2>&1 || true)"
+    out="$(HYPERVE_CONF="${conf}" "${bin}" image export "secreg-9pqw:${fp}" "${target}" 2>&1 || true)"
 
     kill "${server}" 2>/dev/null || true
     wait "${server}" 2>/dev/null || true
@@ -2573,25 +2573,25 @@ test_security_regression_bridge_antispoof() {
     dev="nspoof"
     chain="in.${inst}.${dev}"
 
-    incus network create "${net}" ipv4.address=10.42.71.1/24 ipv4.nat=false ipv6.address=none
-    incus network acl create "${acl}"
-    incus network acl rule add "${acl}" ingress action=drop
-    incus network acl rule add "${acl}" egress action=allow
+    hyperve network create "${net}" ipv4.address=10.42.71.1/24 ipv4.nat=false ipv6.address=none
+    hyperve network acl create "${acl}"
+    hyperve network acl rule add "${acl}" ingress action=drop
+    hyperve network acl rule add "${acl}" egress action=allow
 
-    incus init testimage "${inst}"
+    hyperve init testimage "${inst}"
     # A bridged NIC with both MAC filtering and an ACL: this renders both the MAC
     # anti-spoof drops and the ACL-gated arp/NDP accept rules in one chain.
-    incus config device add "${inst}" "${dev}" nic \
+    hyperve config device add "${inst}" "${dev}" nic \
         network="${net}" \
         security.mac_filtering=true \
         security.acls="${acl}"
-    incus start "${inst}"
+    hyperve start "${inst}"
 
     # Wait for the bridge filter chain to be populated.
     block=""
     i=0
     while [ "${i}" -lt 50 ]; do
-        block="$(nft -s list chain bridge incus "${chain}" 2>/dev/null || true)"
+        block="$(nft -s list chain bridge hyperve "${chain}" 2>/dev/null || true)"
         if printf '%s\n' "${block}" | grep -q 'ether saddr != '; then
             break
         fi
@@ -2603,9 +2603,9 @@ test_security_regression_bridge_antispoof() {
     if ! printf '%s\n' "${block}" | grep -q 'ether saddr != '; then
         echo "FAIL: MAC anti-spoof rule not found in chain ${chain}" >&2
         printf '  chain: %s\n' "${block}" >&2
-        incus delete -f "${inst}" 2>/dev/null || true
-        incus network acl delete "${acl}" 2>/dev/null || true
-        incus network delete "${net}" 2>/dev/null || true
+        hyperve delete -f "${inst}" 2>/dev/null || true
+        hyperve network acl delete "${acl}" 2>/dev/null || true
+        hyperve network delete "${net}" 2>/dev/null || true
         false
         return
     fi
@@ -2613,9 +2613,9 @@ test_security_regression_bridge_antispoof() {
     if ! printf '%s\n' "${block}" | grep -q 'ether type arp accept'; then
         echo "FAIL: 'arp accept' rule not found in chain ${chain}" >&2
         printf '  chain: %s\n' "${block}" >&2
-        incus delete -f "${inst}" 2>/dev/null || true
-        incus network acl delete "${acl}" 2>/dev/null || true
-        incus network delete "${net}" 2>/dev/null || true
+        hyperve delete -f "${inst}" 2>/dev/null || true
+        hyperve network acl delete "${acl}" 2>/dev/null || true
+        hyperve network delete "${net}" 2>/dev/null || true
         false
         return
     fi
@@ -2628,16 +2628,16 @@ test_security_regression_bridge_antispoof() {
     if [ "${arppos}" -lt "${macpos}" ]; then
         echo "FAIL: 'arp accept' (line ${arppos}) precedes the MAC anti-spoof drop (line ${macpos}); ARP spoofing is possible" >&2
         printf '  chain: %s\n' "${block}" >&2
-        incus delete -f "${inst}" 2>/dev/null || true
-        incus network acl delete "${acl}" 2>/dev/null || true
-        incus network delete "${net}" 2>/dev/null || true
+        hyperve delete -f "${inst}" 2>/dev/null || true
+        hyperve network acl delete "${acl}" 2>/dev/null || true
+        hyperve network delete "${net}" 2>/dev/null || true
         false
         return
     fi
 
-    incus delete -f "${inst}"
-    incus network acl delete "${acl}"
-    incus network delete "${net}"
+    hyperve delete -f "${inst}"
+    hyperve network acl delete "${acl}"
+    hyperve network delete "${net}"
 }
 
 test_security_regression_bridge_dhcp_order() {
@@ -2663,22 +2663,22 @@ test_security_regression_bridge_dhcp_order() {
     dev="nspoof"
     chain="in.${inst}.${dev}"
 
-    incus network create "${net}" ipv4.address=10.42.72.1/24 ipv4.nat=false ipv6.address=none
-    incus network acl create "${acl}"
-    incus network acl rule add "${acl}" ingress action=drop
-    incus network acl rule add "${acl}" egress action=allow
+    hyperve network create "${net}" ipv4.address=10.42.72.1/24 ipv4.nat=false ipv6.address=none
+    hyperve network acl create "${acl}"
+    hyperve network acl rule add "${acl}" ingress action=drop
+    hyperve network acl rule add "${acl}" egress action=allow
 
-    incus init testimage "${inst}"
-    incus config device add "${inst}" "${dev}" nic \
+    hyperve init testimage "${inst}"
+    hyperve config device add "${inst}" "${dev}" nic \
         network="${net}" \
         security.mac_filtering=true \
         security.acls="${acl}"
-    incus start "${inst}"
+    hyperve start "${inst}"
 
     block=""
     i=0
     while [ "${i}" -lt 50 ]; do
-        block="$(nft -s list chain bridge incus "${chain}" 2>/dev/null || true)"
+        block="$(nft -s list chain bridge hyperve "${chain}" 2>/dev/null || true)"
         if printf '%s\n' "${block}" | grep -q 'ether saddr != '; then
             break
         fi
@@ -2690,9 +2690,9 @@ test_security_regression_bridge_dhcp_order() {
     if ! printf '%s\n' "${block}" | grep -q 'ether saddr != '; then
         echo "FAIL: MAC anti-spoof rule not found in chain ${chain}" >&2
         printf '  chain: %s\n' "${block}" >&2
-        incus delete -f "${inst}" 2>/dev/null || true
-        incus network acl delete "${acl}" 2>/dev/null || true
-        incus network delete "${net}" 2>/dev/null || true
+        hyperve delete -f "${inst}" 2>/dev/null || true
+        hyperve network acl delete "${acl}" 2>/dev/null || true
+        hyperve network delete "${net}" 2>/dev/null || true
         false
         return
     fi
@@ -2700,9 +2700,9 @@ test_security_regression_bridge_dhcp_order() {
     if ! printf '%s\n' "${block}" | grep -q 'udp dport 67 accept'; then
         echo "FAIL: DHCPv4 accept rule not found in chain ${chain}" >&2
         printf '  chain: %s\n' "${block}" >&2
-        incus delete -f "${inst}" 2>/dev/null || true
-        incus network acl delete "${acl}" 2>/dev/null || true
-        incus network delete "${net}" 2>/dev/null || true
+        hyperve delete -f "${inst}" 2>/dev/null || true
+        hyperve network acl delete "${acl}" 2>/dev/null || true
+        hyperve network delete "${net}" 2>/dev/null || true
         false
         return
     fi
@@ -2715,16 +2715,16 @@ test_security_regression_bridge_dhcp_order() {
     if [ "${dhcppos}" -lt "${macpos}" ]; then
         echo "FAIL: DHCP accept (line ${dhcppos}) precedes the MAC anti-spoof drop (line ${macpos}); DHCP spoofing is possible" >&2
         printf '  chain: %s\n' "${block}" >&2
-        incus delete -f "${inst}" 2>/dev/null || true
-        incus network acl delete "${acl}" 2>/dev/null || true
-        incus network delete "${net}" 2>/dev/null || true
+        hyperve delete -f "${inst}" 2>/dev/null || true
+        hyperve network acl delete "${acl}" 2>/dev/null || true
+        hyperve network delete "${net}" 2>/dev/null || true
         false
         return
     fi
 
-    incus delete -f "${inst}"
-    incus network acl delete "${acl}"
-    incus network delete "${net}"
+    hyperve delete -f "${inst}"
+    hyperve network acl delete "${acl}"
+    hyperve network delete "${net}"
 }
 
 test_security_regression_webui_token() {
@@ -2732,7 +2732,7 @@ test_security_regression_webui_token() {
     local uidir out bin url port token webpid code goodcode i
 
     # GHSA-453r-g2pg-cxxq / CVE-2026-33898: the local web server started by
-    # `incus webui` validated the auth_token only when it arrived in a cookie; a
+    # `hyperve webui` validated the auth_token only when it arrived in a cookie; a
     # token supplied in the URL query was persisted as a cookie and accepted without
     # being compared to the expected value. A local or remote attacker who reached
     # the random localhost port therefore gained full access. The URL token is now
@@ -2743,13 +2743,13 @@ test_security_regression_webui_token() {
     echo '<html>secreg-ui</html>' > "${uidir}/index.html"
     rm -f "${out}"
 
-    # webui refuses to start unless the daemon serves /ui/, which requires INCUS_UI
+    # webui refuses to start unless the daemon serves /ui/, which requires HYPERVE_UI
     # set when the daemon starts, so restart the daemon with it exported.
-    export INCUS_UI="${uidir}"
-    shutdown_incus "${INCUS_DIR}"
-    respawn_incus "${INCUS_DIR}" true
+    export HYPERVE_UI="${uidir}"
+    shutdown_hyperve "${HYPERVE_DIR}"
+    respawn_hyperve "${HYPERVE_DIR}" true
 
-    bin="$(unset -f incus incus_remote 2>/dev/null; command -v incus)"
+    bin="$(unset -f hyperve hyperve_remote 2>/dev/null; command -v hyperve)"
 
     # webui blocks serving, so run it in the background and read its announced URL.
     "${bin}" webui > "${out}" 2>&1 &
@@ -2784,12 +2784,12 @@ test_security_regression_webui_token() {
     wait "${webpid}" 2>/dev/null || true
 
     # Restore the daemon to its normal (no-UI) state for later tests.
-    unset INCUS_UI
-    shutdown_incus "${INCUS_DIR}"
-    respawn_incus "${INCUS_DIR}" true
+    unset HYPERVE_UI
+    shutdown_hyperve "${HYPERVE_DIR}"
+    respawn_hyperve "${HYPERVE_DIR}" true
 
     if [ -z "${url}" ]; then
-        echo "FAIL: incus webui did not announce a web server URL" >&2
+        echo "FAIL: hyperve webui did not announce a web server URL" >&2
         cat "${out}" >&2 2>/dev/null || true
         rm -f "${out}"
         false
@@ -2822,9 +2822,9 @@ test_security_regression_simplestreams_fingerprint() {
     # but never checked that the combined image hash matched the requested
     # fingerprint, so a malicious server could serve content that did not correspond
     # to the fingerprint the user asked for. The full image hash is now validated.
-    if ! command -v incus-simplestreams >/dev/null 2>&1; then
-        echo "==> SKIP: incus-simplestreams needed to build the catalog"
-        export TEST_UNMET_REQUIREMENT="incus-simplestreams needed to build the catalog"
+    if ! command -v hyperve-simplestreams >/dev/null 2>&1; then
+        echo "==> SKIP: hyperve-simplestreams needed to build the catalog"
+        export TEST_UNMET_REQUIREMENT="hyperve-simplestreams needed to build the catalog"
         return
     fi
 
@@ -2854,7 +2854,7 @@ YAML
     echo secreg-p8mm > "${build}/rootfs-dir/file"
     tar cJf "${build}/rootfs.tar.xz" -C "${build}/rootfs-dir" .
 
-    ( cd "${srv}" && incus-simplestreams add "${build}/meta.tar.xz" "${build}/rootfs.tar.xz" >/dev/null 2>&1 )
+    ( cd "${srv}" && hyperve-simplestreams add "${build}/meta.tar.xz" "${build}/rootfs.tar.xz" >/dev/null 2>&1 )
 
     # The advertised combined fingerprint; tamper it so it no longer matches the
     # actual hash of the served files, leaving per-file hashes (and paths) intact.
@@ -2925,13 +2925,13 @@ EOF
         i=$((i + 1))
     done
 
-    bin="$(unset -f incus incus_remote 2>/dev/null; command -v incus)"
-    INCUS_CONF="${conf}" "${bin}" remote add secreg-p8mm "https://127.0.0.1:${port}" \
+    bin="$(unset -f hyperve hyperve_remote 2>/dev/null; command -v hyperve)"
+    HYPERVE_CONF="${conf}" "${bin}" remote add secreg-p8mm "https://127.0.0.1:${port}" \
         --protocol simplestreams --accept-certificate >/dev/null 2>&1
     # Pin the self-signed cert (remote add does not do this for simplestreams).
     cp "${crt}" "${conf}/servercerts/secreg-p8mm.crt"
 
-    out="$(INCUS_CONF="${conf}" "${bin}" image export "secreg-p8mm:${fake}" "${work}/out/" 2>&1 || true)"
+    out="$(HYPERVE_CONF="${conf}" "${bin}" image export "secreg-p8mm:${fake}" "${work}/out/" 2>&1 || true)"
 
     kill "${server}" 2>/dev/null || true
     wait "${server}" 2>/dev/null || true
@@ -2966,7 +2966,7 @@ test_security_regression_ovn_tls_ca() {
     # shellcheck disable=SC2039,3043
     local sock work port out ready server set_remote i
 
-    sock="${INCUS_DIR}/unix.socket"
+    sock="${HYPERVE_DIR}/unix.socket"
 
     # A southbound remote must be set for setupOVN to proceed; set a dummy one if
     # the host has none, and remove it again afterwards.
@@ -3037,7 +3037,7 @@ EOF
     # configured; setting the keys triggers an immediate connection attempt.
     out="$(curl -k -s --unix-socket "${sock}" -X PATCH \
         --data-binary "$(jq -n --arg nb "ssl:127.0.0.1:${port}" --arg ca "$(cat "${work}/goodca.crt")" --arg cc "$(cat "${work}/client.crt")" --arg ck "$(cat "${work}/client.key")" '{config:{"network.ovn.northbound_connection":$nb,"network.ovn.ca_cert":$ca,"network.ovn.client_cert":$cc,"network.ovn.client_key":$ck}}')" \
-        incus/1.0 2>&1)"
+        hyperve/1.0 2>&1)"
 
     kill "${server}" 2>/dev/null || true
     wait "${server}" 2>/dev/null || true
@@ -3045,7 +3045,7 @@ EOF
     # Clear any config that might have been stored.
     curl -k -s --unix-socket "${sock}" -X PATCH \
         -d '{"config":{"network.ovn.northbound_connection":"","network.ovn.ca_cert":"","network.ovn.client_cert":"","network.ovn.client_key":""}}' \
-        incus/1.0 >/dev/null 2>&1 || true
+        hyperve/1.0 >/dev/null 2>&1 || true
 
     if [ "${set_remote}" = 1 ]; then
         ovs-vsctl remove open_vswitch . external_ids ovn-remote >/dev/null 2>&1 || true
@@ -3077,57 +3077,57 @@ test_security_regression_cluster_migration_override() {
     fi
 
     # shellcheck disable=SC2039,3043
-    local INCUS_DIR INCUS_ONE_DIR INCUS_TWO_DIR ns1 ns2 prefix bridge cert out rc priv d
+    local HYPERVE_DIR HYPERVE_ONE_DIR HYPERVE_TWO_DIR ns1 ns2 prefix bridge cert out rc priv d
 
     setup_clustering_bridge
     prefix="inc$$"
     bridge="${prefix}"
 
     setup_clustering_netns 1
-    INCUS_ONE_DIR="$(mktemp -d -p "${TEST_DIR}" XXX)"
-    chmod +x "${INCUS_ONE_DIR}"
+    HYPERVE_ONE_DIR="$(mktemp -d -p "${TEST_DIR}" XXX)"
+    chmod +x "${HYPERVE_ONE_DIR}"
     ns1="${prefix}1"
-    spawn_incus_and_bootstrap_cluster "${ns1}" "${bridge}" "${INCUS_ONE_DIR}"
+    spawn_hyperve_and_bootstrap_cluster "${ns1}" "${bridge}" "${HYPERVE_ONE_DIR}"
 
-    cert="$(sed ':a;N;$!ba;s/\n/\n\n/g' "${INCUS_ONE_DIR}/cluster.crt")"
+    cert="$(sed ':a;N;$!ba;s/\n/\n\n/g' "${HYPERVE_ONE_DIR}/cluster.crt")"
 
     setup_clustering_netns 2
-    INCUS_TWO_DIR="$(mktemp -d -p "${TEST_DIR}" XXX)"
-    chmod +x "${INCUS_TWO_DIR}"
+    HYPERVE_TWO_DIR="$(mktemp -d -p "${TEST_DIR}" XXX)"
+    chmod +x "${HYPERVE_TWO_DIR}"
     ns2="${prefix}2"
-    spawn_incus_and_join_cluster "${ns2}" "${bridge}" "${cert}" 2 1 "${INCUS_TWO_DIR}" "${INCUS_ONE_DIR}"
+    spawn_hyperve_and_join_cluster "${ns2}" "${bridge}" "${cert}" 2 1 "${HYPERVE_TWO_DIR}" "${HYPERVE_ONE_DIR}"
 
-    INCUS_DIR="${INCUS_ONE_DIR}" ensure_import_testimage
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" ensure_import_testimage
 
     # A restricted project that forbids privileged containers; cluster targeting is
     # allowed so the move isn't blocked for an unrelated reason.
-    INCUS_DIR="${INCUS_ONE_DIR}" incus project create secreg-qw5c \
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve project create secreg-qw5c \
         -c restricted=true \
         -c restricted.cluster.target=allow \
         -c features.images=false
-    INCUS_DIR="${INCUS_ONE_DIR}" incus profile device add default root disk pool=data path=/ --project secreg-qw5c
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve profile device add default root disk pool=data path=/ --project secreg-qw5c
 
-    INCUS_DIR="${INCUS_ONE_DIR}" incus init testimage secreg-qw5c-c1 --project secreg-qw5c --target node1
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve init testimage secreg-qw5c-c1 --project secreg-qw5c --target node1
 
     # Try to gain privilege via a config override on a cross-member move.
-    out="$(INCUS_DIR="${INCUS_ONE_DIR}" incus move secreg-qw5c-c1 --project secreg-qw5c --target node2 --config security.privileged=true 2>&1)" && rc=0 || rc=1
+    out="$(HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve move secreg-qw5c-c1 --project secreg-qw5c --target node2 --config security.privileged=true 2>&1)" && rc=0 || rc=1
 
     # Record the resulting privilege level before tearing the cluster down.
-    priv="$(INCUS_DIR="${INCUS_ONE_DIR}" incus config get secreg-qw5c-c1 security.privileged --project secreg-qw5c 2>/dev/null || true)"
+    priv="$(HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve config get secreg-qw5c-c1 security.privileged --project secreg-qw5c 2>/dev/null || true)"
 
-    INCUS_DIR="${INCUS_ONE_DIR}" incus delete -f secreg-qw5c-c1 --project secreg-qw5c 2>/dev/null || true
-    INCUS_DIR="${INCUS_ONE_DIR}" incus profile device remove default root --project secreg-qw5c 2>/dev/null || true
-    INCUS_DIR="${INCUS_ONE_DIR}" incus project delete secreg-qw5c 2>/dev/null || true
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve delete -f secreg-qw5c-c1 --project secreg-qw5c 2>/dev/null || true
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve profile device remove default root --project secreg-qw5c 2>/dev/null || true
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve project delete secreg-qw5c 2>/dev/null || true
 
     # Hard-kill both members and drop them from cleanup tracking. Graceful
     # teardown of a quorum-less two-node cluster is far too slow, and the final
     # wipe of TEST_DIR removes the leftover directories.
-    for d in "${INCUS_TWO_DIR}" "${INCUS_ONE_DIR}"; do
-        if [ -e "${d}/incus.pid" ]; then
-            kill -9 "$(cat "${d}/incus.pid")" 2>/dev/null || true
+    for d in "${HYPERVE_TWO_DIR}" "${HYPERVE_ONE_DIR}"; do
+        if [ -e "${d}/hyperve.pid" ]; then
+            kill -9 "$(cat "${d}/hyperve.pid")" 2>/dev/null || true
         fi
         find "${d}" -name shmounts -exec umount -l {} \; 2>/dev/null || true
-        find "${d}" -name dev_incus -exec umount -l {} \; 2>/dev/null || true
+        find "${d}" -name dev_hyperve -exec umount -l {} \; 2>/dev/null || true
         sed "\\|^${d}|d" -i "${TEST_DIR}/daemons" 2>/dev/null || true
     done
     teardown_clustering_netns || true
@@ -3164,53 +3164,53 @@ test_security_regression_cluster_refresh_pull() {
     fi
 
     # shellcheck disable=SC2039,3043
-    local INCUS_DIR INCUS_ONE_DIR INCUS_TWO_DIR ns1 ns2 prefix bridge cert out d sock
+    local HYPERVE_DIR HYPERVE_ONE_DIR HYPERVE_TWO_DIR ns1 ns2 prefix bridge cert out d sock
 
     setup_clustering_bridge
     prefix="inc$$"
     bridge="${prefix}"
 
     setup_clustering_netns 1
-    INCUS_ONE_DIR="$(mktemp -d -p "${TEST_DIR}" XXX)"
-    chmod +x "${INCUS_ONE_DIR}"
+    HYPERVE_ONE_DIR="$(mktemp -d -p "${TEST_DIR}" XXX)"
+    chmod +x "${HYPERVE_ONE_DIR}"
     ns1="${prefix}1"
-    spawn_incus_and_bootstrap_cluster "${ns1}" "${bridge}" "${INCUS_ONE_DIR}"
+    spawn_hyperve_and_bootstrap_cluster "${ns1}" "${bridge}" "${HYPERVE_ONE_DIR}"
 
-    cert="$(sed ':a;N;$!ba;s/\n/\n\n/g' "${INCUS_ONE_DIR}/cluster.crt")"
+    cert="$(sed ':a;N;$!ba;s/\n/\n\n/g' "${HYPERVE_ONE_DIR}/cluster.crt")"
 
     setup_clustering_netns 2
-    INCUS_TWO_DIR="$(mktemp -d -p "${TEST_DIR}" XXX)"
-    chmod +x "${INCUS_TWO_DIR}"
+    HYPERVE_TWO_DIR="$(mktemp -d -p "${TEST_DIR}" XXX)"
+    chmod +x "${HYPERVE_TWO_DIR}"
     ns2="${prefix}2"
-    spawn_incus_and_join_cluster "${ns2}" "${bridge}" "${cert}" 2 1 "${INCUS_TWO_DIR}" "${INCUS_ONE_DIR}"
+    spawn_hyperve_and_join_cluster "${ns2}" "${bridge}" "${cert}" 2 1 "${HYPERVE_TWO_DIR}" "${HYPERVE_ONE_DIR}"
 
-    INCUS_DIR="${INCUS_ONE_DIR}" ensure_import_testimage
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" ensure_import_testimage
 
-    INCUS_DIR="${INCUS_ONE_DIR}" incus project create secreg-443p \
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve project create secreg-443p \
         -c restricted=true \
         -c features.images=false
-    INCUS_DIR="${INCUS_ONE_DIR}" incus profile device add default root disk pool=data path=/ --project secreg-443p
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve profile device add default root disk pool=data path=/ --project secreg-443p
 
     # An existing instance so the refresh short-circuit is taken.
-    INCUS_DIR="${INCUS_ONE_DIR}" incus init testimage secreg-443p-c1 --project secreg-443p --target node1
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve init testimage secreg-443p-c1 --project secreg-443p --target node1
 
     # A pull mode migration refresh. The dead peer URL fails fast if the check is
     # skipped, so the restriction rejection is the only "pull mode" signal.
-    sock="${INCUS_ONE_DIR}/unix.socket"
+    sock="${HYPERVE_ONE_DIR}/unix.socket"
     out="$(curl -k -s --unix-socket "${sock}" -X POST \
         -d '{"name":"secreg-443p-c1","source":{"type":"migration","mode":"pull","refresh":true,"operation":"https://127.0.0.1:1/1.0/operations/00000000-0000-0000-0000-000000000000/websocket","secrets":{"control":"secreg"}}}' \
-        "incus/1.0/instances?project=secreg-443p" 2>&1)"
+        "hyperve/1.0/instances?project=secreg-443p" 2>&1)"
 
-    INCUS_DIR="${INCUS_ONE_DIR}" incus delete -f secreg-443p-c1 --project secreg-443p 2>/dev/null || true
-    INCUS_DIR="${INCUS_ONE_DIR}" incus profile device remove default root --project secreg-443p 2>/dev/null || true
-    INCUS_DIR="${INCUS_ONE_DIR}" incus project delete secreg-443p 2>/dev/null || true
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve delete -f secreg-443p-c1 --project secreg-443p 2>/dev/null || true
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve profile device remove default root --project secreg-443p 2>/dev/null || true
+    HYPERVE_DIR="${HYPERVE_ONE_DIR}" hyperve project delete secreg-443p 2>/dev/null || true
 
-    for d in "${INCUS_TWO_DIR}" "${INCUS_ONE_DIR}"; do
-        if [ -e "${d}/incus.pid" ]; then
-            kill -9 "$(cat "${d}/incus.pid")" 2>/dev/null || true
+    for d in "${HYPERVE_TWO_DIR}" "${HYPERVE_ONE_DIR}"; do
+        if [ -e "${d}/hyperve.pid" ]; then
+            kill -9 "$(cat "${d}/hyperve.pid")" 2>/dev/null || true
         fi
         find "${d}" -name shmounts -exec umount -l {} \; 2>/dev/null || true
-        find "${d}" -name dev_incus -exec umount -l {} \; 2>/dev/null || true
+        find "${d}" -name dev_hyperve -exec umount -l {} \; 2>/dev/null || true
         sed "\\|^${d}|d" -i "${TEST_DIR}/daemons" 2>/dev/null || true
     done
     teardown_clustering_netns || true
@@ -3227,44 +3227,44 @@ test_security_regression_cluster_refresh_pull() {
 # secreg_cert_get NAME PATH
 # Prints the body of an authenticated GET with the NAME certificate.
 secreg_cert_get() {
-    curl -k -s --cert "${INCUS_CONF}/${1}.crt" --key "${INCUS_CONF}/${1}.key" "https://${INCUS_ADDR}${2}"
+    curl -k -s --cert "${HYPERVE_CONF}/${1}.crt" --key "${HYPERVE_CONF}/${1}.key" "https://${HYPERVE_ADDR}${2}"
 }
 
 test_security_regression_cert_metadata() {
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local fpA out desc cert poolName fpImg op
 
     ensure_import_testimage
     # A project inheriting profiles, zones, images and volumes from default, one that does not.
-    incus project create secreg-cmi -c features.profiles=false -c features.networks.zones=false -c features.images=false -c features.storage.volumes=false
-    incus project create secreg-cmf -c features.profiles=true -c features.networks.zones=true -c features.images=true -c features.storage.volumes=true
-    incus profile create secreg-cmprof
-    incus profile set secreg-cmprof user.secreg-marker=default-profile
-    incus network zone create secreg-cm.example.net
-    poolName=$(incus profile device get default root pool)
-    incus storage volume create "${poolName}" secreg-cmvol
-    fpImg="$(incus image info testimage | awk '/^Fingerprint:/ {print $2}')"
+    hyperve project create secreg-cmi -c features.profiles=false -c features.networks.zones=false -c features.images=false -c features.storage.volumes=false
+    hyperve project create secreg-cmf -c features.profiles=true -c features.networks.zones=true -c features.images=true -c features.storage.volumes=true
+    hyperve profile create secreg-cmprof
+    hyperve profile set secreg-cmprof user.secreg-marker=default-profile
+    hyperve network zone create secreg-cm.example.net
+    poolName=$(hyperve profile device get default root pool)
+    hyperve storage volume create "${poolName}" secreg-cmvol
+    fpImg="$(hyperve image info testimage | awk '/^Fingerprint:/ {print $2}')"
 
     # A: owner certificate, confined to the inheriting project.
     secreg_trust_restricted secreg-cma secreg-cmi
     # B: confined to the non-inheriting project.
     secreg_trust_restricted secreg-cmb secreg-cmf
     # N: restricted certificate with no project at all.
-    gen_cert_and_key "${INCUS_CONF}/secreg-cmn.key" "${INCUS_CONF}/secreg-cmn.crt" "secreg-cmn.local"
-    incus config trust add-certificate "${INCUS_CONF}/secreg-cmn.crt" --restricted
+    gen_cert_and_key "${HYPERVE_CONF}/secreg-cmn.key" "${HYPERVE_CONF}/secreg-cmn.crt" "secreg-cmn.local"
+    hyperve config trust add-certificate "${HYPERVE_CONF}/secreg-cmn.crt" --restricted
 
-    fpA="$(cert_fingerprint "${INCUS_CONF}/secreg-cma.crt")"
-    curl -k -s --unix-socket "${INCUS_DIR}/unix.socket" -X PATCH -d '{"description":"owner-label"}' "incus/1.0/certificates/${fpA}" > /dev/null
+    fpA="$(cert_fingerprint "${HYPERVE_CONF}/secreg-cma.crt")"
+    curl -k -s --unix-socket "${HYPERVE_DIR}/unix.socket" -X PATCH -d '{"description":"owner-label"}' "hyperve/1.0/certificates/${fpA}" > /dev/null
 
     # GHSA-7643-2vqq-56p3: the ownership check on a non-admin certificate update
     # only ran when the certificate material changed, so any trusted client could
     # rewrite another trust entry's description from its fingerprint.
     secreg_cert_forbidden secreg-cmb "/1.0/certificates/${fpA}" -X PATCH -d '{"description":"changed-by-b"}'
     secreg_cert_forbidden secreg-cmn "/1.0/certificates/${fpA}" -X PATCH -d '{"description":"changed-by-n"}'
-    desc="$(curl -k -s --unix-socket "${INCUS_DIR}/unix.socket" "incus/1.0/certificates/${fpA}" | jq -r '.metadata.description')"
+    desc="$(curl -k -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve/1.0/certificates/${fpA}" | jq -r '.metadata.description')"
     if [ "${desc}" != "owner-label" ]; then
         echo "FAIL: another certificate changed the trust entry description to ${desc}" >&2
         false
@@ -3272,7 +3272,7 @@ test_security_regression_cert_metadata() {
 
     # The holder may still update its own description.
     secreg_cert_allowed secreg-cma "/1.0/certificates/${fpA}" -X PATCH -d '{"description":"changed-by-a"}'
-    desc="$(curl -k -s --unix-socket "${INCUS_DIR}/unix.socket" "incus/1.0/certificates/${fpA}" | jq -r '.metadata.description')"
+    desc="$(curl -k -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve/1.0/certificates/${fpA}" | jq -r '.metadata.description')"
     if [ "${desc}" != "changed-by-a" ]; then
         echo "FAIL: the certificate holder could not update its own description (got ${desc})" >&2
         false
@@ -3318,22 +3318,22 @@ test_security_regression_cert_metadata() {
     # the private default image by fingerprint.
     secreg_cert_forbidden secreg-cmb "/1.0/storage-pools/${poolName}/volumes/custom?project=secreg-cmf" \
         -X POST -d '{"name":"secreg-cmcopy","source":{"type":"copy","name":"secreg-cmvol","pool":"'"${poolName}"'","project":"default"}}'
-    if incus storage volume show "${poolName}" secreg-cmcopy --project secreg-cmf >/dev/null 2>&1; then
+    if hyperve storage volume show "${poolName}" secreg-cmcopy --project secreg-cmf >/dev/null 2>&1; then
         echo "FAIL: a restricted client copied a default project volume into a project not inheriting volumes" >&2
         false
     fi
 
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-cmb.crt" --key "${INCUS_CONF}/secreg-cmb.key" \
-        -X POST --data '{"source":{"type":"image","mode":"pull","server":"https://'"${INCUS_ADDR}"'","protocol":"incus","secret":"secreg","fingerprint":"'"${fpImg}"'"}}' \
-        "https://${INCUS_ADDR}/1.0/images?project=secreg-cmf")"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-cmb.crt" --key "${HYPERVE_CONF}/secreg-cmb.key" \
+        -X POST --data '{"source":{"type":"image","mode":"pull","server":"https://'"${HYPERVE_ADDR}"'","protocol":"hyperve","secret":"secreg","fingerprint":"'"${fpImg}"'"}}' \
+        "https://${HYPERVE_ADDR}/1.0/images?project=secreg-cmf")"
     op="$(printf '%s' "${out}" | sed -n 's/.*"operation":"\([^"]*\)".*/\1/p')"
     if [ -n "${op}" ]; then
-        curl -k -s --cert "${INCUS_CONF}/secreg-cmb.crt" --key "${INCUS_CONF}/secreg-cmb.key" "https://${INCUS_ADDR}${op}/wait" >/dev/null
+        curl -k -s --cert "${HYPERVE_CONF}/secreg-cmb.crt" --key "${HYPERVE_CONF}/secreg-cmb.key" "https://${HYPERVE_ADDR}${op}/wait" >/dev/null
     fi
 
-    if incus image info "${fpImg}" --project secreg-cmf >/dev/null 2>&1; then
+    if hyperve image info "${fpImg}" --project secreg-cmf >/dev/null 2>&1; then
         echo "FAIL: a restricted client reused the private default project image in a project not inheriting images" >&2
-        incus image delete "${fpImg}" --project secreg-cmf 2>/dev/null || true
+        hyperve image delete "${fpImg}" --project secreg-cmf 2>/dev/null || true
         false
     fi
 
@@ -3353,27 +3353,27 @@ test_security_regression_cert_metadata() {
     fi
 
     for cert in secreg-cma secreg-cmb secreg-cmn; do
-        incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/${cert}.crt")"
-        rm -f "${INCUS_CONF}/${cert}.crt" "${INCUS_CONF}/${cert}.key"
+        hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/${cert}.crt")"
+        rm -f "${HYPERVE_CONF}/${cert}.crt" "${HYPERVE_CONF}/${cert}.key"
     done
-    incus storage volume delete "${poolName}" secreg-cmvol
-    incus network zone delete secreg-cm.example.net
-    incus profile delete secreg-cmprof
-    incus project delete secreg-cmf
-    incus project delete secreg-cmi
+    hyperve storage volume delete "${poolName}" secreg-cmvol
+    hyperve network zone delete secreg-cm.example.net
+    hyperve profile delete secreg-cmprof
+    hyperve project delete secreg-cmf
+    hyperve project delete secreg-cmi
     secreg_assert_alive
 }
 
 test_security_regression_backup_dependent_volume() {
     ensure_import_testimage
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local poolName work out
 
-    poolName=$(incus profile device get default root pool)
-    work="${INCUS_DIR}/secreg-bdv"
+    poolName=$(hyperve profile device get default root pool)
+    work="${HYPERVE_DIR}/secreg-bdv"
     rm -rf "${work}"
     mkdir -p "${work}"
 
@@ -3382,54 +3382,54 @@ test_security_regression_backup_dependent_volume() {
     # the caller may create volumes there. A client restricted to a project that
     # takes its volumes from default could thus create a volume in default, with
     # the backup's configuration, while a direct volume creation was refused.
-    incus init testimage secreg-bdv
-    incus storage volume create "${poolName}" secreg-bdvvol
-    incus config device add secreg-bdv data disk pool="${poolName}" source=secreg-bdvvol path=/data dependent=true
-    incus export secreg-bdv "${work}/backup.tar.gz"
-    incus delete secreg-bdv
-    incus storage volume delete "${poolName}" secreg-bdvvol 2>/dev/null || true
+    hyperve init testimage secreg-bdv
+    hyperve storage volume create "${poolName}" secreg-bdvvol
+    hyperve config device add secreg-bdv data disk pool="${poolName}" source=secreg-bdvvol path=/data dependent=true
+    hyperve export secreg-bdv "${work}/backup.tar.gz"
+    hyperve delete secreg-bdv
+    hyperve storage volume delete "${poolName}" secreg-bdvvol 2>/dev/null || true
 
     # Not a restricted project, those can't use dependent disks on another project's volumes at all.
-    incus project create secreg-bdvr -c features.storage.volumes=false -c features.images=false
-    incus profile device add default root disk pool="${poolName}" path=/ --project secreg-bdvr
+    hyperve project create secreg-bdvr -c features.storage.volumes=false -c features.images=false
+    hyperve profile device add default root disk pool="${poolName}" path=/ --project secreg-bdvr
     secreg_trust_restricted secreg-bdv secreg-bdvr
 
     secreg_cert_forbidden secreg-bdv "/1.0/storage-pools/${poolName}/volumes/custom?project=secreg-bdvr" \
         -X POST -d '{"name":"secreg-bdvdirect","type":"custom"}'
     secreg_cert_forbidden secreg-bdv "/1.0/instances?project=secreg-bdvr" \
-        -X POST -H "Content-Type: application/octet-stream" -H "X-Incus-name: secreg-bdvimp" --data-binary "@${work}/backup.tar.gz"
-    if incus storage volume show "${poolName}" secreg-bdvvol >/dev/null 2>&1; then
+        -X POST -H "Content-Type: application/octet-stream" -H "X-HyperVE-name: secreg-bdvimp" --data-binary "@${work}/backup.tar.gz"
+    if hyperve storage volume show "${poolName}" secreg-bdvvol >/dev/null 2>&1; then
         echo "FAIL: a restricted client created a dependent volume in the default project through a backup import" >&2
         false
     fi
 
-    if incus info secreg-bdvimp --project secreg-bdvr >/dev/null 2>&1; then
+    if hyperve info secreg-bdvimp --project secreg-bdvr >/dev/null 2>&1; then
         echo "FAIL: the refused backup import still created the instance" >&2
         false
     fi
 
     # An administrator importing into the same project still gets the volume.
-    out="$(curl -s --unix-socket "${INCUS_DIR}/unix.socket" -X POST -H "Content-Type: application/octet-stream" -H "X-Incus-name: secreg-bdvimp" \
-        --data-binary "@${work}/backup.tar.gz" "incus/1.0/instances?project=secreg-bdvr")"
-    curl -s --unix-socket "${INCUS_DIR}/unix.socket" "incus/1.0/operations/$(printf '%s\n' "${out}" | jq -r '.metadata.id')/wait" >/dev/null
-    if ! incus storage volume show "${poolName}" secreg-bdvvol >/dev/null 2>&1; then
+    out="$(curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" -X POST -H "Content-Type: application/octet-stream" -H "X-HyperVE-name: secreg-bdvimp" \
+        --data-binary "@${work}/backup.tar.gz" "hyperve/1.0/instances?project=secreg-bdvr")"
+    curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve/1.0/operations/$(printf '%s\n' "${out}" | jq -r '.metadata.id')/wait" >/dev/null
+    if ! hyperve storage volume show "${poolName}" secreg-bdvvol >/dev/null 2>&1; then
         echo "FAIL: the administrator backup import did not create the dependent volume" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    incus delete secreg-bdvimp --project secreg-bdvr
-    incus storage volume delete "${poolName}" secreg-bdvvol 2>/dev/null || true
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-bdv.crt")"
-    rm -f "${INCUS_CONF}/secreg-bdv.crt" "${INCUS_CONF}/secreg-bdv.key"
-    incus project delete secreg-bdvr
+    hyperve delete secreg-bdvimp --project secreg-bdvr
+    hyperve storage volume delete "${poolName}" secreg-bdvvol 2>/dev/null || true
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-bdv.crt")"
+    rm -f "${HYPERVE_CONF}/secreg-bdv.crt" "${HYPERVE_CONF}/secreg-bdv.key"
+    hyperve project delete secreg-bdvr
     rm -rf "${work}"
     secreg_assert_alive
 }
 
 test_security_regression_live_migration_secret() {
     # shellcheck disable=SC2039,3043
-    local INCUS_LIVE_DIR stub sock create getop opid
+    local HYPERVE_LIVE_DIR stub sock create getop opid
 
     # GHSA-j5qp-xv8h-whfp (residual of GHSA-h2j8-4crh-vhfc): the strip list for
     # websocket operation renders covered the control, filesystem and exec secrets
@@ -3441,20 +3441,20 @@ test_security_regression_live_migration_secret() {
     printf '#!/bin/sh\nexit 1\n' > "${stub}/criu"
     chmod +x "${stub}/criu"
 
-    INCUS_LIVE_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
-    chmod +x "${INCUS_LIVE_DIR}"
-    PATH="${stub}:${PATH}" spawn_incus "${INCUS_LIVE_DIR}" true
-    sock="${INCUS_LIVE_DIR}/unix.socket"
+    HYPERVE_LIVE_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
+    chmod +x "${HYPERVE_LIVE_DIR}"
+    PATH="${stub}:${PATH}" spawn_hyperve "${HYPERVE_LIVE_DIR}" true
+    sock="${HYPERVE_LIVE_DIR}/unix.socket"
 
     (
         set -e
         # shellcheck disable=SC2030
-        INCUS_DIR="${INCUS_LIVE_DIR}"
+        HYPERVE_DIR="${HYPERVE_LIVE_DIR}"
         ensure_import_testimage
-        incus launch testimage secreg-live
+        hyperve launch testimage secreg-live
     )
 
-    create="$(curl -s --unix-socket "${sock}" -X POST -d '{"migration":true,"live":true}' incus/1.0/instances/secreg-live)"
+    create="$(curl -s --unix-socket "${sock}" -X POST -d '{"migration":true,"live":true}' hyperve/1.0/instances/secreg-live)"
     opid="$(printf '%s\n' "${create}" | jq -r '.metadata.id')"
     if ! printf '%s\n' "${create}" | jq -e '.metadata.metadata.criu' >/dev/null 2>&1; then
         echo "FAIL: the live migration create response did not contain the state secret" >&2
@@ -3462,7 +3462,7 @@ test_security_regression_live_migration_secret() {
         false
     fi
 
-    getop="$(curl -s --unix-socket "${sock}" "incus/1.0/operations/${opid}")"
+    getop="$(curl -s --unix-socket "${sock}" "hyperve/1.0/operations/${opid}")"
     if printf '%s\n' "${getop}" | jq -e '.metadata.metadata | has("criu") or has("control") or has("fs")' | grep -q true; then
         echo "FAIL: querying the live migration operation leaked a websocket secret" >&2
         printf '  got: %s\n' "${getop}" >&2
@@ -3475,22 +3475,22 @@ test_security_regression_live_migration_secret() {
         false
     fi
 
-    INCUS_DIR="${INCUS_LIVE_DIR}" incus operation delete "${opid}" 2>/dev/null || true
-    INCUS_DIR="${INCUS_LIVE_DIR}" incus delete -f secreg-live
-    kill_incus "${INCUS_LIVE_DIR}"
+    HYPERVE_DIR="${HYPERVE_LIVE_DIR}" hyperve operation delete "${opid}" 2>/dev/null || true
+    HYPERVE_DIR="${HYPERVE_LIVE_DIR}" hyperve delete -f secreg-live
+    kill_hyperve "${HYPERVE_LIVE_DIR}"
     rm -rf "${stub}"
 }
 
 test_security_regression_large_request_bodies() {
     ensure_import_testimage
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local poolName work body out path
 
-    poolName=$(incus profile device get default root pool)
-    work="${INCUS_DIR}/secreg-lrb"
+    poolName=$(hyperve profile device get default root pool)
+    work="${HYPERVE_DIR}/secreg-lrb"
     rm -rf "${work}"
     mkdir -p "${work}"
 
@@ -3498,15 +3498,15 @@ test_security_regression_large_request_bodies() {
     # also have JSON and symlink branches which buffered the whole body, so a
     # restricted client could make the daemon allocate memory proportional to an
     # arbitrarily large request. Those branches now apply the usual 1MiB limit.
-    incus project create secreg-lrb -c features.images=false -c features.profiles=false
+    hyperve project create secreg-lrb -c features.images=false -c features.profiles=false
     secreg_trust_restricted secreg-lrb secreg-lrb
-    incus storage volume create "${poolName}" secreg-lrbvol --project secreg-lrb
+    hyperve storage volume create "${poolName}" secreg-lrbvol --project secreg-lrb
 
     head -c 8388608 /dev/zero | tr '\0' A > "${work}/pad"
     for path in "/1.0/instances?project=secreg-lrb" "/1.0/storage-pools/${poolName}/volumes?project=secreg-lrb" "/1.0/storage-pools/${poolName}/volumes/custom?project=secreg-lrb" "/1.0/storage-pools/${poolName}/buckets?project=secreg-lrb"; do
         { printf '{"name":"bad name!","description":"'; cat "${work}/pad"; printf '"}'; } > "${work}/body.json"
-        out="$(curl -k -s --cert "${INCUS_CONF}/secreg-lrb.crt" --key "${INCUS_CONF}/secreg-lrb.key" -X POST -H "Content-Type: application/json" \
-            --data-binary "@${work}/body.json" "https://${INCUS_ADDR}${path}" 2>&1 || true)"
+        out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-lrb.crt" --key "${HYPERVE_CONF}/secreg-lrb.key" -X POST -H "Content-Type: application/json" \
+            --data-binary "@${work}/body.json" "https://${HYPERVE_ADDR}${path}" 2>&1 || true)"
         if ! printf '%s\n' "${out}" | grep -q 'request body too large'; then
             echo "FAIL: an 8MiB JSON body to ${path} was not refused by the size limit" >&2
             printf '  got: %s\n' "${out}" >&2
@@ -3514,9 +3514,9 @@ test_security_regression_large_request_bodies() {
         fi
     done
 
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-lrb.crt" --key "${INCUS_CONF}/secreg-lrb.key" -X POST \
-        -H "Content-Type: application/octet-stream" -H "X-Incus-type: symlink" -H "X-Incus-write: overwrite" \
-        --data-binary "@${work}/pad" "https://${INCUS_ADDR}/1.0/storage-pools/${poolName}/volumes/custom/secreg-lrbvol/files?project=secreg-lrb&path=/link" 2>&1 || true)"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-lrb.crt" --key "${HYPERVE_CONF}/secreg-lrb.key" -X POST \
+        -H "Content-Type: application/octet-stream" -H "X-HyperVE-type: symlink" -H "X-HyperVE-write: overwrite" \
+        --data-binary "@${work}/pad" "https://${HYPERVE_ADDR}/1.0/storage-pools/${poolName}/volumes/custom/secreg-lrbvol/files?project=secreg-lrb&path=/link" 2>&1 || true)"
     if ! printf '%s\n' "${out}" | grep -q 'Symlink target is too long'; then
         echo "FAIL: an 8MiB symlink target was not refused" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -3524,19 +3524,19 @@ test_security_regression_large_request_bodies() {
     fi
 
     # A regular symlink still works.
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-lrb.crt" --key "${INCUS_CONF}/secreg-lrb.key" -X POST \
-        -H "Content-Type: application/octet-stream" -H "X-Incus-type: symlink" -H "X-Incus-write: overwrite" \
-        --data-binary "/etc/hostname" "https://${INCUS_ADDR}/1.0/storage-pools/${poolName}/volumes/custom/secreg-lrbvol/files?project=secreg-lrb&path=/link")"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-lrb.crt" --key "${HYPERVE_CONF}/secreg-lrb.key" -X POST \
+        -H "Content-Type: application/octet-stream" -H "X-HyperVE-type: symlink" -H "X-HyperVE-write: overwrite" \
+        --data-binary "/etc/hostname" "https://${HYPERVE_ADDR}/1.0/storage-pools/${poolName}/volumes/custom/secreg-lrbvol/files?project=secreg-lrb&path=/link")"
     if ! printf '%s\n' "${out}" | grep -q '"status_code":200'; then
         echo "FAIL: a short symlink target was refused" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    incus storage volume delete "${poolName}" secreg-lrbvol --project secreg-lrb
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-lrb.crt")"
-    rm -f "${INCUS_CONF}/secreg-lrb.crt" "${INCUS_CONF}/secreg-lrb.key"
-    incus project delete secreg-lrb
+    hyperve storage volume delete "${poolName}" secreg-lrbvol --project secreg-lrb
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-lrb.crt")"
+    rm -f "${HYPERVE_CONF}/secreg-lrb.crt" "${HYPERVE_CONF}/secreg-lrb.key"
+    hyperve project delete secreg-lrb
     rm -rf "${work}"
     secreg_assert_alive
 }
@@ -3544,45 +3544,45 @@ test_security_regression_large_request_bodies() {
 test_security_regression_push_migration() {
     ensure_import_testimage
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local poolName target out msg
 
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # GHSA-chhj-pwx6-9cx3: pull mode migration is refused in restricted projects
     # as the server would connect to a user-chosen URL, but push mode, where the
     # request carries the target operation URL and certificate, was not covered
     # for instances, snapshots or custom volumes.
-    incus project create secreg-push -c restricted=true -c restricted.snapshots=allow -c features.images=false -c features.storage.volumes=true
-    incus profile device add default root disk pool="${poolName}" path=/ --project secreg-push
-    incus init testimage secreg-pushi --project secreg-push
-    incus snapshot create secreg-pushi snap0 --project secreg-push
-    incus storage volume create "${poolName}" secreg-pushv --project secreg-push
+    hyperve project create secreg-push -c restricted=true -c restricted.snapshots=allow -c features.images=false -c features.storage.volumes=true
+    hyperve profile device add default root disk pool="${poolName}" path=/ --project secreg-push
+    hyperve init testimage secreg-pushi --project secreg-push
+    hyperve snapshot create secreg-pushi snap0 --project secreg-push
+    hyperve storage volume create "${poolName}" secreg-pushv --project secreg-push
     secreg_trust_restricted secreg-push secreg-push
 
     target='{"operation":"https://127.0.0.1:1/1.0/operations/secreg","certificate":"","secrets":{"control":"a","fs":"b"}}'
     msg="Restricted projects aren't allowed to use push mode migration"
 
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-push.crt" --key "${INCUS_CONF}/secreg-push.key" -X POST \
-        -d '{"migration":true,"instance_only":true,"target":'"${target}"'}' "https://${INCUS_ADDR}/1.0/instances/secreg-pushi?project=secreg-push")"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-push.crt" --key "${HYPERVE_CONF}/secreg-push.key" -X POST \
+        -d '{"migration":true,"instance_only":true,"target":'"${target}"'}' "https://${HYPERVE_ADDR}/1.0/instances/secreg-pushi?project=secreg-push")"
     if ! printf '%s\n' "${out}" | grep -qF "${msg}"; then
         echo "FAIL: a restricted project could push migrate an instance" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-push.crt" --key "${INCUS_CONF}/secreg-push.key" -X POST \
-        -d '{"migration":true,"target":'"${target}"'}' "https://${INCUS_ADDR}/1.0/instances/secreg-pushi/snapshots/snap0?project=secreg-push")"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-push.crt" --key "${HYPERVE_CONF}/secreg-push.key" -X POST \
+        -d '{"migration":true,"target":'"${target}"'}' "https://${HYPERVE_ADDR}/1.0/instances/secreg-pushi/snapshots/snap0?project=secreg-push")"
     if ! printf '%s\n' "${out}" | grep -qF "${msg}"; then
         echo "FAIL: a restricted project could push migrate a snapshot" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-push.crt" --key "${INCUS_CONF}/secreg-push.key" -X POST \
-        -d '{"name":"secreg-pushv","migration":true,"volume_only":true,"target":'"${target}"'}' "https://${INCUS_ADDR}/1.0/storage-pools/${poolName}/volumes/custom/secreg-pushv?project=secreg-push")"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-push.crt" --key "${HYPERVE_CONF}/secreg-push.key" -X POST \
+        -d '{"name":"secreg-pushv","migration":true,"volume_only":true,"target":'"${target}"'}' "https://${HYPERVE_ADDR}/1.0/storage-pools/${poolName}/volumes/custom/secreg-pushv?project=secreg-push")"
     if ! printf '%s\n' "${out}" | grep -qF "${msg}"; then
         echo "FAIL: a restricted project could push migrate a custom volume" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -3590,46 +3590,46 @@ test_security_regression_push_migration() {
     fi
 
     # restricted.migrations.servers allows push mode to the listed servers only.
-    incus project set secreg-push restricted.migrations.servers=127.0.0.2:1
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-push.crt" --key "${INCUS_CONF}/secreg-push.key" -X POST \
-        -d '{"migration":true,"instance_only":true,"target":'"${target}"'}' "https://${INCUS_ADDR}/1.0/instances/secreg-pushi?project=secreg-push")"
+    hyperve project set secreg-push restricted.migrations.servers=127.0.0.2:1
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-push.crt" --key "${HYPERVE_CONF}/secreg-push.key" -X POST \
+        -d '{"migration":true,"instance_only":true,"target":'"${target}"'}' "https://${HYPERVE_ADDR}/1.0/instances/secreg-pushi?project=secreg-push")"
     if ! printf '%s\n' "${out}" | grep -qF "Migration server"; then
         echo "FAIL: a restricted project could push migrate to an unlisted server" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    incus project set secreg-push restricted.migrations.servers=127.0.0.1:1
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-push.crt" --key "${INCUS_CONF}/secreg-push.key" -X POST \
-        -d '{"migration":true,"instance_only":true,"target":'"${target}"'}' "https://${INCUS_ADDR}/1.0/instances/secreg-pushi?project=secreg-push")"
+    hyperve project set secreg-push restricted.migrations.servers=127.0.0.1:1
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-push.crt" --key "${HYPERVE_CONF}/secreg-push.key" -X POST \
+        -d '{"migration":true,"instance_only":true,"target":'"${target}"'}' "https://${HYPERVE_ADDR}/1.0/instances/secreg-pushi?project=secreg-push")"
     if ! printf '%s\n' "${out}" | grep -q '"status_code":100'; then
         echo "FAIL: push migration to a listed server did not start an operation" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    curl -s --unix-socket "${INCUS_DIR}/unix.socket" "incus/1.0/operations/$(printf '%s\n' "${out}" | jq -r '.metadata.id')/wait" >/dev/null
-    incus project unset secreg-push restricted.migrations.servers
+    curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve/1.0/operations/$(printf '%s\n' "${out}" | jq -r '.metadata.id')/wait" >/dev/null
+    hyperve project unset secreg-push restricted.migrations.servers
 
     # Sanity: the same request in an unrestricted project is accepted as an
     # operation (which then fails to reach the closed port), so the refusals above
     # come from the restriction and not from the request shape.
-    incus project set secreg-push restricted=false
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-push.crt" --key "${INCUS_CONF}/secreg-push.key" -X POST \
-        -d '{"migration":true,"instance_only":true,"target":'"${target}"'}' "https://${INCUS_ADDR}/1.0/instances/secreg-pushi?project=secreg-push")"
+    hyperve project set secreg-push restricted=false
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-push.crt" --key "${HYPERVE_CONF}/secreg-push.key" -X POST \
+        -d '{"migration":true,"instance_only":true,"target":'"${target}"'}' "https://${HYPERVE_ADDR}/1.0/instances/secreg-pushi?project=secreg-push")"
     if ! printf '%s\n' "${out}" | grep -q '"status_code":100'; then
         echo "FAIL: push migration from an unrestricted project did not start an operation" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    curl -s --unix-socket "${INCUS_DIR}/unix.socket" "incus/1.0/operations/$(printf '%s\n' "${out}" | jq -r '.metadata.id')/wait" >/dev/null
+    curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve/1.0/operations/$(printf '%s\n' "${out}" | jq -r '.metadata.id')/wait" >/dev/null
 
-    incus storage volume delete "${poolName}" secreg-pushv --project secreg-push
-    incus delete secreg-pushi --project secreg-push
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-push.crt")"
-    rm -f "${INCUS_CONF}/secreg-push.crt" "${INCUS_CONF}/secreg-push.key"
-    incus project delete secreg-push
+    hyperve storage volume delete "${poolName}" secreg-pushv --project secreg-push
+    hyperve delete secreg-pushi --project secreg-push
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-push.crt")"
+    rm -f "${HYPERVE_CONF}/secreg-push.crt" "${HYPERVE_CONF}/secreg-push.key"
+    hyperve project delete secreg-push
     secreg_assert_alive
 }
 
@@ -3692,10 +3692,10 @@ test_security_regression_qemu_config_value() {
     # shellcheck disable=SC2039,3043
     local work poolName devPrefix
 
-    work="${INCUS_DIR}/secreg-qcv"
+    work="${HYPERVE_DIR}/secreg-qcv"
     rm -rf "${work}"
     mkdir -p "${work}"
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # A minimal VM image is enough: the device config is validated on attach,
     # well before QEMU is involved.
@@ -3703,9 +3703,9 @@ test_security_regression_qemu_config_value() {
     tar cf "${work}/meta.tar" -C "${work}" metadata.yaml
     qemu-img create -f qcow2 "${work}/rootfs.img" 16M >/dev/null 2>&1
 
-    incus image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-qcv < /dev/null
-    incus init secreg-qcv secreg-qcvvm --vm < /dev/null
-    incus storage volume create "${poolName}" secreg-qcvvol
+    hyperve image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-qcv < /dev/null
+    hyperve init secreg-qcv secreg-qcvvm --vm < /dev/null
+    hyperve storage volume create "${poolName}" secreg-qcvvol
 
     devPrefix='{"devices":{"shared":{"type":"disk","pool":"'"${poolName}"'","source":"secreg-qcvvol","path":'
 
@@ -3719,11 +3719,11 @@ test_security_regression_qemu_config_value() {
 
     # Sanity: the same device with a plain path is accepted, so the refusals
     # above come from the new check and not from the request shape.
-    secreg_incus query -X PATCH --data "${devPrefix}"'"/data"}}}' /1.0/instances/secreg-qcvvm
+    secreg_hyperve query -X PATCH --data "${devPrefix}"'"/data"}}}' /1.0/instances/secreg-qcvvm
 
-    incus delete -f secreg-qcvvm
-    incus storage volume delete "${poolName}" secreg-qcvvol
-    incus image delete secreg-qcv
+    hyperve delete -f secreg-qcvvm
+    hyperve storage volume delete "${poolName}" secreg-qcvvol
+    hyperve image delete secreg-qcv
     rm -rf "${work}"
     secreg_assert_alive
 }
@@ -3734,8 +3734,8 @@ test_security_regression_instance_volume_config() {
     # shellcheck disable=SC2039,3043
     local poolName work msg out err name
 
-    poolName=$(incus profile device get default root pool)
-    work="${INCUS_DIR}/secreg-ivc"
+    poolName=$(hyperve profile device get default root pool)
+    work="${HYPERVE_DIR}/secreg-ivc"
     rm -rf "${work}"
     mkdir -p "${work}"
     msg='"block.create_options" cannot be set in a restricted project'
@@ -3746,19 +3746,19 @@ test_security_regression_instance_volume_config() {
     # the storage driver unchecked, both from the root disk device's initial
     # values and from an instance backup's recorded volume configuration. The
     # restriction now covers the instance volume too.
-    incus project create secreg-ivc -c restricted=true -c features.images=false
+    hyperve project create secreg-ivc -c restricted=true -c features.images=false
 
     # Through the root disk device's initial values, which a project's own
     # profile may carry. The volume is created by the operation, so the refusal
     # surfaces there rather than on the request.
-    incus profile device add default root disk pool="${poolName}" path=/ initial.block.create_options="-L secregivc" --project secreg-ivc
-    secreg_expect_fail "${msg}" secreg_incus init --empty secreg-ivci --project secreg-ivc
-    incus profile device remove default root --project secreg-ivc
-    incus profile device add default root disk pool="${poolName}" path=/ --project secreg-ivc
+    hyperve profile device add default root disk pool="${poolName}" path=/ initial.block.create_options="-L secregivc" --project secreg-ivc
+    secreg_expect_fail "${msg}" secreg_hyperve init --empty secreg-ivci --project secreg-ivc
+    hyperve profile device remove default root --project secreg-ivc
+    hyperve profile device add default root disk pool="${poolName}" path=/ --project secreg-ivc
 
     # And through the same initial values set directly on a new instance.
-    out="$(secreg_incus query -X POST --data '{"name":"secreg-ivcj","source":{"type":"none"},"devices":{"root":{"type":"disk","path":"/","pool":"'"${poolName}"'","initial.block.create_options":"-L secregivc"}}}' "/1.0/instances?project=secreg-ivc")"
-    err="$(curl -s --unix-socket "${INCUS_DIR}/unix.socket" "incus/1.0/operations/$(printf '%s\n' "${out}" | jq -r '.id')/wait" | jq -r '.metadata.err')"
+    out="$(secreg_hyperve query -X POST --data '{"name":"secreg-ivcj","source":{"type":"none"},"devices":{"root":{"type":"disk","path":"/","pool":"'"${poolName}"'","initial.block.create_options":"-L secregivc"}}}' "/1.0/instances?project=secreg-ivc")"
+    err="$(curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve/1.0/operations/$(printf '%s\n' "${out}" | jq -r '.id')/wait" | jq -r '.metadata.err')"
     if ! printf '%s\n' "${err}" | grep -qF "${msg}"; then
         echo "FAIL: a restricted project set the option through a new instance's root disk" >&2
         printf '  got: %s\n' "${err}" >&2
@@ -3766,16 +3766,16 @@ test_security_regression_instance_volume_config() {
     fi
 
     for name in secreg-ivci secreg-ivcj; do
-        if incus info "${name}" --project secreg-ivc >/dev/null 2>&1; then
+        if hyperve info "${name}" --project secreg-ivc >/dev/null 2>&1; then
             echo "FAIL: the refused instance ${name} was still created" >&2
             false
         fi
     done
 
     # Through an instance backup's recorded root volume configuration.
-    incus init testimage secreg-ivcsrc
-    incus export secreg-ivcsrc "${work}/backup.tar.gz"
-    incus delete secreg-ivcsrc
+    hyperve init testimage secreg-ivcsrc
+    hyperve export secreg-ivcsrc "${work}/backup.tar.gz"
+    hyperve delete secreg-ivcsrc
 
     mkdir -p "${work}/x"
     tar xzf "${work}/backup.tar.gz" -C "${work}/x"
@@ -3795,10 +3795,10 @@ test_security_regression_instance_volume_config() {
 
     # Sanity: the unmodified backup imports into the same project, so the
     # refusal above is the option and not the import path.
-    secreg_incus import "${work}/backup.tar.gz" --project secreg-ivc
-    incus delete secreg-ivcsrc --project secreg-ivc
+    secreg_hyperve import "${work}/backup.tar.gz" --project secreg-ivc
+    hyperve delete secreg-ivcsrc --project secreg-ivc
 
-    incus project delete secreg-ivc
+    hyperve project delete secreg-ivc
     rm -rf "${work}"
     secreg_assert_alive
 }
@@ -3806,7 +3806,7 @@ test_security_regression_instance_volume_config() {
 test_security_regression_migration_message_size() {
     ensure_import_testimage
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local out opID control fs wsURL err
@@ -3824,11 +3824,11 @@ test_security_regression_migration_message_size() {
 
     # A push-mode receive: the daemon waits for the peer to connect with the
     # secrets it hands out, so the suite can act as that peer.
-    out="$(secreg_incus query -X POST --data "{\"name\":\"secreg-wsmig\",\"architecture\":\"$(uname -m)\",\"source\":{\"type\":\"migration\",\"mode\":\"push\"}}" /1.0/instances)"
+    out="$(secreg_hyperve query -X POST --data "{\"name\":\"secreg-wsmig\",\"architecture\":\"$(uname -m)\",\"source\":{\"type\":\"migration\",\"mode\":\"push\"}}" /1.0/instances)"
     opID="$(printf '%s\n' "${out}" | jq -r '.id')"
     control="$(printf '%s\n' "${out}" | jq -r '.metadata.control')"
     fs="$(printf '%s\n' "${out}" | jq -r '.metadata.fs')"
-    wsURL="wss://${INCUS_ADDR}/1.0/operations/${opID}/websocket"
+    wsURL="wss://${HYPERVE_ADDR}/1.0/operations/${opID}/websocket"
 
     if [ "${control}" = "null" ] || [ "${fs}" = "null" ]; then
         echo "FAIL: the push migration operation did not return its secrets" >&2
@@ -3838,32 +3838,32 @@ test_security_regression_migration_message_size() {
 
     # One message past the protocol maximum.
     secreg-ws/secreg-ws "${wsURL}" $((33 * 1024 * 1024)) "${control}" "${fs}" || true
-    err="$(curl -s --unix-socket "${INCUS_DIR}/unix.socket" "incus/1.0/operations/${opID}/wait" | jq -r '.metadata.err')"
+    err="$(curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve/1.0/operations/${opID}/wait" | jq -r '.metadata.err')"
     if ! printf '%s\n' "${err}" | grep -qF "exceeds the maximum size"; then
         echo "FAIL: an oversized migration message was not refused" >&2
         printf '  got: %s\n' "${err}" >&2
         false
     fi
 
-    incus delete -f secreg-wsmig 2>/dev/null || true
+    hyperve delete -f secreg-wsmig 2>/dev/null || true
 
     # Sanity: a small message gets past the bound and fails later in the
     # protocol, so the refusal above is the size and not the connection.
-    out="$(secreg_incus query -X POST --data "{\"name\":\"secreg-wsmig\",\"architecture\":\"$(uname -m)\",\"source\":{\"type\":\"migration\",\"mode\":\"push\"}}" /1.0/instances)"
+    out="$(secreg_hyperve query -X POST --data "{\"name\":\"secreg-wsmig\",\"architecture\":\"$(uname -m)\",\"source\":{\"type\":\"migration\",\"mode\":\"push\"}}" /1.0/instances)"
     opID="$(printf '%s\n' "${out}" | jq -r '.id')"
     control="$(printf '%s\n' "${out}" | jq -r '.metadata.control')"
     fs="$(printf '%s\n' "${out}" | jq -r '.metadata.fs')"
-    wsURL="wss://${INCUS_ADDR}/1.0/operations/${opID}/websocket"
+    wsURL="wss://${HYPERVE_ADDR}/1.0/operations/${opID}/websocket"
 
     secreg-ws/secreg-ws "${wsURL}" 16 "${control}" "${fs}" || true
-    err="$(curl -s --unix-socket "${INCUS_DIR}/unix.socket" "incus/1.0/operations/${opID}/wait" | jq -r '.metadata.err')"
+    err="$(curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve/1.0/operations/${opID}/wait" | jq -r '.metadata.err')"
     if printf '%s\n' "${err}" | grep -qF "exceeds the maximum size"; then
         echo "FAIL: a small migration message was refused as oversized" >&2
         printf '  got: %s\n' "${err}" >&2
         false
     fi
 
-    incus delete -f secreg-wsmig 2>/dev/null || true
+    hyperve delete -f secreg-wsmig 2>/dev/null || true
     rm -f secreg-ws/secreg-ws
     secreg_assert_alive
 }
@@ -3883,12 +3883,12 @@ secreg_tpm_check_nodes() {
     # shellcheck disable=SC2039,3043
     local index rawNode rmNode
 
-    index=$(sed -n 's|^New TPM device: /dev/tpm\([0-9]*\) .*|\1|p' "${INCUS_DIR}/logs/secreg-tpm/tpm.vtpm.log")
+    index=$(sed -n 's|^New TPM device: /dev/tpm\([0-9]*\) .*|\1|p' "${HYPERVE_DIR}/logs/secreg-tpm/tpm.vtpm.log")
     [ -n "${index}" ] || { echo "FAIL: swtpm did not report a TPM device"; return 1; }
     [ "${index}" = "$1" ] || { echo "FAIL: expected TPM index $1, swtpm reported ${index}"; return 1; }
 
-    rawNode=$(secreg_tpm_devnum "${INCUS_DIR}/devices/secreg-tpm/unix.vtpm.dev-tpm0")
-    rmNode=$(secreg_tpm_devnum "${INCUS_DIR}/devices/secreg-tpm/unix.vtpm.dev-tpmrm0")
+    rawNode=$(secreg_tpm_devnum "${HYPERVE_DIR}/devices/secreg-tpm/unix.vtpm.dev-tpm0")
+    rmNode=$(secreg_tpm_devnum "${HYPERVE_DIR}/devices/secreg-tpm/unix.vtpm.dev-tpmrm0")
 
     if [ "${rawNode}" != "$(cat "/sys/class/tpm/tpm${index}/dev")" ]; then
         echo "FAIL: raw TPM node ${rawNode} does not match tpm${index}"
@@ -3925,18 +3925,18 @@ test_security_regression_tpm_device_numbers() {
     # shellcheck disable=SC2039,3043
     local work pids i
 
-    work="${INCUS_DIR}/secreg-tpm"
+    work="${HYPERVE_DIR}/secreg-tpm"
     rm -rf "${work}"
     mkdir -p "${work}"
 
     ensure_import_testimage
-    incus init testimage secreg-tpm
-    incus config device add secreg-tpm vtpm tpm path=/dev/tpm0 pathrm=/dev/tpmrm0
+    hyperve init testimage secreg-tpm
+    hyperve config device add secreg-tpm vtpm tpm path=/dev/tpm0 pathrm=/dev/tpmrm0
 
     # Index 0 uses the legacy misc device numbers for the raw node.
-    incus start secreg-tpm
+    hyperve start secreg-tpm
     secreg_tpm_check_nodes 0
-    incus stop -f secreg-tpm
+    hyperve stop -f secreg-tpm
 
     # Occupy indices 0 to 243 with bare proxies standing in for other TPMs.
     pids=""
@@ -3952,9 +3952,9 @@ test_security_regression_tpm_device_numbers() {
     done
 
     # The instance now gets index 244 and must not be handed tpmrm0.
-    incus start secreg-tpm
+    hyperve start secreg-tpm
     secreg_tpm_check_nodes 244
-    incus delete -f secreg-tpm
+    hyperve delete -f secreg-tpm
 
     # shellcheck disable=SC2086
     kill ${pids}
@@ -3976,38 +3976,38 @@ test_security_regression_bridged_nic_routes() {
     # restrictions, so a restricted project could point any prefix on the host
     # at one of its instances. They must now fall within the subnets the
     # project lists for that network in restricted.networks.subnets.
-    incus network create "${brName}" ipv4.address=10.239.47.1/24 ipv4.nat=false ipv4.routes=10.239.48.0/24 ipv6.address=fd42:4a7:239::1/64 ipv6.nat=false ipv6.routes=fd42:4a7:240::/64
-    incus project create secreg-rt -c restricted=true -c features.images=false -c restricted.networks.access="${brName}"
-    incus profile device add default root disk pool="$(incus profile device get default root pool)" path=/ --project secreg-rt
-    incus init --empty secreg-rt1 --project secreg-rt
+    hyperve network create "${brName}" ipv4.address=10.239.47.1/24 ipv4.nat=false ipv4.routes=10.239.48.0/24 ipv6.address=fd42:4a7:239::1/64 ipv6.nat=false ipv6.routes=fd42:4a7:240::/64
+    hyperve project create secreg-rt -c restricted=true -c features.images=false -c restricted.networks.access="${brName}"
+    hyperve profile device add default root disk pool="$(hyperve profile device get default root pool)" path=/ --project secreg-rt
+    hyperve init --empty secreg-rt1 --project secreg-rt
 
     # Without any subnet listed for the network, no host-side route is allowed.
     for key in ipv4.routes=198.51.100.0/24 ipv6.routes=2001:db8:1::/64 ipv4.routes.external=198.51.100.0/24 ipv6.routes.external=2001:db8:1::/64; do
-        secreg_expect_fail "${msg}" incus config device add secreg-rt1 eth0 nic network="${brName}" "${key}" --project secreg-rt
+        secreg_expect_fail "${msg}" hyperve config device add secreg-rt1 eth0 nic network="${brName}" "${key}" --project secreg-rt
     done
 
     # A new instance can't carry such a route either.
-    secreg_expect_fail "${msg}" incus init --empty secreg-rt2 --project secreg-rt --network "${brName}" -d eth0,ipv4.routes=198.51.100.0/24
+    secreg_expect_fail "${msg}" hyperve init --empty secreg-rt2 --project secreg-rt --network "${brName}" -d eth0,ipv4.routes=198.51.100.0/24
 
     # With subnets listed, routes within them are accepted and others still refused.
-    incus project set secreg-rt restricted.networks.subnets="${brName}:10.239.48.0/24,${brName}:fd42:4a7:240::/64"
-    secreg_expect_fail "${msg}" incus config device add secreg-rt1 eth0 nic network="${brName}" ipv4.routes=10.239.48.0/25,198.51.100.0/24 --project secreg-rt
-    secreg_expect_fail "${msg}" incus config device add secreg-rt1 eth0 nic network="${brName}" ipv6.routes=fd42:4a7:241::/64 --project secreg-rt
-    incus config device add secreg-rt1 eth0 nic network="${brName}" ipv4.routes=10.239.48.0/25 ipv6.routes=fd42:4a7:240::/72 --project secreg-rt
+    hyperve project set secreg-rt restricted.networks.subnets="${brName}:10.239.48.0/24,${brName}:fd42:4a7:240::/64"
+    secreg_expect_fail "${msg}" hyperve config device add secreg-rt1 eth0 nic network="${brName}" ipv4.routes=10.239.48.0/25,198.51.100.0/24 --project secreg-rt
+    secreg_expect_fail "${msg}" hyperve config device add secreg-rt1 eth0 nic network="${brName}" ipv6.routes=fd42:4a7:241::/64 --project secreg-rt
+    hyperve config device add secreg-rt1 eth0 nic network="${brName}" ipv4.routes=10.239.48.0/25 ipv6.routes=fd42:4a7:240::/72 --project secreg-rt
 
     # An existing device can't be moved outside of them.
-    secreg_expect_fail "${msg}" incus config device set secreg-rt1 eth0 ipv4.routes=198.51.100.0/24 --project secreg-rt
+    secreg_expect_fail "${msg}" hyperve config device set secreg-rt1 eth0 ipv4.routes=198.51.100.0/24 --project secreg-rt
 
-    incus delete secreg-rt1 --project secreg-rt
-    incus project delete secreg-rt
-    incus network delete "${brName}"
+    hyperve delete secreg-rt1 --project secreg-rt
+    hyperve project delete secreg-rt
+    hyperve network delete "${brName}"
 }
 
 test_security_regression_volume_snapshot_names() {
     # shellcheck disable=SC2039,3043
     local pool out opID control fs wsURL err name
 
-    pool="$(incus profile device get default root pool)"
+    pool="$(hyperve profile device get default root pool)"
 
     # GHSA-hfwr-h8hx-pw2g: the snapshot names of a custom volume received
     # through migration come from the source and were used as path segments
@@ -4023,11 +4023,11 @@ test_security_regression_volume_snapshot_names() {
     # is a sanity check: a valid one gets past the validation and fails later in
     # the protocol, so the refusal of the first is the name itself.
     for name in ../secreg-escape snap0; do
-        out="$(secreg_incus query -X POST --data "{\"name\":\"secreg-snapvol\",\"type\":\"custom\",\"content_type\":\"filesystem\",\"source\":{\"type\":\"migration\",\"mode\":\"push\"}}" "/1.0/storage-pools/${pool}/volumes/custom")"
+        out="$(secreg_hyperve query -X POST --data "{\"name\":\"secreg-snapvol\",\"type\":\"custom\",\"content_type\":\"filesystem\",\"source\":{\"type\":\"migration\",\"mode\":\"push\"}}" "/1.0/storage-pools/${pool}/volumes/custom")"
         opID="$(printf '%s\n' "${out}" | jq -r '.id')"
         control="$(printf '%s\n' "${out}" | jq -r '.metadata.control')"
         fs="$(printf '%s\n' "${out}" | jq -r '.metadata.fs')"
-        wsURL="wss://${INCUS_ADDR}/1.0/operations/${opID}/websocket"
+        wsURL="wss://${HYPERVE_ADDR}/1.0/operations/${opID}/websocket"
 
         if [ "${control}" = "null" ] || [ "${fs}" = "null" ]; then
             echo "FAIL: the push migration operation did not return its secrets" >&2
@@ -4036,8 +4036,8 @@ test_security_regression_volume_snapshot_names() {
         fi
 
         secreg-ws/secreg-ws "${wsURL}" "offer=${name}" "${control}" "${fs}" || true
-        err="$(curl -s --unix-socket "${INCUS_DIR}/unix.socket" "incus/1.0/operations/${opID}/wait" | jq -r '.metadata.err')"
-        incus storage volume delete "${pool}" secreg-snapvol 2>/dev/null || true
+        err="$(curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve/1.0/operations/${opID}/wait" | jq -r '.metadata.err')"
+        hyperve storage volume delete "${pool}" secreg-snapvol 2>/dev/null || true
 
         if [ "${name}" = "snap0" ]; then
             if printf '%s\n' "${err}" | grep -qF "Invalid snapshot name"; then
@@ -4069,12 +4069,12 @@ test_security_regression_metrics_labels() {
     # GHSA-25w7-6vhq-9xqg: label values such as interface names and mount points
     # are controlled by the guest and were written as is, letting a guest inject
     # labels or break the whole metrics output. They must now be escaped.
-    incus launch testimage secreg-met < /dev/null
-    incus exec secreg-met -- ip link set eth0 down
-    secreg_incus exec secreg-met -- ip link set eth0 name 'x",a="b'
+    hyperve launch testimage secreg-met < /dev/null
+    hyperve exec secreg-met -- ip link set eth0 down
+    secreg_hyperve exec secreg-met -- ip link set eth0 name 'x",a="b'
 
-    out="$(incus query "/1.0/metrics?project=default")"
-    incus delete -f secreg-met
+    out="$(hyperve query "/1.0/metrics?project=default")"
+    hyperve delete -f secreg-met
 
     if printf '%s\n' "${out}" | grep -qF 'device="x",a="b"'; then
         echo "FAIL: an interface name injected a label into the metrics" >&2
@@ -4083,7 +4083,7 @@ test_security_regression_metrics_labels() {
 
     if ! printf '%s\n' "${out}" | grep -qF 'device="x\",a=\"b",name="secreg-met"'; then
         echo "FAIL: the interface name is missing from the metrics or isn't escaped" >&2
-        printf '%s\n' "${out}" | grep -F 'secreg-met' | grep -F 'incus_network_receive_bytes_total' >&2 || true
+        printf '%s\n' "${out}" | grep -F 'secreg-met' | grep -F 'hyperve_network_receive_bytes_total' >&2 || true
         false
     fi
 }
@@ -4091,13 +4091,13 @@ test_security_regression_metrics_labels() {
 test_security_regression_restricted_snapshots() {
     ensure_import_testimage
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local msg work
 
     msg="doesn't allow for snapshot creation"
-    work="${INCUS_DIR}/secreg-snap"
+    work="${HYPERVE_DIR}/secreg-snap"
     rm -rf "${work}"
     mkdir -p "${work}"
 
@@ -4106,31 +4106,31 @@ test_security_regression_restricted_snapshots() {
     # instance with snapshots into the project still created them.
     # The source carries its own root disk and no profile, so nothing else in
     # the restricted project gets in the way.
-    incus project create secreg-snap -c restricted=true -c restricted.snapshots=block
-    incus init testimage secreg-snapsrc --no-profiles -s "$(incus profile device get default root pool)" < /dev/null
-    incus snapshot create secreg-snapsrc snap0
-    incus export secreg-snapsrc "${work}/full.tar.gz"
-    incus export secreg-snapsrc "${work}/only.tar.gz" --instance-only
+    hyperve project create secreg-snap -c restricted=true -c restricted.snapshots=block
+    hyperve init testimage secreg-snapsrc --no-profiles -s "$(hyperve profile device get default root pool)" < /dev/null
+    hyperve snapshot create secreg-snapsrc snap0
+    hyperve export secreg-snapsrc "${work}/full.tar.gz"
+    hyperve export secreg-snapsrc "${work}/only.tar.gz" --instance-only
 
     # A restricted project can only be the target of a migration in relay mode.
-    secreg_expect_fail "${msg}" incus copy secreg-snapsrc secreg-snap1 --target-project secreg-snap
-    secreg_expect_fail "${msg}" incus copy secreg-snapsrc localhost:secreg-snap2 --target-project secreg-snap --mode relay
-    secreg_expect_fail "${msg}" incus import "${work}/full.tar.gz" secreg-snap3 --project secreg-snap
+    secreg_expect_fail "${msg}" hyperve copy secreg-snapsrc secreg-snap1 --target-project secreg-snap
+    secreg_expect_fail "${msg}" hyperve copy secreg-snapsrc localhost:secreg-snap2 --target-project secreg-snap --mode relay
+    secreg_expect_fail "${msg}" hyperve import "${work}/full.tar.gz" secreg-snap3 --project secreg-snap
 
-    if [ -n "$(incus list --project secreg-snap --format csv --columns n)" ]; then
+    if [ -n "$(hyperve list --project secreg-snap --format csv --columns n)" ]; then
         echo "FAIL: a refused instance was left behind in the restricted project" >&2
-        incus list --project secreg-snap >&2
+        hyperve list --project secreg-snap >&2
         false
     fi
 
     # Sanity: the same three work without the snapshots.
-    incus copy secreg-snapsrc secreg-snap1 --target-project secreg-snap --instance-only
-    incus copy secreg-snapsrc localhost:secreg-snap2 --target-project secreg-snap --instance-only --mode relay
-    incus import "${work}/only.tar.gz" secreg-snap3 --project secreg-snap
+    hyperve copy secreg-snapsrc secreg-snap1 --target-project secreg-snap --instance-only
+    hyperve copy secreg-snapsrc localhost:secreg-snap2 --target-project secreg-snap --instance-only --mode relay
+    hyperve import "${work}/only.tar.gz" secreg-snap3 --project secreg-snap
 
-    incus delete secreg-snap1 secreg-snap2 secreg-snap3 --project secreg-snap
-    incus delete secreg-snapsrc
-    incus project delete secreg-snap
+    hyperve delete secreg-snap1 secreg-snap2 secreg-snap3 --project secreg-snap
+    hyperve delete secreg-snapsrc
+    hyperve project delete secreg-snap
     rm -rf "${work}"
 }
 
@@ -4144,7 +4144,7 @@ test_security_regression_block_file_symlink() {
     # shellcheck disable=SC2039,3043
     local work out
 
-    work="${INCUS_DIR}/secreg-blk"
+    work="${HYPERVE_DIR}/secreg-blk"
     rm -rf "${work}"
     mkdir -p "${work}/backup"
 
@@ -4153,7 +4153,7 @@ test_security_regression_block_file_symlink() {
     # it first and could replace it with a symlink, through which the block data
     # was then written to a host path of the image's or backup's choosing. The
     # VMs are only created, never started, so a tiny empty disk is enough.
-    incus storage create secreg-blk dir
+    hyperve storage create secreg-blk dir
     printf 'secreg\n' > "${work}/victim"
     printf 'architecture: %s\ncreation_date: 1700000000\nproperties:\n  description: secreg-f886\n  os: secreg\n' "$(uname -m)" > "${work}/metadata.yaml"
     qemu-img create -f qcow2 "${work}/rootfs.img" 16M >/dev/null 2>&1
@@ -4161,10 +4161,10 @@ test_security_regression_block_file_symlink() {
     # An image shipping root.img as a symlink.
     ln -s "${work}/victim" "${work}/root.img"
     tar cf "${work}/evil-meta.tar" -C "${work}" metadata.yaml root.img
-    incus image import "${work}/evil-meta.tar" "${work}/rootfs.img" --alias secreg-blk-evil < /dev/null
-    out="$(incus init secreg-blk-evil secreg-blkvm --vm -s secreg-blk -d root,size=16MiB < /dev/null 2>&1 || true)"
-    incus delete -f secreg-blkvm 2>/dev/null || true
-    incus image delete secreg-blk-evil
+    hyperve image import "${work}/evil-meta.tar" "${work}/rootfs.img" --alias secreg-blk-evil < /dev/null
+    out="$(hyperve init secreg-blk-evil secreg-blkvm --vm -s secreg-blk -d root,size=16MiB < /dev/null 2>&1 || true)"
+    hyperve delete -f secreg-blkvm 2>/dev/null || true
+    hyperve image delete secreg-blk-evil
 
     if ! printf '%s\n' "${out}" | grep -qF "isn't a regular file"; then
         echo "FAIL: an image replacing the VM block file with a symlink was not rejected" >&2
@@ -4174,17 +4174,17 @@ test_security_regression_block_file_symlink() {
 
     # A backup doing the same.
     tar cf "${work}/meta.tar" -C "${work}" metadata.yaml
-    incus image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-blk < /dev/null
-    incus init secreg-blk secreg-blkvm --vm -s secreg-blk -d root,size=16MiB < /dev/null
-    incus export secreg-blkvm "${work}/backup.tar" --instance-only --compression none
-    incus delete secreg-blkvm
-    incus image delete secreg-blk
+    hyperve image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-blk < /dev/null
+    hyperve init secreg-blk secreg-blkvm --vm -s secreg-blk -d root,size=16MiB < /dev/null
+    hyperve export secreg-blkvm "${work}/backup.tar" --instance-only --compression none
+    hyperve delete secreg-blkvm
+    hyperve image delete secreg-blk
 
     tar xf "${work}/backup.tar" -C "${work}/backup"
     ln -s "${work}/victim" "${work}/backup/backup/virtual-machine/root.img"
     tar cf "${work}/evil-backup.tar" -C "${work}/backup" backup
-    out="$(incus import "${work}/evil-backup.tar" secreg-blkvm 2>&1 || true)"
-    incus delete -f secreg-blkvm 2>/dev/null || true
+    out="$(hyperve import "${work}/evil-backup.tar" secreg-blkvm 2>&1 || true)"
+    hyperve delete -f secreg-blkvm 2>/dev/null || true
 
     if ! printf '%s\n' "${out}" | grep -qF "isn't a regular file"; then
         echo "FAIL: a backup replacing the VM block file with a symlink was not rejected" >&2
@@ -4198,7 +4198,7 @@ test_security_regression_block_file_symlink() {
         false
     fi
 
-    incus storage delete secreg-blk
+    hyperve storage delete secreg-blk
     rm -rf "${work}"
     secreg_assert_alive
 }
@@ -4213,13 +4213,13 @@ test_security_regression_device_cgroup() {
     # an unprivileged one could open any device node that made its way into its
     # root filesystem, for example through an image or a backup. The node here
     # is /dev/kmsg, which isn't part of the devices a container is allowed.
-    incus launch testimage secreg-dev < /dev/null
-    mknod -m 0666 "${INCUS_DIR}/containers/secreg-dev/rootfs/secreg-kmsg" c 1 11
-    out="$(incus exec secreg-dev -- sh -c ': > /secreg-kmsg' 2>&1 || true)"
+    hyperve launch testimage secreg-dev < /dev/null
+    mknod -m 0666 "${HYPERVE_DIR}/containers/secreg-dev/rootfs/secreg-kmsg" c 1 11
+    out="$(hyperve exec secreg-dev -- sh -c ': > /secreg-kmsg' 2>&1 || true)"
 
     # Sanity: the devices a container is allowed still work.
-    incus exec secreg-dev -- sh -c ': > /dev/null'
-    incus delete -f secreg-dev
+    hyperve exec secreg-dev -- sh -c ': > /dev/null'
+    hyperve delete -f secreg-dev
 
     if ! printf '%s\n' "${out}" | grep -qF "Operation not permitted"; then
         echo "FAIL: an unprivileged container could open a device node outside of its allowed devices" >&2
@@ -4237,32 +4237,32 @@ secreg_a01_cert_status() {
     path="${2}"
     shift 2
 
-    curl -k -s -o /dev/null -w '%{http_code}' --cert "${INCUS_CONF}/${cert}.crt" --key "${INCUS_CONF}/${cert}.key" "$@" "https://${INCUS_ADDR}${path}"
+    curl -k -s -o /dev/null -w '%{http_code}' --cert "${HYPERVE_CONF}/${cert}.crt" --key "${HYPERVE_CONF}/${cert}.key" "$@" "https://${HYPERVE_ADDR}${path}"
 }
 
 # secreg_a01_bearer_auth TOKEN
 # Prints how the daemon classifies a request carrying TOKEN as its bearer token.
 secreg_a01_bearer_auth() {
-    curl -k -s -H "Authorization: Bearer ${1}" "https://${INCUS_ADDR}/1.0" | jq -r '.metadata.auth'
+    curl -k -s -H "Authorization: Bearer ${1}" "https://${HYPERVE_ADDR}/1.0" | jq -r '.metadata.auth'
 }
 
 test_security_regression_cert_project_rewrite() {
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local fp projects status
 
-    incus project create secreg-cpa
-    incus project create secreg-cpb
+    hyperve project create secreg-cpa
+    hyperve project create secreg-cpb
     secreg_trust_restricted secreg-cpr secreg-cpa
-    fp="$(cert_fingerprint "${INCUS_CONF}/secreg-cpr.crt")"
+    fp="$(cert_fingerprint "${HYPERVE_CONF}/secreg-cpr.crt")"
 
     # GHSA pending: a restricted client updating its own trust entry could
     # replace the list of projects it is confined to, as long as the new list
     # was as long as the old one, and so move itself into any project.
     secreg_a01_cert_status secreg-cpr "/1.0/certificates/${fp}" -X PATCH -d '{"projects":["secreg-cpb"]}' > /dev/null
-    projects="$(curl -k -s --unix-socket "${INCUS_DIR}/unix.socket" "incus/1.0/certificates/${fp}" | jq -r '.metadata.projects | join(",")')"
+    projects="$(curl -k -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve/1.0/certificates/${fp}" | jq -r '.metadata.projects | join(",")')"
     if [ "${projects}" != "secreg-cpa" ]; then
         echo "FAIL: a restricted client changed its own project list to ${projects}" >&2
         false
@@ -4281,23 +4281,23 @@ test_security_regression_cert_project_rewrite() {
         false
     fi
 
-    incus config trust remove "${fp}"
-    rm -f "${INCUS_CONF}/secreg-cpr.crt" "${INCUS_CONF}/secreg-cpr.key"
-    incus project delete secreg-cpb
-    incus project delete secreg-cpa
+    hyperve config trust remove "${fp}"
+    rm -f "${HYPERVE_CONF}/secreg-cpr.crt" "${HYPERVE_CONF}/secreg-cpr.key"
+    hyperve project delete secreg-cpb
+    hyperve project delete secreg-cpa
 }
 
 test_security_regression_cert_deleted_project() {
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local fp status
 
-    incus project create secreg-cdp
-    incus project create secreg-cdk
+    hyperve project create secreg-cdp
+    hyperve project create secreg-cdk
     secreg_trust_restricted secreg-cdr secreg-cdp,secreg-cdk
-    fp="$(cert_fingerprint "${INCUS_CONF}/secreg-cdr.crt")"
+    fp="$(cert_fingerprint "${HYPERVE_CONF}/secreg-cdr.crt")"
 
     status="$(secreg_a01_cert_status secreg-cdr "/1.0/projects/secreg-cdp")"
     if [ "${status}" != "200" ]; then
@@ -4308,8 +4308,8 @@ test_security_regression_cert_deleted_project() {
     # GHSA pending: deleting a project left its name in the daemon's view of
     # the certificates confined to it, so a new project created under the same
     # name was open to the clients of the old one.
-    incus project delete secreg-cdp
-    incus project create secreg-cdp
+    hyperve project delete secreg-cdp
+    hyperve project create secreg-cdp
 
     status="$(secreg_a01_cert_status secreg-cdr "/1.0/projects/secreg-cdp")"
     if [ "${status}" != "403" ]; then
@@ -4325,8 +4325,8 @@ test_security_regression_cert_deleted_project() {
     fi
 
     # The same goes for a renamed project.
-    incus project rename secreg-cdk secreg-cdn
-    incus project create secreg-cdk
+    hyperve project rename secreg-cdk secreg-cdn
+    hyperve project create secreg-cdk
 
     status="$(secreg_a01_cert_status secreg-cdr "/1.0/projects/secreg-cdk")"
     if [ "${status}" != "403" ]; then
@@ -4340,28 +4340,28 @@ test_security_regression_cert_deleted_project() {
         false
     fi
 
-    incus config trust remove "${fp}"
-    rm -f "${INCUS_CONF}/secreg-cdr.crt" "${INCUS_CONF}/secreg-cdr.key"
-    incus project delete secreg-cdk
-    incus project delete secreg-cdn
-    incus project delete secreg-cdp
+    hyperve config trust remove "${fp}"
+    rm -f "${HYPERVE_CONF}/secreg-cdr.crt" "${HYPERVE_CONF}/secreg-cdr.key"
+    hyperve project delete secreg-cdk
+    hyperve project delete secreg-cdn
+    hyperve project delete secreg-cdp
 }
 
 test_security_regression_oidc_token_binding() {
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local access auth
 
     spawn_oidc
-    incus config set "oidc.issuer=http://127.0.0.1:$(cat "${TEST_DIR}/oidc.port")/"
-    incus config set "oidc.client.id=device"
+    hyperve config set "oidc.issuer=http://127.0.0.1:$(cat "${TEST_DIR}/oidc.port")/"
+    hyperve config set "oidc.client.id=device"
     set_oidc secreg-oidc-user
 
-    BROWSER=curl incus remote add --accept-certificate secreg-oidc "${INCUS_ADDR}" --auth-type oidc
-    [ "$(incus info secreg-oidc: | grep ^auth_user_name | sed "s/.*: //g")" = "secreg-oidc-user" ]
-    access="$(jq -r '.access_token' "${INCUS_CONF}/oidctokens/secreg-oidc.json")"
+    BROWSER=curl hyperve remote add --accept-certificate secreg-oidc "${HYPERVE_ADDR}" --auth-type oidc
+    [ "$(hyperve info secreg-oidc: | grep ^auth_user_name | sed "s/.*: //g")" = "secreg-oidc-user" ]
+    access="$(jq -r '.access_token' "${HYPERVE_CONF}/oidctokens/secreg-oidc.json")"
 
     # The access token issued for our client authenticates.
     auth="$(secreg_a01_bearer_auth "${access}")"
@@ -4372,17 +4372,17 @@ test_security_regression_oidc_token_binding() {
 
     # GHSA pending: without oidc.audience, any access token signed by the
     # issuer was accepted, including those issued to other clients.
-    incus config set "oidc.client.id=device-opaque"
+    hyperve config set "oidc.client.id=device-opaque"
     auth="$(secreg_a01_bearer_auth "${access}")"
     if [ "${auth}" = "trusted" ]; then
         echo "FAIL: an access token issued to another client of the same issuer was accepted" >&2
         false
     fi
 
-    incus remote remove secreg-oidc
+    hyperve remote remove secreg-oidc
     kill_oidc
-    incus config unset oidc.issuer
-    incus config unset oidc.client.id
+    hyperve config unset oidc.issuer
+    hyperve config unset oidc.client.id
 }
 
 test_security_regression_volume_content_type() {
@@ -4391,18 +4391,18 @@ test_security_regression_volume_content_type() {
     # shellcheck disable=SC2039,3043
     local poolName out
 
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # GHSA pending: the file, SFTP and NBD endpoints of a custom volume didn't
     # check the volume's content type, and a refresh could turn a block volume
     # into a filesystem one. Either way the volume's own block file ended up
     # treated as content, so a later use of the volume as a disk went through
     # whatever had replaced it.
-    incus storage volume create "${poolName}" secreg-ctblk --type=block size=8MiB
-    incus storage volume create "${poolName}" secreg-ctfs
+    hyperve storage volume create "${poolName}" secreg-ctblk --type=block size=8MiB
+    hyperve storage volume create "${poolName}" secreg-ctfs
 
     # File access to a block volume.
-    out="$(secreg_incus query "/1.0/storage-pools/${poolName}/volumes/custom/secreg-ctblk/files?path=/" 2>&1 || true)"
+    out="$(secreg_hyperve query "/1.0/storage-pools/${poolName}/volumes/custom/secreg-ctblk/files?path=/" 2>&1 || true)"
     if ! printf '%s\n' "${out}" | grep -qF "Only filesystem volumes support file access"; then
         echo "FAIL: file access to a block custom volume was not refused" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -4410,24 +4410,24 @@ test_security_regression_volume_content_type() {
     fi
 
     # Filesystem volumes keep working.
-    printf 'secreg\n' | incus storage volume file push - "${poolName}" secreg-ctfs/marker
-    [ "$(incus storage volume file pull "${poolName}" secreg-ctfs/marker -)" = "secreg" ]
+    printf 'secreg\n' | hyperve storage volume file push - "${poolName}" secreg-ctfs/marker
+    [ "$(hyperve storage volume file pull "${poolName}" secreg-ctfs/marker -)" = "secreg" ]
 
     # Refresh of a block volume from a filesystem one.
-    out="$(incus storage volume copy "${poolName}/secreg-ctfs" "${poolName}/secreg-ctblk" --refresh 2>&1 || true)"
+    out="$(hyperve storage volume copy "${poolName}/secreg-ctfs" "${poolName}/secreg-ctblk" --refresh 2>&1 || true)"
     if ! printf '%s\n' "${out}" | grep -qF "cannot be refreshed from a volume of content type"; then
         echo "FAIL: a block custom volume was refreshed from a filesystem volume" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    if [ "$(incus storage volume get "${poolName}" secreg-ctblk --property content_type)" != "block" ]; then
+    if [ "$(hyperve storage volume get "${poolName}" secreg-ctblk --property content_type)" != "block" ]; then
         echo "FAIL: the refresh target is no longer a block volume" >&2
         false
     fi
 
-    incus storage volume delete "${poolName}" secreg-ctblk
-    incus storage volume delete "${poolName}" secreg-ctfs
+    hyperve storage volume delete "${poolName}" secreg-ctblk
+    hyperve storage volume delete "${poolName}" secreg-ctfs
     secreg_assert_alive
 }
 
@@ -4437,7 +4437,7 @@ test_security_regression_split_image_rootfs() {
     # shellcheck disable=SC2039,3043
     local work out
 
-    work="${INCUS_DIR}/secreg-sir"
+    work="${HYPERVE_DIR}/secreg-sir"
     rm -rf "${work}"
     mkdir -p "${work}/meta/rootfs" "${work}/root/bin" "${work}/victim"
 
@@ -4451,10 +4451,10 @@ test_security_regression_split_image_rootfs() {
     printf 'secreg\n' > "${work}/root/bin/planted"
     tar cf "${work}/rootfs.tar" -C "${work}/root" bin/planted
 
-    incus image import "${work}/meta.tar" "${work}/rootfs.tar" --alias secreg-sir
-    out="$(incus init secreg-sir secreg-sirc 2>&1 || true)"
-    incus delete -f secreg-sirc 2>/dev/null || true
-    incus image delete secreg-sir
+    hyperve image import "${work}/meta.tar" "${work}/rootfs.tar" --alias secreg-sir
+    out="$(hyperve init secreg-sir secreg-sirc 2>&1 || true)"
+    hyperve delete -f secreg-sirc 2>/dev/null || true
+    hyperve image delete secreg-sir
 
     if [ -e "${work}/victim/bin/planted" ]; then
         echo "FAIL: the root filesystem of a split image was unpacked through a symlink" >&2
@@ -4479,22 +4479,22 @@ test_security_regression_device_paths() {
     # shellcheck disable=SC2039,3043
     local poolName
 
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # GHSA pending: device paths inside the instance could hold ".." components,
     # placing the mount point or device node outside of the instance's root.
-    incus init testimage secreg-dp
-    incus storage volume create "${poolName}" secreg-dpvol
+    hyperve init testimage secreg-dp
+    hyperve storage volume create "${poolName}" secreg-dpvol
 
     secreg_expect_fail 'Path may not contain ".." components' \
-        incus config device add secreg-dp data disk pool="${poolName}" source=secreg-dpvol path=mnt/../../../../secreg-escape
+        hyperve config device add secreg-dp data disk pool="${poolName}" source=secreg-dpvol path=mnt/../../../../secreg-escape
 
     # Plain paths still work.
-    incus config device add secreg-dp data disk pool="${poolName}" source=secreg-dpvol path=/mnt/data
-    incus config device remove secreg-dp data
+    hyperve config device add secreg-dp data disk pool="${poolName}" source=secreg-dpvol path=/mnt/data
+    hyperve config device remove secreg-dp data
 
-    incus delete -f secreg-dp
-    incus storage volume delete "${poolName}" secreg-dpvol
+    hyperve delete -f secreg-dp
+    hyperve storage volume delete "${poolName}" secreg-dpvol
     secreg_assert_alive
 }
 
@@ -4504,26 +4504,26 @@ test_security_regression_restricted_idmap_root() {
     # shellcheck disable=SC2039,3043
     local poolName
 
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # GHSA pending: restricted.idmap.uid/gid limit which host IDs raw.idmap may
     # use but not what they map to, so an allowed host user could be mapped onto
     # the container's root and own the instance's files on the host.
-    incus project create secreg-dpr -c restricted=true -c features.images=false \
+    hyperve project create secreg-dpr -c restricted=true -c features.images=false \
         -c restricted.idmap.uid=1000 -c restricted.idmap.gid=1000
-    incus profile device add default root disk path=/ pool="${poolName}" --project secreg-dpr
-    incus init testimage secreg-dpc --project secreg-dpr
+    hyperve profile device add default root disk path=/ pool="${poolName}" --project secreg-dpr
+    hyperve init testimage secreg-dpc --project secreg-dpr
 
     secreg_expect_fail 'Use of low-level "raw.idmap" element' \
-        incus config set secreg-dpc raw.idmap "uid 1000 0" --project secreg-dpr
+        hyperve config set secreg-dpc raw.idmap "uid 1000 0" --project secreg-dpr
     secreg_expect_fail 'Use of low-level "raw.idmap" element' \
-        incus config set secreg-dpc raw.idmap "gid 1000 0" --project secreg-dpr
+        hyperve config set secreg-dpc raw.idmap "gid 1000 0" --project secreg-dpr
 
     # Mapping onto an unprivileged ID is still allowed.
-    incus config set secreg-dpc raw.idmap "uid 1000 1000" --project secreg-dpr
+    hyperve config set secreg-dpc raw.idmap "uid 1000 1000" --project secreg-dpr
 
-    incus delete -f secreg-dpc --project secreg-dpr
-    incus project delete secreg-dpr
+    hyperve delete -f secreg-dpc --project secreg-dpr
+    hyperve project delete secreg-dpr
     secreg_assert_alive
 }
 
@@ -4537,7 +4537,7 @@ test_security_regression_vm_image_backing_file() {
     # shellcheck disable=SC2039,3043
     local work out
 
-    work="${INCUS_DIR}/secreg-vbf"
+    work="${HYPERVE_DIR}/secreg-vbf"
     rm -rf "${work}"
     mkdir -p "${work}"
 
@@ -4545,25 +4545,25 @@ test_security_regression_vm_image_backing_file() {
     # was followed when the image got converted into the instance's disk, copying
     # any host file or block device into a disk the guest can read. The VM is
     # only created, never started.
-    incus storage create secreg-vbf dir
+    hyperve storage create secreg-vbf dir
     printf 'secreg-host-secret\n' > "${work}/victim"
     truncate -s 1M "${work}/victim"
     printf 'architecture: %s\ncreation_date: 1700000000\nproperties:\n  description: secreg-vbf\n  os: secreg\n' "$(uname -m)" > "${work}/metadata.yaml"
     qemu-img create -f qcow2 -b "${work}/victim" -F raw "${work}/rootfs.img" >/dev/null 2>&1
     tar cf "${work}/meta.tar" -C "${work}" metadata.yaml
 
-    incus image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-vbf < /dev/null
-    out="$(incus init secreg-vbf secreg-vbfvm --vm -s secreg-vbf -d root,size=16MiB < /dev/null 2>&1 || true)"
+    hyperve image import "${work}/meta.tar" "${work}/rootfs.img" --alias secreg-vbf < /dev/null
+    out="$(hyperve init secreg-vbf secreg-vbfvm --vm -s secreg-vbf -d root,size=16MiB < /dev/null 2>&1 || true)"
 
-    if grep -qsF "secreg-host-secret" "${INCUS_DIR}/storage-pools/secreg-vbf/virtual-machines/secreg-vbfvm/root.img"; then
+    if grep -qsF "secreg-host-secret" "${HYPERVE_DIR}/storage-pools/secreg-vbf/virtual-machines/secreg-vbfvm/root.img"; then
         echo "FAIL: the backing file of a VM image was copied into the instance's disk" >&2
-        incus delete -f secreg-vbfvm 2>/dev/null || true
-        incus image delete secreg-vbf
+        hyperve delete -f secreg-vbfvm 2>/dev/null || true
+        hyperve image delete secreg-vbf
         false
     fi
 
-    incus delete -f secreg-vbfvm 2>/dev/null || true
-    incus image delete secreg-vbf
+    hyperve delete -f secreg-vbfvm 2>/dev/null || true
+    hyperve image delete secreg-vbf
 
     if ! printf '%s\n' "${out}" | grep -qF "Image refers to a backing file or to an external data file"; then
         echo "FAIL: a VM image with a backing file was not rejected" >&2
@@ -4571,7 +4571,7 @@ test_security_regression_vm_image_backing_file() {
         false
     fi
 
-    incus storage delete secreg-vbf
+    hyperve storage delete secreg-vbf
     rm -rf "${work}"
     secreg_assert_alive
 }
@@ -4582,9 +4582,9 @@ test_security_regression_liblxc_config_file() {
     # shellcheck disable=SC2039,3043
     local work marker poolName
 
-    poolName=$(incus profile device get default root pool)
-    work="${INCUS_DIR}/secreg-llc"
-    marker="${INCUS_DIR}/secreg-llc-marker"
+    poolName=$(hyperve profile device get default root pool)
+    work="${HYPERVE_DIR}/secreg-llc"
+    marker="${HYPERVE_DIR}/secreg-llc-marker"
     rm -rf "${work}" "${marker}"
     mkdir -p "${work}/image"
 
@@ -4592,20 +4592,20 @@ test_security_regression_liblxc_config_file() {
     # directory is the instance's volume, so an image with a top-level "config"
     # file had it applied as raw liblxc configuration, hooks included, without
     # going through raw.lxc and its project restriction.
-    incus image export testimage "${work}/testimage"
+    hyperve image export testimage "${work}/testimage"
     tar xf "${work}"/testimage* -C "${work}/image"
     printf 'lxc.hook.pre-start = /bin/sh -c "echo secreg > %s"\n' "${marker}" > "${work}/image/config"
     tar cf "${work}/evil.tar" -C "${work}/image" .
 
-    incus project create secreg-llc -c restricted=true
-    incus profile device add default root disk path=/ pool="${poolName}" --project secreg-llc
-    incus image import "${work}/evil.tar" --alias secreg-llc --project secreg-llc
+    hyperve project create secreg-llc -c restricted=true
+    hyperve profile device add default root disk path=/ pool="${poolName}" --project secreg-llc
+    hyperve image import "${work}/evil.tar" --alias secreg-llc --project secreg-llc
 
     # Whether the instance starts or not doesn't matter, the hook must not run.
-    incus launch secreg-llc secreg-llcc --project secreg-llc 2>&1 || true
-    incus delete -f secreg-llcc --project secreg-llc 2>/dev/null || true
-    incus image delete secreg-llc --project secreg-llc
-    incus project delete secreg-llc
+    hyperve launch secreg-llc secreg-llcc --project secreg-llc 2>&1 || true
+    hyperve delete -f secreg-llcc --project secreg-llc 2>/dev/null || true
+    hyperve image delete secreg-llc --project secreg-llc
+    hyperve project delete secreg-llc
 
     if [ -e "${marker}" ]; then
         echo "FAIL: a liblxc config file shipped in an image was loaded and its hook ran on the host" >&2
@@ -4622,20 +4622,20 @@ test_security_regression_syscall_lists() {
 
     # GHSA pending: the syscall allow and deny lists were written as is into the
     # seccomp policy, so a value with an action or extra lines added entries.
-    incus init testimage secreg-icv
+    hyperve init testimage secreg-icv
 
     secreg_expect_fail "Invalid syscall" \
-        incus config set secreg-icv security.syscalls.deny "mount notify"
+        hyperve config set secreg-icv security.syscalls.deny "mount notify"
     secreg_expect_fail "Invalid syscall" \
-        incus config set secreg-icv security.syscalls.allow "mount notify"
+        hyperve config set secreg-icv security.syscalls.allow "mount notify"
     secreg_expect_fail "Invalid syscall" \
-        incus config set secreg-icv security.syscalls.deny "$(printf 'umount\n2 notify')"
+        hyperve config set secreg-icv security.syscalls.deny "$(printf 'umount\n2 notify')"
 
     # A plain list is still accepted.
-    incus config set secreg-icv security.syscalls.deny "$(printf 'mount\numount')"
-    incus config unset secreg-icv security.syscalls.deny
+    hyperve config set secreg-icv security.syscalls.deny "$(printf 'mount\numount')"
+    hyperve config unset secreg-icv security.syscalls.deny
 
-    incus delete -f secreg-icv
+    hyperve delete -f secreg-icv
     secreg_assert_alive
 }
 
@@ -4644,17 +4644,17 @@ test_security_regression_volatile_hwaddr() {
 
     # GHSA pending: volatile hardware addresses were written as is into the DHCP
     # server's host files, so a value with extra fields or lines added entries.
-    incus init testimage secreg-icv
+    hyperve init testimage secreg-icv
 
     secreg_expect_fail "Invalid hardware address" \
-        incus config set secreg-icv volatile.eth0.hwaddr "$(printf '00:16:3e:aa:bb:cc\n00:16:3e:11:22:33,10.0.0.99')"
+        hyperve config set secreg-icv volatile.eth0.hwaddr "$(printf '00:16:3e:aa:bb:cc\n00:16:3e:11:22:33,10.0.0.99')"
     secreg_expect_fail "Invalid hardware address" \
-        incus config set secreg-icv volatile.eth0.hwaddr "00:16:3e:aa:bb:cc,10.0.0.99"
+        hyperve config set secreg-icv volatile.eth0.hwaddr "00:16:3e:aa:bb:cc,10.0.0.99"
 
     # A plain address is still accepted.
-    incus config set secreg-icv volatile.eth0.hwaddr "00:16:3e:aa:bb:cc"
+    hyperve config set secreg-icv volatile.eth0.hwaddr "00:16:3e:aa:bb:cc"
 
-    incus delete -f secreg-icv
+    hyperve delete -f secreg-icv
     secreg_assert_alive
 }
 
@@ -4664,8 +4664,8 @@ test_security_regression_instance_dir_owner() {
     # shellcheck disable=SC2039,3043
     local poolName work owner
 
-    poolName=$(incus profile device get default root pool)
-    work="${INCUS_DIR}/secreg-own"
+    poolName=$(hyperve profile device get default root pool)
+    work="${HYPERVE_DIR}/secreg-own"
     rm -rf "${work}"
     mkdir -p "${work}/img" "${work}/bkp"
 
@@ -4673,7 +4673,7 @@ test_security_regression_instance_dir_owner() {
     # directory was applied to the instance's directory on the host. That
     # directory being root-owned is what keeps local users away from the
     # container's files, setuid binaries included.
-    incus image export testimage "${work}/export"
+    hyperve image export testimage "${work}/export"
     tar -C "${work}/img" -xf "${work}"/export*
     (
         cd "${work}/img" || exit 1
@@ -4681,10 +4681,10 @@ test_security_regression_instance_dir_owner() {
         find . -mindepth 1 -maxdepth 1 -print0 | xargs -0 tar --numeric-owner -rf "${work}/img.tar"
     )
 
-    incus image import "${work}/img.tar" --alias secreg-own
-    incus init secreg-own secreg-own1
+    hyperve image import "${work}/img.tar" --alias secreg-own
+    hyperve init secreg-own secreg-own1
 
-    owner="$(stat -c %u:%g "${INCUS_DIR}/storage-pools/${poolName}/containers/secreg-own1")"
+    owner="$(stat -c %u:%g "${HYPERVE_DIR}/storage-pools/${poolName}/containers/secreg-own1")"
     if [ "${owner}" != "0:0" ]; then
         echo "FAIL: an image set the owner of the instance directory on the host" >&2
         printf '  got: %s\n' "${owner}" >&2
@@ -4692,22 +4692,22 @@ test_security_regression_instance_dir_owner() {
     fi
 
     # Same through a backup.
-    incus export secreg-own1 "${work}/backup.tar.gz" --instance-only
-    incus delete secreg-own1
+    hyperve export secreg-own1 "${work}/backup.tar.gz" --instance-only
+    hyperve delete secreg-own1
     tar -C "${work}/bkp" --numeric-owner -xzf "${work}/backup.tar.gz"
     chown 12345:12345 "${work}/bkp/backup/container"
     tar -C "${work}/bkp" --numeric-owner -czf "${work}/backup2.tar.gz" backup
-    incus import "${work}/backup2.tar.gz" secreg-own2
+    hyperve import "${work}/backup2.tar.gz" secreg-own2
 
-    owner="$(stat -c %u:%g "${INCUS_DIR}/storage-pools/${poolName}/containers/secreg-own2")"
+    owner="$(stat -c %u:%g "${HYPERVE_DIR}/storage-pools/${poolName}/containers/secreg-own2")"
     if [ "${owner}" != "0:0" ]; then
         echo "FAIL: a backup set the owner of the instance directory on the host" >&2
         printf '  got: %s\n' "${owner}" >&2
         false
     fi
 
-    incus delete secreg-own2
-    incus image delete secreg-own
+    hyperve delete secreg-own2
+    hyperve image delete secreg-own
     rm -rf "${work}"
 }
 
@@ -4717,7 +4717,7 @@ test_security_regression_proxy_socket_paths() {
     # shellcheck disable=SC2039,3043
     local work
 
-    work="${INCUS_DIR}/secreg-prx"
+    work="${HYPERVE_DIR}/secreg-prx"
     rm -rf "${work}"
     mkdir -p "${work}"
 
@@ -4732,15 +4732,15 @@ test_security_regression_proxy_socket_paths() {
     # and what the profile contained.
     touch "${work}/app"
 
-    incus init testimage secreg-prx
-    incus config device add secreg-prx web proxy bind=host listen=tcp:127.0.0.1:18080 connect="unix:${work}/app/app.sock"
+    hyperve init testimage secreg-prx
+    hyperve config device add secreg-prx web proxy bind=host listen=tcp:127.0.0.1:18080 connect="unix:${work}/app/app.sock"
 
-    if ! incus start secreg-prx; then
+    if ! hyperve start secreg-prx; then
         echo "FAIL: a host file at the instance-side socket path blocked the proxy device" >&2
         false
     fi
 
-    incus delete -f secreg-prx
+    hyperve delete -f secreg-prx
     rm -rf "${work}"
 }
 
@@ -4750,7 +4750,7 @@ test_security_regression_file_api_nss() {
     # shellcheck disable=SC2039,3043
     local work dir
 
-    work="${INCUS_DIR}/secreg-nss"
+    work="${HYPERVE_DIR}/secreg-nss"
     rm -rf "${work}"
     mkdir -p "${work}/out"
 
@@ -4772,23 +4772,23 @@ __attribute__((constructor)) static void hit(void)
 EOF
     cc -shared -fPIC -o "${work}/libnss_secreg.so.2" "${work}/nss.c"
 
-    incus init testimage secreg-nss
+    hyperve init testimage secreg-nss
     printf 'passwd: secreg\ngroup: secreg\n' > "${work}/nsswitch.conf"
-    incus file push "${work}/nsswitch.conf" secreg-nss/etc/nsswitch.conf
+    hyperve file push "${work}/nsswitch.conf" secreg-nss/etc/nsswitch.conf
     for dir in /lib /usr/lib /lib64 /usr/lib64 "/lib/$(uname -m)-linux-gnu" "/usr/lib/$(uname -m)-linux-gnu"; do
-        incus file push -p "${work}/libnss_secreg.so.2" "secreg-nss${dir}/libnss_secreg.so.2"
+        hyperve file push -p "${work}/libnss_secreg.so.2" "secreg-nss${dir}/libnss_secreg.so.2"
     done
 
     # Listing, pulling and pushing all go through the helper.
-    incus file pull -r secreg-nss/etc "${work}/out" > /dev/null
-    incus file push "${work}/nsswitch.conf" secreg-nss/root/copy
+    hyperve file pull -r secreg-nss/etc "${work}/out" > /dev/null
+    hyperve file push "${work}/nsswitch.conf" secreg-nss/root/copy
 
-    if incus file pull secreg-nss/secreg-nss-loaded "${work}/marker" 2> /dev/null; then
+    if hyperve file pull secreg-nss/secreg-nss-loaded "${work}/marker" 2> /dev/null; then
         echo "FAIL: the file API helper loaded an NSS module from the instance" >&2
         false
     fi
 
-    incus delete secreg-nss
+    hyperve delete secreg-nss
     rm -rf "${work}"
 }
 
@@ -4798,27 +4798,27 @@ test_security_regression_hotplug_readonly_shifted() {
     # shellcheck disable=SC2039,3043
     local poolName
 
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # GHSA pending: a read-only shifted disk hot-plugged into a running
     # container came from a mount whose read-only flag wasn't locked, so root
     # in the container could remount it read-write.
-    incus storage volume create "${poolName}" secreg-hpro security.shifted=true
-    incus launch testimage secreg-hp
-    incus config device add secreg-hp ro disk pool="${poolName}" source=secreg-hpro path=/mnt/ro readonly=true
+    hyperve storage volume create "${poolName}" secreg-hpro security.shifted=true
+    hyperve launch testimage secreg-hp
+    hyperve config device add secreg-hp ro disk pool="${poolName}" source=secreg-hpro path=/mnt/ro readonly=true
 
     # Sanity: the disk is there and read-only.
-    incus exec secreg-hp -- grep -q ' /mnt/ro ' /proc/mounts
-    ! incus exec secreg-hp -- touch /mnt/ro/before || false
+    hyperve exec secreg-hp -- grep -q ' /mnt/ro ' /proc/mounts
+    ! hyperve exec secreg-hp -- touch /mnt/ro/before || false
 
-    incus exec secreg-hp -- mount -o remount,bind,rw /mnt/ro || true
-    if incus exec secreg-hp -- touch /mnt/ro/after; then
+    hyperve exec secreg-hp -- mount -o remount,bind,rw /mnt/ro || true
+    if hyperve exec secreg-hp -- touch /mnt/ro/after; then
         echo "FAIL: container root remounted a hot-plugged read-only disk read-write" >&2
         false
     fi
 
-    incus delete -f secreg-hp
-    incus storage volume delete "${poolName}" secreg-hpro
+    hyperve delete -f secreg-hp
+    hyperve storage volume delete "${poolName}" secreg-hpro
 }
 
 test_security_regression_mount_fuse_descriptors() {
@@ -4827,14 +4827,14 @@ test_security_regression_mount_fuse_descriptors() {
     # shellcheck disable=SC2039,3043
     local work fds
 
-    work="${INCUS_DIR}/secreg-fuse"
+    work="${HYPERVE_DIR}/secreg-fuse"
     rm -rf "${work}"
     mkdir -p "${work}"
 
     # GHSA pending: the helper emulating an intercepted mount ran the
     # container's own mount.fuse with every descriptor and environment
     # variable it had inherited from the daemon.
-    incus launch testimage secreg-fuse -c security.syscalls.intercept.mount=true -c security.syscalls.intercept.mount.fuse=ext4=secreg
+    hyperve launch testimage secreg-fuse -c security.syscalls.intercept.mount=true -c security.syscalls.intercept.mount.fuse=ext4=secreg
 
     cat > "${work}/mount.fuse" << 'EOF'
 #!/bin/sh
@@ -4842,26 +4842,26 @@ ls /proc/self/fd > /secreg-fds
 env > /secreg-env
 exit 1
 EOF
-    incus file push --mode 0755 "${work}/mount.fuse" secreg-fuse/sbin/mount.fuse
-    incus exec secreg-fuse -- mount -t ext4 none /mnt || true
+    hyperve file push --mode 0755 "${work}/mount.fuse" secreg-fuse/sbin/mount.fuse
+    hyperve exec secreg-fuse -- mount -t ext4 none /mnt || true
 
     # Sanity: the container's helper ran.
-    incus exec secreg-fuse -- test -e /secreg-fds
+    hyperve exec secreg-fuse -- test -e /secreg-fds
 
     # Standard streams plus the descriptor of the listing itself.
-    fds="$(incus exec secreg-fuse -- cat /secreg-fds | grep -c -v -E '^[0-3]$' || true)"
+    fds="$(hyperve exec secreg-fuse -- cat /secreg-fds | grep -c -v -E '^[0-3]$' || true)"
     if [ "${fds}" != "0" ]; then
         echo "FAIL: the container's mount.fuse inherited descriptors from the host" >&2
-        incus exec secreg-fuse -- cat /secreg-fds >&2
+        hyperve exec secreg-fuse -- cat /secreg-fds >&2
         false
     fi
 
-    if incus exec secreg-fuse -- grep -q '^INCUS_' /secreg-env; then
+    if hyperve exec secreg-fuse -- grep -q '^HYPERVE_' /secreg-env; then
         echo "FAIL: the container's mount.fuse inherited the daemon's environment" >&2
         false
     fi
 
-    incus delete -f secreg-fuse
+    hyperve delete -f secreg-fuse
     rm -rf "${work}"
 }
 
@@ -4871,18 +4871,18 @@ test_security_regression_restricted_selinux_context() {
     # shellcheck disable=SC2039,3043
     local poolName
 
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # GHSA pending: restricted projects could set the SELinux context their
     # containers run under.
-    incus project create secreg-keys -c restricted=true -c features.images=false
-    incus init testimage secreg-keys1 --project secreg-keys --no-profiles -s "${poolName}" < /dev/null
+    hyperve project create secreg-keys -c restricted=true -c features.images=false
+    hyperve init testimage secreg-keys1 --project secreg-keys --no-profiles -s "${poolName}" < /dev/null
 
     secreg_expect_fail "volatile.selinux.context" \
-        incus config set secreg-keys1 volatile.selinux.context=system_u:system_r:container_t:s0:c0.c1023 --project secreg-keys
+        hyperve config set secreg-keys1 volatile.selinux.context=system_u:system_r:container_t:s0:c0.c1023 --project secreg-keys
 
-    incus delete secreg-keys1 --project secreg-keys
-    incus project delete secreg-keys
+    hyperve delete secreg-keys1 --project secreg-keys
+    hyperve project delete secreg-keys
 }
 
 test_security_regression_restricted_cpu_allowance() {
@@ -4891,21 +4891,21 @@ test_security_regression_restricted_cpu_allowance() {
     # shellcheck disable=SC2039,3043
     local poolName
 
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # GHSA pending: restricted projects could give an instance a CPU allowance
     # above every other instance's share.
-    incus project create secreg-keys -c restricted=true -c features.images=false
-    incus init testimage secreg-keys1 --project secreg-keys --no-profiles -s "${poolName}" < /dev/null
+    hyperve project create secreg-keys -c restricted=true -c features.images=false
+    hyperve init testimage secreg-keys1 --project secreg-keys --no-profiles -s "${poolName}" < /dev/null
 
     secreg_expect_fail "above 100%" \
-        incus config set secreg-keys1 limits.cpu.allowance=10000% --project secreg-keys
+        hyperve config set secreg-keys1 limits.cpu.allowance=10000% --project secreg-keys
 
     # Sanity: a regular allowance is accepted.
-    incus config set secreg-keys1 limits.cpu.allowance=50% --project secreg-keys
+    hyperve config set secreg-keys1 limits.cpu.allowance=50% --project secreg-keys
 
-    incus delete secreg-keys1 --project secreg-keys
-    incus project delete secreg-keys
+    hyperve delete secreg-keys1 --project secreg-keys
+    hyperve project delete secreg-keys
 }
 
 test_security_regression_import_root_pool_override() {
@@ -4914,8 +4914,8 @@ test_security_regression_import_root_pool_override() {
     # shellcheck disable=SC2039,3043
     local poolName work
 
-    poolName=$(incus profile device get default root pool)
-    work="${INCUS_DIR}/secreg-imp"
+    poolName=$(hyperve profile device get default root pool)
+    work="${HYPERVE_DIR}/secreg-imp"
     rm -rf "${work}"
     mkdir -p "${work}"
 
@@ -4923,70 +4923,70 @@ test_security_regression_import_root_pool_override() {
     # restriction checks look at the pool named by the override while the
     # instance was created on the pool named by the import, getting around
     # restricted.storage-pools.access.
-    incus storage create secreg-imp-reserved dir
-    incus project create secreg-imp -c restricted=true -c restricted.backups=allow -c features.images=false -c restricted.storage-pools.access="${poolName}"
-    incus init testimage secreg-imp1 --project secreg-imp --no-profiles -s "${poolName}" < /dev/null
-    incus export secreg-imp1 "${work}/backup.tar.gz" --project secreg-imp
-    incus delete secreg-imp1 --project secreg-imp
+    hyperve storage create secreg-imp-reserved dir
+    hyperve project create secreg-imp -c restricted=true -c restricted.backups=allow -c features.images=false -c restricted.storage-pools.access="${poolName}"
+    hyperve init testimage secreg-imp1 --project secreg-imp --no-profiles -s "${poolName}" < /dev/null
+    hyperve export secreg-imp1 "${work}/backup.tar.gz" --project secreg-imp
+    hyperve delete secreg-imp1 --project secreg-imp
 
     # Sanity: the reserved pool is refused without the override.
-    ! incus import "${work}/backup.tar.gz" --project secreg-imp --storage secreg-imp-reserved || false
+    ! hyperve import "${work}/backup.tar.gz" --project secreg-imp --storage secreg-imp-reserved || false
 
-    if incus import "${work}/backup.tar.gz" --project secreg-imp --storage secreg-imp-reserved --device root,pool="${poolName}"; then
+    if hyperve import "${work}/backup.tar.gz" --project secreg-imp --storage secreg-imp-reserved --device root,pool="${poolName}"; then
         echo "FAIL: a device override imported an instance onto a pool the project can't use" >&2
         false
     fi
 
-    if [ -n "$(incus storage volume list secreg-imp-reserved --all-projects --format csv)" ]; then
+    if [ -n "$(hyperve storage volume list secreg-imp-reserved --all-projects --format csv)" ]; then
         echo "FAIL: a refused import left a volume on the reserved pool" >&2
         false
     fi
 
     # Sanity: the import works on the allowed pool.
-    incus import "${work}/backup.tar.gz" --project secreg-imp --storage "${poolName}"
+    hyperve import "${work}/backup.tar.gz" --project secreg-imp --storage "${poolName}"
 
-    incus delete secreg-imp1 --project secreg-imp
-    incus project delete secreg-imp
-    incus storage delete secreg-imp-reserved
+    hyperve delete secreg-imp1 --project secreg-imp
+    hyperve project delete secreg-imp
+    hyperve storage delete secreg-imp-reserved
     rm -rf "${work}"
 }
 
 test_security_regression_restricted_snapshot_config() {
     ensure_import_testimage
     # shellcheck disable=SC2153
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local poolName
 
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # GHSA pending: the configuration of snapshots received through a copy
     # or migration wasn't checked against the target project's restrictions,
     # so a snapshot could carry forbidden settings in and be restored there.
-    incus project create secreg-sncf -c restricted=true -c restricted.snapshots=allow
-    incus init testimage secreg-sncfsrc --no-profiles -s "${poolName}" < /dev/null
-    incus config set secreg-sncfsrc security.privileged=true
-    incus snapshot create secreg-sncfsrc snap0
-    incus config unset secreg-sncfsrc security.privileged
+    hyperve project create secreg-sncf -c restricted=true -c restricted.snapshots=allow
+    hyperve init testimage secreg-sncfsrc --no-profiles -s "${poolName}" < /dev/null
+    hyperve config set secreg-sncfsrc security.privileged=true
+    hyperve snapshot create secreg-sncfsrc snap0
+    hyperve config unset secreg-sncfsrc security.privileged
 
     # A restricted project can only be the target of a migration in relay mode.
-    secreg_expect_fail "security.privileged" incus copy secreg-sncfsrc secreg-sncf1 --target-project secreg-sncf
-    secreg_expect_fail "security.privileged" incus copy secreg-sncfsrc localhost:secreg-sncf2 --target-project secreg-sncf --mode relay
+    secreg_expect_fail "security.privileged" hyperve copy secreg-sncfsrc secreg-sncf1 --target-project secreg-sncf
+    secreg_expect_fail "security.privileged" hyperve copy secreg-sncfsrc localhost:secreg-sncf2 --target-project secreg-sncf --mode relay
 
-    if [ -n "$(incus list --project secreg-sncf --format csv --columns n)" ]; then
+    if [ -n "$(hyperve list --project secreg-sncf --format csv --columns n)" ]; then
         echo "FAIL: a refused instance was left behind in the restricted project" >&2
-        incus list --project secreg-sncf >&2
+        hyperve list --project secreg-sncf >&2
         false
     fi
 
     # Sanity: both work without the snapshot.
-    incus copy secreg-sncfsrc secreg-sncf1 --target-project secreg-sncf --instance-only
-    incus copy secreg-sncfsrc localhost:secreg-sncf2 --target-project secreg-sncf --instance-only --mode relay
+    hyperve copy secreg-sncfsrc secreg-sncf1 --target-project secreg-sncf --instance-only
+    hyperve copy secreg-sncfsrc localhost:secreg-sncf2 --target-project secreg-sncf --instance-only --mode relay
 
-    incus delete secreg-sncf1 secreg-sncf2 --project secreg-sncf
-    incus delete secreg-sncfsrc
-    incus project delete secreg-sncf
+    hyperve delete secreg-sncf1 secreg-sncf2 --project secreg-sncf
+    hyperve delete secreg-sncfsrc
+    hyperve project delete secreg-sncf
 }
 
 test_security_regression_restricted_stateful_containers() {
@@ -4995,25 +4995,25 @@ test_security_regression_restricted_stateful_containers() {
     # shellcheck disable=SC2039,3043
     local poolName
 
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # GHSA pending: restricted projects could mark containers as stateful
     # and so receive runtime state through a live migration or a backup, which
     # is then restored on the host as root.
-    incus project create secreg-crst -c restricted=true -c features.images=false
-    incus init testimage secreg-crst1 --project secreg-crst --no-profiles -s "${poolName}" < /dev/null
+    hyperve project create secreg-crst -c restricted=true -c features.images=false
+    hyperve init testimage secreg-crst1 --project secreg-crst --no-profiles -s "${poolName}" < /dev/null
 
     secreg_expect_fail "Stateful containers are forbidden" \
-        incus config set secreg-crst1 migration.stateful=true --project secreg-crst
+        hyperve config set secreg-crst1 migration.stateful=true --project secreg-crst
     secreg_expect_fail "Stateful containers are forbidden" \
-        incus init testimage secreg-crst2 --project secreg-crst --no-profiles -s "${poolName}" -c migration.stateful=true
+        hyperve init testimage secreg-crst2 --project secreg-crst --no-profiles -s "${poolName}" -c migration.stateful=true
 
     # Sanity: allowed along with the other low-level container options.
-    incus project set secreg-crst restricted.containers.lowlevel=allow
-    incus config set secreg-crst1 migration.stateful=true --project secreg-crst
+    hyperve project set secreg-crst restricted.containers.lowlevel=allow
+    hyperve config set secreg-crst1 migration.stateful=true --project secreg-crst
 
-    incus delete secreg-crst1 --project secreg-crst
-    incus project delete secreg-crst
+    hyperve delete secreg-crst1 --project secreg-crst
+    hyperve project delete secreg-crst
 }
 
 # secreg_api METHOD PATH [JSON]
@@ -5024,14 +5024,14 @@ secreg_api() {
     local out
 
     if [ -n "${3:-}" ]; then
-        out="$(curl -s --unix-socket "${INCUS_DIR}/unix.socket" -X "${1}" -d "${3}" "incus${2}")"
+        out="$(curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" -X "${1}" -d "${3}" "hyperve${2}")"
     else
-        out="$(curl -s --unix-socket "${INCUS_DIR}/unix.socket" -X "${1}" "incus${2}")"
+        out="$(curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" -X "${1}" "hyperve${2}")"
     fi
 
     if printf '%s\n' "${out}" | grep -q '"type":"async"'; then
         if printf '%s\n' "${out}" | grep -q '"class":"task"'; then
-            out="$(curl -s --unix-socket "${INCUS_DIR}/unix.socket" "incus/1.0/operations/$(printf '%s\n' "${out}" | jq -r '.metadata.id')/wait")"
+            out="$(curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve/1.0/operations/$(printf '%s\n' "${out}" | jq -r '.metadata.id')/wait")"
         fi
     fi
 
@@ -5045,15 +5045,15 @@ test_security_regression_backup_record_scope() {
     # GHSA pending: backup records were looked up by their full name alone, so
     # a same-named instance in another project shared its backup records, and
     # backup names weren't validated.
-    incus init --empty secreg-bkrec
+    hyperve init --empty secreg-bkrec
     secreg_api POST /1.0/instances/secreg-bkrec/backups '{"name":"b0","instance_only":true}' >/dev/null
 
-    incus project create secreg-bkrecp -c features.images=false -c features.profiles=false
-    incus init --empty secreg-bkrec --project secreg-bkrecp
+    hyperve project create secreg-bkrecp -c features.images=false -c features.profiles=false
+    hyperve init --empty secreg-bkrec --project secreg-bkrecp
 
     # The other project's instance has its own backup namespace.
     out="$(secreg_api POST "/1.0/instances/secreg-bkrec/backups?project=secreg-bkrecp" '{"name":"b0","instance_only":true}')"
-    if ! incus query "/1.0/instances/secreg-bkrec/backups/b0?project=secreg-bkrecp" >/dev/null 2>&1; then
+    if ! hyperve query "/1.0/instances/secreg-bkrec/backups/b0?project=secreg-bkrecp" >/dev/null 2>&1; then
         echo "FAIL: a backup name used in another project couldn't be used" >&2
         printf '  got: %s\n' "${out}" >&2
         false
@@ -5062,62 +5062,62 @@ test_security_regression_backup_record_scope() {
     secreg_api DELETE "/1.0/instances/secreg-bkrec/backups/b0?project=secreg-bkrecp" >/dev/null
 
     # Deleting it left the default project's backup alone.
-    if ! incus query /1.0/instances/secreg-bkrec/backups/b0 >/dev/null 2>&1; then
+    if ! hyperve query /1.0/instances/secreg-bkrec/backups/b0 >/dev/null 2>&1; then
         echo "FAIL: deleting a backup removed the same-named backup of another project" >&2
         false
     fi
 
     # Backup names are API names.
     out="$(secreg_api POST /1.0/instances/secreg-bkrec/backups '{"name":"..","instance_only":true}')"
-    if incus query /1.0/instances/secreg-bkrec/backups | grep -q -F '/backups/..'; then
+    if hyperve query /1.0/instances/secreg-bkrec/backups | grep -q -F '/backups/..'; then
         echo "FAIL: an instance backup named \"..\" was created" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    incus delete -f secreg-bkrec --project secreg-bkrecp
-    incus project delete secreg-bkrecp
-    incus delete -f secreg-bkrec
+    hyperve delete -f secreg-bkrec --project secreg-bkrecp
+    hyperve project delete secreg-bkrecp
+    hyperve delete -f secreg-bkrec
 }
 
 test_security_regression_dependent_disk_project() {
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local poolName out
 
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # GHSA pending: a restricted project using the default project's volumes
     # could attach one of them as a dependent disk, which then got deleted
     # with the instance.
-    incus storage volume create "${poolName}" secreg-depvol
-    incus project create secreg-depp -c restricted=true -c features.storage.volumes=false -c features.images=false
-    incus profile device add default root disk pool="${poolName}" path=/ --project secreg-depp
+    hyperve storage volume create "${poolName}" secreg-depvol
+    hyperve project create secreg-depp -c restricted=true -c features.storage.volumes=false -c features.images=false
+    hyperve profile device add default root disk pool="${poolName}" path=/ --project secreg-depp
     secreg_trust_restricted secreg-dep secreg-depp
 
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-dep.crt" --key "${INCUS_CONF}/secreg-dep.key" -X POST \
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-dep.crt" --key "${HYPERVE_CONF}/secreg-dep.key" -X POST \
         -d '{"name":"secreg-depc","type":"container","source":{"type":"none"},"devices":{"data":{"type":"disk","pool":"'"${poolName}"'","source":"secreg-depvol","path":"/data","dependent":"true"}}}' \
-        "https://${INCUS_ADDR}/1.0/instances?project=secreg-depp")"
+        "https://${HYPERVE_ADDR}/1.0/instances?project=secreg-depp")"
     if printf '%s\n' "${out}" | grep -q '"type":"async"'; then
-        curl -s --unix-socket "${INCUS_DIR}/unix.socket" "incus$(printf '%s\n' "${out}" | jq -r '.operation')/wait" >/dev/null
+        curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve$(printf '%s\n' "${out}" | jq -r '.operation')/wait" >/dev/null
     fi
 
-    if incus info secreg-depc --project secreg-depp >/dev/null 2>&1; then
-        incus delete -f secreg-depc --project secreg-depp
+    if hyperve info secreg-depc --project secreg-depp >/dev/null 2>&1; then
+        hyperve delete -f secreg-depc --project secreg-depp
     fi
 
-    if ! incus storage volume show "${poolName}" secreg-depvol >/dev/null 2>&1; then
+    if ! hyperve storage volume show "${poolName}" secreg-depvol >/dev/null 2>&1; then
         echo "FAIL: a restricted project deleted a default project volume by claiming it as a dependent disk" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-dep.crt")"
-    rm -f "${INCUS_CONF}/secreg-dep.crt" "${INCUS_CONF}/secreg-dep.key"
-    incus profile device remove default root --project secreg-depp
-    incus project delete secreg-depp
-    incus storage volume delete "${poolName}" secreg-depvol
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-dep.crt")"
+    rm -f "${HYPERVE_CONF}/secreg-dep.crt" "${HYPERVE_CONF}/secreg-dep.key"
+    hyperve profile device remove default root --project secreg-depp
+    hyperve project delete secreg-depp
+    hyperve storage volume delete "${poolName}" secreg-depvol
 }
 
 test_security_regression_restore_foreign_snapshot() {
@@ -5127,37 +5127,37 @@ test_security_regression_restore_foreign_snapshot() {
     # GHSA pending: the restore field of an instance update accepted the
     # snapshot of any instance in the project, so edit access on one instance
     # was enough to load another instance's configuration and data into it.
-    incus init --empty secreg-rsa
-    incus snapshot create secreg-rsa snap0
-    incus init --empty secreg-rsb
-    incus config set secreg-rsb user.secreg=other
-    incus snapshot create secreg-rsb snap0
+    hyperve init --empty secreg-rsa
+    hyperve snapshot create secreg-rsa snap0
+    hyperve init --empty secreg-rsb
+    hyperve config set secreg-rsb user.secreg=other
+    hyperve snapshot create secreg-rsb snap0
 
     out="$(secreg_api PUT /1.0/instances/secreg-rsa '{"restore":"secreg-rsb/snap0"}')"
-    if [ "$(incus config get secreg-rsa user.secreg)" = "other" ]; then
+    if [ "$(hyperve config get secreg-rsa user.secreg)" = "other" ]; then
         echo "FAIL: an instance was restored from another instance's snapshot" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
     # Its own snapshots still restore.
-    incus config set secreg-rsa user.secreg=own
-    incus snapshot create secreg-rsa snap1
-    incus config unset secreg-rsa user.secreg
-    incus snapshot restore secreg-rsa snap1
-    [ "$(incus config get secreg-rsa user.secreg)" = "own" ]
+    hyperve config set secreg-rsa user.secreg=own
+    hyperve snapshot create secreg-rsa snap1
+    hyperve config unset secreg-rsa user.secreg
+    hyperve snapshot restore secreg-rsa snap1
+    [ "$(hyperve config get secreg-rsa user.secreg)" = "own" ]
 
-    incus delete -f secreg-rsa secreg-rsb
+    hyperve delete -f secreg-rsa secreg-rsb
 }
 
 test_security_regression_image_tokens() {
     ensure_import_testimage
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local fp out secret code
 
-    fp="$(incus image info testimage | awk '/^Fingerprint:/ {print $2}')"
+    fp="$(hyperve image info testimage | awk '/^Fingerprint:/ {print $2}')"
 
     # GHSA pending: the token handed out for a push mode image upload was
     # accepted as the download secret of an existing private image with that
@@ -5166,37 +5166,37 @@ test_security_regression_image_tokens() {
     secret="$(printf '%s\n' "${out}" | jq -r '.metadata.metadata.secret // empty')"
     [ -n "${secret}" ]
 
-    code="$(curl -k -s -o /dev/null -w '%{http_code}' "https://${INCUS_ADDR}/1.0/images/${fp}/export?secret=${secret}")"
+    code="$(curl -k -s -o /dev/null -w '%{http_code}' "https://${HYPERVE_ADDR}/1.0/images/${fp}/export?secret=${secret}")"
     if [ "${code}" = "200" ]; then
         echo "FAIL: an image upload token gave an unauthenticated client the private image" >&2
         false
     fi
 
-    incus operation delete "$(printf '%s\n' "${out}" | jq -r '.metadata.id')" >/dev/null 2>&1 || true
+    hyperve operation delete "$(printf '%s\n' "${out}" | jq -r '.metadata.id')" >/dev/null 2>&1 || true
 }
 
 test_security_regression_image_token_scope() {
     ensure_import_testimage
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local fp out secret code
 
-    fp="$(incus image info testimage | awk '/^Fingerprint:/ {print $2}')"
+    fp="$(hyperve image info testimage | awk '/^Fingerprint:/ {print $2}')"
 
     # GHSA pending: an image upload token authenticated requests other than the upload.
     out="$(secreg_api POST /1.0/images '{"source":{"type":"image","mode":"push","fingerprint":"'"${fp}"'"}}')"
     secret="$(printf '%s\n' "${out}" | jq -r '.metadata.metadata.secret // empty')"
     [ -n "${secret}" ]
 
-    code="$(curl -k -s -o /dev/null -w '%{http_code}' -X POST -H "X-Incus-secret: ${secret}" -H "X-Incus-fingerprint: ${fp}" \
-        -d '{"source":{"type":"image","mode":"push","fingerprint":"'"${fp}"'"}}' "https://${INCUS_ADDR}/1.0/images")"
+    code="$(curl -k -s -o /dev/null -w '%{http_code}' -X POST -H "X-HyperVE-secret: ${secret}" -H "X-HyperVE-fingerprint: ${fp}" \
+        -d '{"source":{"type":"image","mode":"push","fingerprint":"'"${fp}"'"}}' "https://${HYPERVE_ADDR}/1.0/images")"
     if [ "${code}" != "403" ]; then
         echo "FAIL: an image upload token admitted a request other than the raw upload (HTTP ${code})" >&2
         false
     fi
 
-    incus operation delete "$(printf '%s\n' "${out}" | jq -r '.metadata.id')" >/dev/null 2>&1 || true
+    hyperve operation delete "$(printf '%s\n' "${out}" | jq -r '.metadata.id')" >/dev/null 2>&1 || true
 }
 
 test_security_regression_image_token_limit() {
@@ -5204,7 +5204,7 @@ test_security_regression_image_token_limit() {
     local out code i ops
 
     # GHSA pending: image tokens never expired and could pile up without bound.
-    incus project create secreg-imgtok -c features.profiles=false
+    hyperve project create secreg-imgtok -c features.profiles=false
     ops=""
     code=""
     for i in $(seq 70); do
@@ -5218,10 +5218,10 @@ test_security_regression_image_token_limit() {
     done
 
     for i in ${ops}; do
-        incus operation delete "${i}" >/dev/null 2>&1 || true
+        hyperve operation delete "${i}" >/dev/null 2>&1 || true
     done
 
-    incus project delete secreg-imgtok
+    hyperve project delete secreg-imgtok
 
     if [ "${code}" != "refused" ]; then
         echo "FAIL: a project could hold an unbounded number of pending image tokens" >&2
@@ -5231,46 +5231,46 @@ test_security_regression_image_token_limit() {
 
 test_security_regression_image_upload_replace() {
     ensure_import_testimage
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local fp work out
 
-    fp="$(incus image info testimage | awk '/^Fingerprint:/ {print $2}')"
-    work="${INCUS_DIR}/secreg-imgrep"
+    fp="$(hyperve image info testimage | awk '/^Fingerprint:/ {print $2}')"
+    work="${HYPERVE_DIR}/secreg-imgrep"
     rm -rf "${work}"
     mkdir -p "${work}"
 
     # GHSA pending: uploading an existing image again in a different layout
     # rewrote the files stored for it, breaking or altering the image for every
     # project using it.
-    incus image export testimage "${work}/img"
+    hyperve image export testimage "${work}/img"
     : > "${work}/empty"
 
-    incus project create secreg-imgrep -c features.profiles=false
+    hyperve project create secreg-imgrep -c features.profiles=false
     secreg_trust_restricted secreg-imgrep secreg-imgrep
 
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-imgrep.crt" --key "${INCUS_CONF}/secreg-imgrep.key" -X POST \
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-imgrep.crt" --key "${HYPERVE_CONF}/secreg-imgrep.key" -X POST \
         -F "metadata=@$(find "${work}" -name 'img*' | head -n 1)" -F "rootfs=@${work}/empty;filename=rootfs" \
-        "https://${INCUS_ADDR}/1.0/images?project=secreg-imgrep")"
+        "https://${HYPERVE_ADDR}/1.0/images?project=secreg-imgrep")"
     if printf '%s\n' "${out}" | grep -q '"type":"async"'; then
-        curl -s --unix-socket "${INCUS_DIR}/unix.socket" "incus$(printf '%s\n' "${out}" | jq -r '.operation')/wait" >/dev/null
+        curl -s --unix-socket "${HYPERVE_DIR}/unix.socket" "hyperve$(printf '%s\n' "${out}" | jq -r '.operation')/wait" >/dev/null
     fi
 
-    if [ -e "${INCUS_DIR}/images/${fp}.rootfs" ]; then
+    if [ -e "${HYPERVE_DIR}/images/${fp}.rootfs" ]; then
         echo "FAIL: an upload from another project replaced the stored files of an existing image" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
     # The image is still usable.
-    incus init testimage secreg-imgrepc
-    incus delete -f secreg-imgrepc
+    hyperve init testimage secreg-imgrepc
+    hyperve delete -f secreg-imgrepc
 
-    incus image delete "${fp}" --project secreg-imgrep 2>/dev/null || true
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-imgrep.crt")"
-    rm -f "${INCUS_CONF}/secreg-imgrep.crt" "${INCUS_CONF}/secreg-imgrep.key"
-    incus project delete secreg-imgrep
+    hyperve image delete "${fp}" --project secreg-imgrep 2>/dev/null || true
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-imgrep.crt")"
+    rm -f "${HYPERVE_CONF}/secreg-imgrep.crt" "${HYPERVE_CONF}/secreg-imgrep.key"
+    hyperve project delete secreg-imgrep
     rm -rf "${work}"
 }
 
@@ -5278,18 +5278,18 @@ test_security_regression_export_pool_config() {
     # shellcheck disable=SC2039,3043
     local poolName work src
 
-    poolName=$(incus profile device get default root pool)
-    src="$(incus storage get "${poolName}" source)"
+    poolName=$(hyperve profile device get default root pool)
+    src="$(hyperve storage get "${poolName}" source)"
     [ -n "${src}" ]
 
-    work="${INCUS_DIR}/secreg-expcfg"
+    work="${HYPERVE_DIR}/secreg-expcfg"
     rm -rf "${work}"
     mkdir -p "${work}"
 
     # GHSA pending: instance backups carried the full configuration of the
     # storage pool, credentials included, to anyone allowed to export.
-    incus init --empty secreg-expcfg
-    incus export secreg-expcfg "${work}/backup.tar.gz" --instance-only
+    hyperve init --empty secreg-expcfg
+    hyperve export secreg-expcfg "${work}/backup.tar.gz" --instance-only
     tar -xzf "${work}/backup.tar.gz" -C "${work}"
 
     if grep -r -q -F "${src}" "${work}/backup"; then
@@ -5299,7 +5299,7 @@ test_security_regression_export_pool_config() {
     fi
 
     # The instance's own backup file keeps it for disaster recovery.
-    incus delete -f secreg-expcfg
+    hyperve delete -f secreg-expcfg
     rm -rf "${work}"
 }
 
@@ -5313,61 +5313,61 @@ test_security_regression_exec_environment() {
 
     # GHSA pending: the environment of an exec session was passed on the
     # command line of a helper process, readable by every user on the host.
-    incus launch testimage secreg-execenv
-    incus exec secreg-execenv --env "SECREG_TOKEN=${marker}" -- sleep 30 &
+    hyperve launch testimage secreg-execenv
+    hyperve exec secreg-execenv --env "SECREG_TOKEN=${marker}" -- sleep 30 &
     pid=$!
     sleep 3
 
     if pgrep -f "forkexec.*${marker}" >/dev/null; then
         kill "${pid}" 2>/dev/null || true
-        incus delete -f secreg-execenv
+        hyperve delete -f secreg-execenv
         echo "FAIL: the exec environment is visible on the forkexec command line" >&2
         false
     fi
 
     # The value still reaches the command.
-    incus exec secreg-execenv --env "SECREG_TOKEN=${marker}" -- env | grep -q -F "SECREG_TOKEN=${marker}"
+    hyperve exec secreg-execenv --env "SECREG_TOKEN=${marker}" -- env | grep -q -F "SECREG_TOKEN=${marker}"
 
     kill "${pid}" 2>/dev/null || true
     wait "${pid}" 2>/dev/null || true
-    incus delete -f secreg-execenv
+    hyperve delete -f secreg-execenv
 }
 
 test_security_regression_bucket_key_names() {
     # shellcheck disable=SC2039,3043
     local poolName buckets_addr out
 
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
     buckets_addr="127.0.0.1:$(local_tcp_port)"
-    incus config set core.storage_buckets_address "${buckets_addr}"
+    hyperve config set core.storage_buckets_address "${buckets_addr}"
 
     # GHSA pending: bucket key names and credentials weren't validated, and are
     # passed as command line arguments on some storage drivers.
-    incus storage bucket create "${poolName}" secreg-bktkey
+    hyperve storage bucket create "${poolName}" secreg-bktkey
 
     out="$(secreg_api POST "/1.0/storage-pools/${poolName}/buckets/secreg-bktkey/keys" '{"name":"--secreg-opt=1","role":"read-only"}')"
-    if incus query "/1.0/storage-pools/${poolName}/buckets/secreg-bktkey/keys" | grep -q -F -- '--secreg-opt'; then
+    if hyperve query "/1.0/storage-pools/${poolName}/buckets/secreg-bktkey/keys" | grep -q -F -- '--secreg-opt'; then
         echo "FAIL: a bucket key named like a command line option was created" >&2
         printf '  got: %s\n' "${out}" >&2
-        incus storage bucket delete "${poolName}" secreg-bktkey
-        incus config unset core.storage_buckets_address
+        hyperve storage bucket delete "${poolName}" secreg-bktkey
+        hyperve config unset core.storage_buckets_address
         false
     fi
 
     out="$(secreg_api POST "/1.0/storage-pools/${poolName}/buckets/secreg-bktkey/keys" '{"name":"secreg-k1","role":"read-only","access-key":"--secreg-opt=1"}')"
-    if incus query "/1.0/storage-pools/${poolName}/buckets/secreg-bktkey/keys?recursion=1" | grep -q -F -- '--secreg-opt'; then
+    if hyperve query "/1.0/storage-pools/${poolName}/buckets/secreg-bktkey/keys?recursion=1" | grep -q -F -- '--secreg-opt'; then
         echo "FAIL: a bucket access key shaped like a command line option was accepted" >&2
         printf '  got: %s\n' "${out}" >&2
-        incus storage bucket delete "${poolName}" secreg-bktkey
-        incus config unset core.storage_buckets_address
+        hyperve storage bucket delete "${poolName}" secreg-bktkey
+        hyperve config unset core.storage_buckets_address
         false
     fi
 
     # Ordinary keys still work.
-    incus storage bucket key create "${poolName}" secreg-bktkey secreg-ok --role=read-only >/dev/null
+    hyperve storage bucket key create "${poolName}" secreg-bktkey secreg-ok --role=read-only >/dev/null
 
-    incus storage bucket delete "${poolName}" secreg-bktkey
-    incus config unset core.storage_buckets_address
+    hyperve storage bucket delete "${poolName}" secreg-bktkey
+    hyperve config unset core.storage_buckets_address
 }
 
 test_security_regression_nic_host_name() {
@@ -5376,38 +5376,38 @@ test_security_regression_nic_host_name() {
 
     brName="secreghn$$"
     victim="secreghv$$"
-    poolName="$(incus profile device get default root pool)"
+    poolName="$(hyperve profile device get default root pool)"
 
     # GHSA pending: the host_name option of a NIC was taken as is. An instance
     # in a restricted project could name an existing host interface, which was
     # then deleted when the instance started, and the name was also written
     # unquoted into the firewall rules.
     ip link add "${victim}" type dummy
-    incus network create "${brName}" ipv4.address=10.239.51.1/24 ipv4.nat=false ipv6.address=none
-    incus project create secreg-hn -c restricted=true -c features.images=false
-    incus profile device add default root disk pool="${poolName}" path=/ --project secreg-hn
-    incus init --empty secreg-hn1 --project secreg-hn
+    hyperve network create "${brName}" ipv4.address=10.239.51.1/24 ipv4.nat=false ipv6.address=none
+    hyperve project create secreg-hn -c restricted=true -c features.images=false
+    hyperve profile device add default root disk pool="${poolName}" path=/ --project secreg-hn
+    hyperve init --empty secreg-hn1 --project secreg-hn
 
     # A restricted project can't pick the host-side interface name.
-    secreg_expect_fail "Setting the host interface name is forbidden" incus config device add secreg-hn1 eth0 nic network="${brName}" host_name="${victim}" --project secreg-hn
-    secreg_expect_fail "Setting the host interface name is forbidden" incus init --empty secreg-hn2 --project secreg-hn --network "${brName}" -d eth0,host_name="${victim}"
+    secreg_expect_fail "Setting the host interface name is forbidden" hyperve config device add secreg-hn1 eth0 nic network="${brName}" host_name="${victim}" --project secreg-hn
+    secreg_expect_fail "Setting the host interface name is forbidden" hyperve init --empty secreg-hn2 --project secreg-hn --network "${brName}" -d eth0,host_name="${victim}"
 
     # The option is still available without the name.
-    incus config device add secreg-hn1 eth0 nic network="${brName}" --project secreg-hn
+    hyperve config device add secreg-hn1 eth0 nic network="${brName}" --project secreg-hn
 
     # Outside of restricted projects the value must be an interface name.
-    incus init --empty secreg-hn3
-    secreg_expect_fail "host_name" secreg_incus config device add secreg-hn3 eth1 nic network="${brName}" 'host_name=a";drop;"'
-    secreg_expect_fail "host_name" secreg_incus config device add secreg-hn3 eth1 nic network="${brName}" host_name=averyveryverylongname
-    incus config device add secreg-hn3 eth1 nic network="${brName}" host_name="secreghx$$"
+    hyperve init --empty secreg-hn3
+    secreg_expect_fail "host_name" secreg_hyperve config device add secreg-hn3 eth1 nic network="${brName}" 'host_name=a";drop;"'
+    secreg_expect_fail "host_name" secreg_hyperve config device add secreg-hn3 eth1 nic network="${brName}" host_name=averyveryverylongname
+    hyperve config device add secreg-hn3 eth1 nic network="${brName}" host_name="secreghx$$"
 
     # The host interface is untouched.
     ip link show "${victim}" >/dev/null
 
-    incus delete secreg-hn3
-    incus delete secreg-hn1 --project secreg-hn
-    incus project delete secreg-hn
-    incus network delete "${brName}"
+    hyperve delete secreg-hn3
+    hyperve delete secreg-hn1 --project secreg-hn
+    hyperve project delete secreg-hn
+    hyperve network delete "${brName}"
     ip link delete "${victim}"
 }
 
@@ -5420,23 +5420,23 @@ test_security_regression_acl_parent_nic() {
     # GHSA pending: a bridged NIC naming its bridge through "parent" rather
     # than "network" wasn't recorded as a user of its ACLs, so an ACL in use
     # could be deleted or renamed, leaving the NIC without its rules.
-    incus network create "${brName}" ipv4.address=10.239.52.1/24 ipv4.nat=false ipv6.address=none
-    incus network acl create secreg-aclp
-    incus init --empty secreg-aclp1
-    incus config device add secreg-aclp1 eth1 nic nictype=bridged parent="${brName}" security.acls=secreg-aclp
+    hyperve network create "${brName}" ipv4.address=10.239.52.1/24 ipv4.nat=false ipv6.address=none
+    hyperve network acl create secreg-aclp
+    hyperve init --empty secreg-aclp1
+    hyperve config device add secreg-aclp1 eth1 nic nictype=bridged parent="${brName}" security.acls=secreg-aclp
 
-    if ! incus network acl show secreg-aclp | grep -q "/1.0/instances/secreg-aclp1"; then
+    if ! hyperve network acl show secreg-aclp | grep -q "/1.0/instances/secreg-aclp1"; then
         echo "FAIL: a bridged NIC using its bridge as parent isn't listed as using its ACL" >&2
         false
     fi
 
-    secreg_expect_fail "in use" incus network acl delete secreg-aclp
-    secreg_expect_fail "in use" incus network acl rename secreg-aclp secreg-aclp2
+    secreg_expect_fail "in use" hyperve network acl delete secreg-aclp
+    secreg_expect_fail "in use" hyperve network acl rename secreg-aclp secreg-aclp2
 
     # Once the NIC is gone the ACL can be removed.
-    incus delete secreg-aclp1
-    incus network acl delete secreg-aclp
-    incus network delete "${brName}"
+    hyperve delete secreg-aclp1
+    hyperve network acl delete secreg-aclp
+    hyperve network delete "${brName}"
 }
 
 test_security_regression_zone_file_lines() {
@@ -5448,7 +5448,7 @@ test_security_regression_zone_file_lines() {
     # GHSA pending: zone record entries and the zone contact were written to
     # the generated zone file as is, so a line break in one of them added
     # records of the client's choice to the zone.
-    incus network zone create "${zone}"
+    hyperve network zone create "${zone}"
 
     secreg_query_reject "line breaks aren't allowed" POST "/1.0/network-zones/${zone}/records" \
         '{"name":"a","entries":[{"type":"TXT","value":"x\nevil 300 IN A 192.0.2.1"}]}'
@@ -5459,84 +5459,84 @@ test_security_regression_zone_file_lines() {
     secreg_query_reject "Invalid DNS name" PATCH "/1.0/network-zones/${zone}" \
         '{"config":{"dns.nameservers":"ns1.example.net.\nevil 300 IN A 192.0.2.1"}}'
 
-    if incus network zone record list "${zone}" --format csv | grep -q .; then
+    if hyperve network zone record list "${zone}" --format csv | grep -q .; then
         echo "FAIL: a refused zone record was stored" >&2
         false
     fi
 
     # Regular values are still accepted.
-    incus network zone set "${zone}" dns.contact=admin@example.net dns.nameservers=ns1.example.net
-    incus network zone record create "${zone}" ok
-    incus network zone record entry add "${zone}" ok TXT "hello world"
+    hyperve network zone set "${zone}" dns.contact=admin@example.net dns.nameservers=ns1.example.net
+    hyperve network zone record create "${zone}" ok
+    hyperve network zone record entry add "${zone}" ok TXT "hello world"
 
-    incus network zone record delete "${zone}" ok
-    incus network zone delete "${zone}"
+    hyperve network zone record delete "${zone}" ok
+    hyperve network zone delete "${zone}"
 }
 
 test_security_regression_project_limits() {
     # shellcheck disable=SC2039,3043
     local poolName
 
-    poolName="$(incus profile device get default root pool)"
+    poolName="$(hyperve profile device get default root pool)"
 
     # GHSA pending: the aggregate project limits could be sidestepped with
     # values the checks mishandled: a negative limits.processes lowered the
     # project total while lifting the instance's own limit and a huge value
     # wrapped the total around.
-    incus project create secreg-lim -c features.images=false -c limits.processes=100 -c limits.memory=1GiB
-    incus profile device add default root disk pool="${poolName}" path=/ --project secreg-lim
+    hyperve project create secreg-lim -c features.images=false -c limits.processes=100 -c limits.memory=1GiB
+    hyperve profile device add default root disk pool="${poolName}" path=/ --project secreg-lim
 
-    secreg_expect_fail 'Failed parsing "limits.processes"' incus init --empty secreg-lim1 --project secreg-lim -c limits.processes=-1 -c limits.memory=64MiB
-    incus init --empty secreg-lim1 --project secreg-lim -c limits.processes=10 -c limits.memory=64MiB
-    incus init --empty secreg-lim2 --project secreg-lim -c limits.processes=10 -c limits.memory=64MiB
-    secreg_expect_fail 'Failed parsing "limits.processes"' incus config set secreg-lim2 limits.processes=-1 --project secreg-lim
-    secreg_expect_fail "Value too large" incus config set secreg-lim2 limits.processes=9223372036854775807 --project secreg-lim
-    secreg_expect_fail "Value too large" incus config set secreg-lim2 limits.memory=9223372036854775807 --project secreg-lim
+    secreg_expect_fail 'Failed parsing "limits.processes"' hyperve init --empty secreg-lim1 --project secreg-lim -c limits.processes=-1 -c limits.memory=64MiB
+    hyperve init --empty secreg-lim1 --project secreg-lim -c limits.processes=10 -c limits.memory=64MiB
+    hyperve init --empty secreg-lim2 --project secreg-lim -c limits.processes=10 -c limits.memory=64MiB
+    secreg_expect_fail 'Failed parsing "limits.processes"' hyperve config set secreg-lim2 limits.processes=-1 --project secreg-lim
+    secreg_expect_fail "Value too large" hyperve config set secreg-lim2 limits.processes=9223372036854775807 --project secreg-lim
+    secreg_expect_fail "Value too large" hyperve config set secreg-lim2 limits.memory=9223372036854775807 --project secreg-lim
 
     # Regular values within the limits still work.
-    incus config set secreg-lim2 limits.processes=90 --project secreg-lim
-    secreg_expect_fail "" incus config set secreg-lim2 limits.processes=91 --project secreg-lim
+    hyperve config set secreg-lim2 limits.processes=90 --project secreg-lim
+    secreg_expect_fail "" hyperve config set secreg-lim2 limits.processes=91 --project secreg-lim
 
-    incus delete secreg-lim1 secreg-lim2 --project secreg-lim
-    incus project delete secreg-lim
+    hyperve delete secreg-lim1 secreg-lim2 --project secreg-lim
+    hyperve project delete secreg-lim
 }
 
 test_security_regression_project_limits_zero_size() {
     # shellcheck disable=SC2039,3043
     local poolName
 
-    poolName="$(incus profile device get default root pool)"
+    poolName="$(hyperve profile device get default root pool)"
 
     # GHSA pending: a zero disk size counted as nothing toward limits.disk while
     # the storage layer treats it as unlimited.
-    incus project create secreg-limd -c features.images=false -c limits.disk=1GiB
-    incus profile device add default root disk pool="${poolName}" path=/ size=64MiB --project secreg-limd
-    secreg_expect_fail 'has no "size" config set' incus storage volume create "${poolName}" secreg-limv0 size=0 --project secreg-limd
-    incus storage volume create "${poolName}" secreg-limv1 size=64MiB --project secreg-limd
-    secreg_expect_fail 'has no "size" config set' incus storage volume set "${poolName}" secreg-limv1 size=0 --project secreg-limd
-    incus init --empty secreg-limd1 --project secreg-limd
-    secreg_expect_fail 'has no "size" config set' incus config device override secreg-limd1 root size=0 --project secreg-limd
+    hyperve project create secreg-limd -c features.images=false -c limits.disk=1GiB
+    hyperve profile device add default root disk pool="${poolName}" path=/ size=64MiB --project secreg-limd
+    secreg_expect_fail 'has no "size" config set' hyperve storage volume create "${poolName}" secreg-limv0 size=0 --project secreg-limd
+    hyperve storage volume create "${poolName}" secreg-limv1 size=64MiB --project secreg-limd
+    secreg_expect_fail 'has no "size" config set' hyperve storage volume set "${poolName}" secreg-limv1 size=0 --project secreg-limd
+    hyperve init --empty secreg-limd1 --project secreg-limd
+    secreg_expect_fail 'has no "size" config set' hyperve config device override secreg-limd1 root size=0 --project secreg-limd
 
-    incus delete secreg-limd1 --project secreg-limd
-    incus storage volume delete "${poolName}" secreg-limv1 --project secreg-limd
-    incus project delete secreg-limd
+    hyperve delete secreg-limd1 --project secreg-limd
+    hyperve storage volume delete "${poolName}" secreg-limv1 --project secreg-limd
+    hyperve project delete secreg-limd
 }
 
 test_security_regression_project_limits_pool() {
     # shellcheck disable=SC2039,3043
     local poolName
 
-    poolName="$(incus profile device get default root pool)"
+    poolName="$(hyperve profile device get default root pool)"
 
     # GHSA pending: volume updates skipped the limit check when only a
     # pool-specific disk limit was set.
-    incus project create secreg-limp -c features.images=false -c "limits.disk.pool.${poolName}=1GiB"
-    incus storage volume create "${poolName}" secreg-limv2 size=100MiB --project secreg-limp
-    secreg_expect_fail "" incus storage volume set "${poolName}" secreg-limv2 size=5GiB --project secreg-limp
-    incus storage volume set "${poolName}" secreg-limv2 size=200MiB --project secreg-limp
+    hyperve project create secreg-limp -c features.images=false -c "limits.disk.pool.${poolName}=1GiB"
+    hyperve storage volume create "${poolName}" secreg-limv2 size=100MiB --project secreg-limp
+    secreg_expect_fail "" hyperve storage volume set "${poolName}" secreg-limv2 size=5GiB --project secreg-limp
+    hyperve storage volume set "${poolName}" secreg-limv2 size=200MiB --project secreg-limp
 
-    incus storage volume delete "${poolName}" secreg-limv2 --project secreg-limp
-    incus project delete secreg-limp
+    hyperve storage volume delete "${poolName}" secreg-limv2 --project secreg-limp
+    hyperve project delete secreg-limp
 }
 
 test_security_regression_profile_update_validation() {
@@ -5545,50 +5545,50 @@ test_security_regression_profile_update_validation() {
 
     ensure_import_testimage
 
-    poolName="$(incus profile device get default root pool)"
+    poolName="$(hyperve profile device get default root pool)"
 
     # GHSA pending: a profile update was saved before its devices were
     # checked against the instances using the profile, so an update the
     # instances refused still ended up in the profile and applied to them
     # later.
-    incus profile create secreg-pv
-    incus launch testimage secreg-pv1 --profile default --profile secreg-pv
+    hyperve profile create secreg-pv
+    hyperve launch testimage secreg-pv1 --profile default --profile secreg-pv
 
-    secreg_expect_fail "" incus profile device add secreg-pv secreg-ghost disk pool="${poolName}" source=secreg-missing path=/mnt/ghost
+    secreg_expect_fail "" hyperve profile device add secreg-pv secreg-ghost disk pool="${poolName}" source=secreg-missing path=/mnt/ghost
 
-    if incus profile show secreg-pv | grep -q secreg-ghost; then
+    if hyperve profile show secreg-pv | grep -q secreg-ghost; then
         echo "FAIL: a profile update refused by an instance was saved anyway" >&2
         false
     fi
 
     # A valid update still goes through.
-    incus profile set secreg-pv user.secreg=ok
+    hyperve profile set secreg-pv user.secreg=ok
 
-    incus delete -f secreg-pv1
-    incus profile delete secreg-pv
+    hyperve delete -f secreg-pv1
+    hyperve profile delete secreg-pv
 }
 
 test_security_regression_network_allocations() {
     # shellcheck disable=SC2039,3043
     local brName poolName out
 
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     brName="secregna$$"
-    poolName="$(incus profile device get default root pool)"
+    poolName="$(hyperve profile device get default root pool)"
 
     # GHSA-3c9p-936j-gv99: the network allocations of a project using the
     # networks of default listed the leases of the default project's
     # instances rather than those of the project's own.
-    incus network create "${brName}" ipv4.address=10.239.54.1/24 ipv4.nat=false ipv6.address=none
-    incus project create secreg-nat -c restricted=true -c features.networks=false -c features.images=false
-    incus profile device add default root disk pool="${poolName}" path=/ --project secreg-nat
+    hyperve network create "${brName}" ipv4.address=10.239.54.1/24 ipv4.nat=false ipv6.address=none
+    hyperve project create secreg-nat -c restricted=true -c features.networks=false -c features.images=false
+    hyperve profile device add default root disk pool="${poolName}" path=/ --project secreg-nat
     secreg_trust_restricted secreg-na secreg-nat
 
-    incus init --empty secreg-na-secret
-    incus config device add secreg-na-secret eth1 nic network="${brName}" ipv4.address=10.239.54.50
-    incus init --empty secreg-na-own --project secreg-nat
-    incus config device add secreg-na-own eth0 nic network="${brName}" ipv4.address=10.239.54.60 --project secreg-nat
+    hyperve init --empty secreg-na-secret
+    hyperve config device add secreg-na-secret eth1 nic network="${brName}" ipv4.address=10.239.54.50
+    hyperve init --empty secreg-na-own --project secreg-nat
+    hyperve config device add secreg-na-own eth0 nic network="${brName}" ipv4.address=10.239.54.60 --project secreg-nat
 
     out="$(secreg_cert_get secreg-na "/1.0/network-allocations?project=secreg-nat")"
     if printf '%s\n' "${out}" | grep -q -e "secreg-na-secret" -e "10.239.54.50"; then
@@ -5611,19 +5611,19 @@ test_security_regression_network_allocations() {
     fi
 
     # The administrator still sees each project's own.
-    out="$(incus network list-allocations --format csv; incus network list-allocations --project secreg-nat --format csv)"
+    out="$(hyperve network list-allocations --format csv; hyperve network list-allocations --project secreg-nat --format csv)"
     if ! printf '%s\n' "${out}" | grep -q "secreg-na-secret" || ! printf '%s\n' "${out}" | grep -q "secreg-na-own"; then
         echo "FAIL: the administrator's network allocations are incomplete" >&2
         printf '  got: %s\n' "${out}" >&2
         false
     fi
 
-    incus delete secreg-na-own --project secreg-nat
-    incus delete secreg-na-secret
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-na.crt")"
-    rm -f "${INCUS_CONF}/secreg-na.crt" "${INCUS_CONF}/secreg-na.key"
-    incus project delete secreg-nat
-    incus network delete "${brName}"
+    hyperve delete secreg-na-own --project secreg-nat
+    hyperve delete secreg-na-secret
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-na.crt")"
+    rm -f "${HYPERVE_CONF}/secreg-na.crt" "${HYPERVE_CONF}/secreg-na.key"
+    hyperve project delete secreg-nat
+    hyperve network delete "${brName}"
 }
 
 # secreg_big_regexp
@@ -5642,7 +5642,7 @@ secreg_big_regexp() {
 }
 
 test_security_regression_filter_regexp() {
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local work value out elapsed i rc
@@ -5663,12 +5663,12 @@ test_security_regression_filter_regexp() {
     while [ "${i}" -lt 40 ]; do
         printf 'architecture: x86_64\ncreation_date: %d\n' "$((1700000000 + i))" > "${work}/img/metadata.yaml"
         tar -C "${work}/img" -czf "${work}/img.tar.gz" metadata.yaml rootfs
-        incus image import "${work}/img.tar.gz" --alias "secreg-flt-${i}" --public >/dev/null
+        hyperve image import "${work}/img.tar.gz" --alias "secreg-flt-${i}" --public >/dev/null
         i=$((i + 1))
     done
 
     # Sanity: an ordinary unauthenticated filter lists the public images.
-    out="$(curl -k -s "https://${INCUS_ADDR}/1.0/images?filter=architecture+eq+.%2A" | jq '.metadata | length')"
+    out="$(curl -k -s "https://${HYPERVE_ADDR}/1.0/images?filter=architecture+eq+.%2A" | jq '.metadata | length')"
     if [ "${out}" != "40" ]; then
         echo "FAIL: an ordinary filter did not list the 40 public images (got ${out})" >&2
         rc=1
@@ -5676,7 +5676,7 @@ test_security_regression_filter_regexp() {
 
     # No client certificate. An oversized expression is not compiled, the value
     # is then compared as a plain string and the listing returns at once.
-    elapsed="$(curl -k -s -o /dev/null -w '%{time_total}' --max-time 120 "https://${INCUS_ADDR}/1.0/images?filter=architecture+eq+${value}")"
+    elapsed="$(curl -k -s -o /dev/null -w '%{time_total}' --max-time 120 "https://${HYPERVE_ADDR}/1.0/images?filter=architecture+eq+${value}")"
     echo "==> filter_regexp: unauthenticated listing with an oversized expression took ${elapsed}s"
     if [ "${elapsed%%.*}" -ge 2 ]; then
         echo "FAIL: an unauthenticated listing with an oversized filter regular expression took ${elapsed}s" >&2
@@ -5684,11 +5684,11 @@ test_security_regression_filter_regexp() {
     fi
 
     # The filter string itself is bounded too, here for a client restricted to a project.
-    incus project create secreg-flt -c restricted=true
+    hyperve project create secreg-flt -c restricted=true
     secreg_trust_restricted secreg-flt secreg-flt
 
-    out="$(curl -k -s --max-time 120 --cert "${INCUS_CONF}/secreg-flt.crt" --key "${INCUS_CONF}/secreg-flt.key" \
-        "https://${INCUS_ADDR}/1.0/profiles?project=secreg-flt&recursion=1&filter=name+eq+$(head -c 5000 /dev/zero | tr '\0' 'a')")"
+    out="$(curl -k -s --max-time 120 --cert "${HYPERVE_CONF}/secreg-flt.crt" --key "${HYPERVE_CONF}/secreg-flt.key" \
+        "https://${HYPERVE_ADDR}/1.0/profiles?project=secreg-flt&recursion=1&filter=name+eq+$(head -c 5000 /dev/zero | tr '\0' 'a')")"
     if ! printf '%s\n' "${out}" | grep -q 'Filter is too large'; then
         echo "FAIL: a 5KiB filter was accepted" >&2
         printf '  got: %s\n' "$(printf '%s' "${out}" | head -c 300)" >&2
@@ -5697,13 +5697,13 @@ test_security_regression_filter_regexp() {
 
     secreg_assert_alive
 
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-flt.crt")"
-    rm -f "${INCUS_CONF}/secreg-flt.crt" "${INCUS_CONF}/secreg-flt.key"
-    incus project delete secreg-flt
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-flt.crt")"
+    rm -f "${HYPERVE_CONF}/secreg-flt.crt" "${HYPERVE_CONF}/secreg-flt.key"
+    hyperve project delete secreg-flt
 
     i=0
     while [ "${i}" -lt 40 ]; do
-        incus image delete "secreg-flt-${i}"
+        hyperve image delete "secreg-flt-${i}"
         i=$((i + 1))
     done
 
@@ -5720,22 +5720,22 @@ test_security_regression_template_without_definition() {
 
     # GHSA pending: the metadata API accepted a template entry set to null, which
     # the next start dereferenced, taking the whole daemon down.
-    incus init testimage secreg-ntpl
+    hyperve init testimage secreg-ntpl
 
-    meta="$(incus query /1.0/instances/secreg-ntpl/metadata | jq -c '.templates["/etc/secreg"] = null')"
-    out="$(secreg_incus query -X PUT --data "${meta}" /1.0/instances/secreg-ntpl/metadata 2>&1 || true)"
+    meta="$(hyperve query /1.0/instances/secreg-ntpl/metadata | jq -c '.templates["/etc/secreg"] = null')"
+    out="$(secreg_hyperve query -X PUT --data "${meta}" /1.0/instances/secreg-ntpl/metadata 2>&1 || true)"
     if ! printf '%s\n' "${out}" | grep -q 'has no definition'; then
         echo "FAIL: a template without a definition was accepted" >&2
         printf '  got: %s\n' "${out}" >&2
-        incus delete -f secreg-ntpl
+        hyperve delete -f secreg-ntpl
         false
     fi
 
     # The instance still starts and the daemon survives it.
-    incus start secreg-ntpl
+    hyperve start secreg-ntpl
     secreg_assert_alive
 
-    incus delete -f secreg-ntpl
+    hyperve delete -f secreg-ntpl
 }
 
 test_security_regression_image_without_properties() {
@@ -5750,17 +5750,17 @@ test_security_regression_image_without_properties() {
     printf 'architecture: x86_64\ncreation_date: 1700000000\n' > "${work}/img/metadata.yaml"
     tar -C "${work}/img" -czf "${work}/img.tar.gz" metadata.yaml rootfs
 
-    incus image import "${work}/img.tar.gz" --alias secreg-noprop release=1 >/dev/null 2>&1 || true
+    hyperve image import "${work}/img.tar.gz" --alias secreg-noprop release=1 >/dev/null 2>&1 || true
 
-    if ! secreg_incus info >/dev/null 2>&1; then
+    if ! secreg_hyperve info >/dev/null 2>&1; then
         echo "FAIL: an image upload without metadata properties crashed the daemon" >&2
         false
     fi
 
-    fp="$(incus image info secreg-noprop | awk '/^Fingerprint:/ {print $2}')"
-    incus image show "${fp}" | grep -q 'release: "1"'
+    fp="$(hyperve image info secreg-noprop | awk '/^Fingerprint:/ {print $2}')"
+    hyperve image show "${fp}" | grep -q 'release: "1"'
 
-    incus image delete "${fp}"
+    hyperve image delete "${fp}"
     rm -rf "${work}"
 }
 
@@ -5774,16 +5774,16 @@ test_security_regression_config_expansion() {
     # GHSA pending: CPU sets, port ranges and ID maps were expanded entry by
     # entry before any bound was applied, so a single profile update decided how
     # much memory and CPU time the daemon spent on it.
-    incus profile create secreg-exp
+    hyperve profile create secreg-exp
 
-    out="$(incus profile set secreg-exp limits.cpu=0-8000000 2>&1 || true)"
+    out="$(hyperve profile set secreg-exp limits.cpu=0-8000000 2>&1 || true)"
     if ! printf '%s\n' "${out}" | grep -q 'Invalid'; then
         echo "FAIL: a CPU set expanding to millions of entries was accepted" >&2
         printf '  got: %s\n' "${out}" >&2
         rc=1
     fi
 
-    out="$(incus profile device add secreg-exp p1 proxy listen=tcp:127.0.0.1:70000-70001 connect=tcp:127.0.0.1:70000-70001 2>&1 || true)"
+    out="$(hyperve profile device add secreg-exp p1 proxy listen=tcp:127.0.0.1:70000-70001 connect=tcp:127.0.0.1:70000-70001 2>&1 || true)"
     if ! printf '%s\n' "${out}" | grep -q 'Invalid port'; then
         echo "FAIL: a port range past 65535 was accepted" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -5798,23 +5798,23 @@ test_security_regression_config_expansion() {
         i=$((i + 1))
     done
 
-    incus init testimage secreg-exp-c
-    out="$(secreg_incus config set secreg-exp-c "raw.idmap=${map}" 2>&1 || true)"
+    hyperve init testimage secreg-exp-c
+    out="$(secreg_hyperve config set secreg-exp-c "raw.idmap=${map}" 2>&1 || true)"
     if ! printf '%s\n' "${out}" | grep -q 'Too many ID map entries'; then
         echo "FAIL: an ID map of 2000 entries was accepted" >&2
         printf '  got: %s\n' "$(printf '%s' "${out}" | head -c 300)" >&2
         rc=1
     fi
 
-    incus delete -f secreg-exp-c
+    hyperve delete -f secreg-exp-c
 
     # Ordinary values are still fine.
-    incus profile set secreg-exp limits.cpu=0-1
-    secreg_incus profile set secreg-exp "raw.idmap=both 100000 100000"
-    incus profile device add secreg-exp p2 proxy listen=tcp:127.0.0.1:8000-8001 connect=tcp:127.0.0.1:8000-8001
+    hyperve profile set secreg-exp limits.cpu=0-1
+    secreg_hyperve profile set secreg-exp "raw.idmap=both 100000 100000"
+    hyperve profile device add secreg-exp p2 proxy listen=tcp:127.0.0.1:8000-8001 connect=tcp:127.0.0.1:8000-8001
 
     secreg_assert_alive
-    incus profile delete secreg-exp
+    hyperve profile delete secreg-exp
 
     [ "${rc}" = "0" ]
 }
@@ -5828,9 +5828,9 @@ test_security_regression_unreadable_dates() {
     # GHSA pending: an expiry date whose UTC year is past 9999 was stored as
     # given but can't be read back, so every listing touching the row failed
     # and the expiry tasks stopped.
-    incus init testimage secreg-date
+    hyperve init testimage secreg-date
 
-    out="$(secreg_incus query -X POST --data '{"name":"s1","expires_at":"9999-12-31T23:59:59-23:59"}' /1.0/instances/secreg-date/snapshots 2>&1 || true)"
+    out="$(secreg_hyperve query -X POST --data '{"name":"s1","expires_at":"9999-12-31T23:59:59-23:59"}' /1.0/instances/secreg-date/snapshots 2>&1 || true)"
     if ! printf '%s\n' "${out}" | grep -q 'Dates must fall between'; then
         echo "FAIL: a snapshot expiry past year 9999 was accepted" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -5838,55 +5838,55 @@ test_security_regression_unreadable_dates() {
     fi
 
     # Listings still work and ordinary dates are accepted.
-    secreg_incus query -X POST --wait --data '{"name":"s2","expires_at":"2999-12-31T23:59:59Z"}' /1.0/instances/secreg-date/snapshots >/dev/null
-    incus query "/1.0/instances/secreg-date/snapshots?recursion=1" | grep -q '"/1.0/instances/secreg-date/snapshots/s2"\|"name": *"s2"'
+    secreg_hyperve query -X POST --wait --data '{"name":"s2","expires_at":"2999-12-31T23:59:59Z"}' /1.0/instances/secreg-date/snapshots >/dev/null
+    hyperve query "/1.0/instances/secreg-date/snapshots?recursion=1" | grep -q '"/1.0/instances/secreg-date/snapshots/s2"\|"name": *"s2"'
 
-    incus delete -f secreg-date
+    hyperve delete -f secreg-date
 }
 
 test_security_regression_restricted_targets() {
     ensure_import_testimage
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local poolName fp out rc
     rc=0
-    poolName=$(incus profile device get default root pool)
+    poolName=$(hyperve profile device get default root pool)
 
     # GHSA-chhj-pwx6-9cx3: besides push mode migration, a client restricted to a
     # project could make the server connect to a URL of its choice through the
     # upload target of an instance or volume backup and through the target of an
     # image export.
-    incus project create secreg-tgt -c restricted=true -c restricted.backups=allow
-    incus profile device add default root disk pool="${poolName}" path=/ --project secreg-tgt
-    incus image copy testimage local: --project default --target-project secreg-tgt --alias testimage
-    incus init testimage secreg-tgt-c --project secreg-tgt
-    incus project set secreg-tgt restricted.images.servers=images.example.org
-    incus storage volume create "${poolName}" secreg-tgt-v --project secreg-tgt
+    hyperve project create secreg-tgt -c restricted=true -c restricted.backups=allow
+    hyperve profile device add default root disk pool="${poolName}" path=/ --project secreg-tgt
+    hyperve image copy testimage local: --project default --target-project secreg-tgt --alias testimage
+    hyperve init testimage secreg-tgt-c --project secreg-tgt
+    hyperve project set secreg-tgt restricted.images.servers=images.example.org
+    hyperve storage volume create "${poolName}" secreg-tgt-v --project secreg-tgt
     secreg_trust_restricted secreg-tgt secreg-tgt
 
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-tgt.crt" --key "${INCUS_CONF}/secreg-tgt.key" -X POST \
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-tgt.crt" --key "${HYPERVE_CONF}/secreg-tgt.key" -X POST \
         -d '{"target":{"protocol":"s3","url":"http://127.0.0.1:1","bucket_name":"b","path":"p","access_key":"a","secret_key":"s"}}' \
-        "https://${INCUS_ADDR}/1.0/instances/secreg-tgt-c/backups?project=secreg-tgt")"
+        "https://${HYPERVE_ADDR}/1.0/instances/secreg-tgt-c/backups?project=secreg-tgt")"
     if ! printf '%s\n' "${out}" | grep -q '"error_code":403'; then
         echo "FAIL: a restricted client could set an instance backup upload target" >&2
         printf '  got: %s\n' "$(printf '%s' "${out}" | head -c 300)" >&2
         rc=1
     fi
 
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-tgt.crt" --key "${INCUS_CONF}/secreg-tgt.key" -X POST \
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-tgt.crt" --key "${HYPERVE_CONF}/secreg-tgt.key" -X POST \
         -d '{"target":{"protocol":"s3","url":"http://127.0.0.1:1","bucket_name":"b","path":"p","access_key":"a","secret_key":"s"}}' \
-        "https://${INCUS_ADDR}/1.0/storage-pools/${poolName}/volumes/custom/secreg-tgt-v/backups?project=secreg-tgt")"
+        "https://${HYPERVE_ADDR}/1.0/storage-pools/${poolName}/volumes/custom/secreg-tgt-v/backups?project=secreg-tgt")"
     if ! printf '%s\n' "${out}" | grep -q '"error_code":403'; then
         echo "FAIL: a restricted client could set a volume backup upload target" >&2
         printf '  got: %s\n' "$(printf '%s' "${out}" | head -c 300)" >&2
         rc=1
     fi
 
-    fp="$(incus image info testimage --project secreg-tgt | awk '/^Fingerprint:/ {print $2}')"
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-tgt.crt" --key "${INCUS_CONF}/secreg-tgt.key" -X POST \
+    fp="$(hyperve image info testimage --project secreg-tgt | awk '/^Fingerprint:/ {print $2}')"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-tgt.crt" --key "${HYPERVE_CONF}/secreg-tgt.key" -X POST \
         -d '{"target":"https://127.0.0.1:1","aliases":[]}' \
-        "https://${INCUS_ADDR}/1.0/images/${fp}/export?project=secreg-tgt")"
+        "https://${HYPERVE_ADDR}/1.0/images/${fp}/export?project=secreg-tgt")"
     if ! printf '%s\n' "${out}" | grep -q "isn't allowed in this project"; then
         echo "FAIL: a restricted client could push an image to a server outside restricted.images.servers" >&2
         printf '  got: %s\n' "$(printf '%s' "${out}" | head -c 300)" >&2
@@ -5894,8 +5894,8 @@ test_security_regression_restricted_targets() {
     fi
 
     # Sanity: a backup without a target is still allowed in the restricted project.
-    out="$(curl -k -s --cert "${INCUS_CONF}/secreg-tgt.crt" --key "${INCUS_CONF}/secreg-tgt.key" -X POST \
-        -d '{"name":"b2"}' "https://${INCUS_ADDR}/1.0/instances/secreg-tgt-c/backups?project=secreg-tgt")"
+    out="$(curl -k -s --cert "${HYPERVE_CONF}/secreg-tgt.crt" --key "${HYPERVE_CONF}/secreg-tgt.key" -X POST \
+        -d '{"name":"b2"}' "https://${HYPERVE_ADDR}/1.0/instances/secreg-tgt-c/backups?project=secreg-tgt")"
     if ! printf '%s\n' "${out}" | grep -q '"type":"async"'; then
         echo "FAIL: a restricted client could no longer create a plain backup" >&2
         printf '  got: %s\n' "$(printf '%s' "${out}" | head -c 300)" >&2
@@ -5905,12 +5905,12 @@ test_security_regression_restricted_targets() {
     # Let any operation started above finish before cleaning up.
     sleep 3
 
-    incus config trust remove "$(cert_fingerprint "${INCUS_CONF}/secreg-tgt.crt")"
-    rm -f "${INCUS_CONF}/secreg-tgt.crt" "${INCUS_CONF}/secreg-tgt.key"
-    incus delete -f secreg-tgt-c --project secreg-tgt
-    incus storage volume delete "${poolName}" secreg-tgt-v --project secreg-tgt
-    incus image delete "${fp}" --project secreg-tgt
-    incus project delete secreg-tgt
+    hyperve config trust remove "$(cert_fingerprint "${HYPERVE_CONF}/secreg-tgt.crt")"
+    rm -f "${HYPERVE_CONF}/secreg-tgt.crt" "${HYPERVE_CONF}/secreg-tgt.key"
+    hyperve delete -f secreg-tgt-c --project secreg-tgt
+    hyperve storage volume delete "${poolName}" secreg-tgt-v --project secreg-tgt
+    hyperve image delete "${fp}" --project secreg-tgt
+    hyperve project delete secreg-tgt
 
     [ "${rc}" = "0" ]
 }
@@ -5929,11 +5929,11 @@ test_security_regression_guestapi_body_size() {
 
     # GHSA pending: the guest API decoded request bodies of any size, so a guest
     # could make the daemon buffer far more than the instance's own memory limit.
-    incus launch testimage secreg-gbody -c security.guestapi=true
-    incus file push --mode 0755 secreg-guest/secreg-guest secreg-gbody/bin/
+    hyperve launch testimage secreg-gbody -c security.guestapi=true
+    hyperve file push --mode 0755 secreg-guest/secreg-guest secreg-gbody/bin/
 
     # Sanity: a small invalid state gets the usual answer.
-    out="$(incus exec secreg-gbody -- secreg-guest big-patch 16)"
+    out="$(hyperve exec secreg-gbody -- secreg-guest big-patch 16)"
     if [ "${out%% *}" != "status=400" ]; then
         echo "FAIL: the guest API state update did not answer as expected" >&2
         printf '  got: %s\n' "${out}" >&2
@@ -5941,7 +5941,7 @@ test_security_regression_guestapi_body_size() {
     fi
 
     # Pre-fix the whole 4MiB value is decoded and echoed back in the error.
-    out="$(incus exec secreg-gbody -- secreg-guest big-patch 4194304)"
+    out="$(hyperve exec secreg-gbody -- secreg-guest big-patch 4194304)"
     size="${out##*size=}"
     if [ "${size}" -gt 65536 ] 2>/dev/null || [ "${out#status=}" = "${out}" ]; then
         echo "FAIL: the guest API read a 4MiB request body" >&2
@@ -5951,7 +5951,7 @@ test_security_regression_guestapi_body_size() {
 
     secreg_assert_alive
 
-    incus delete -f secreg-gbody
+    hyperve delete -f secreg-gbody
     rm -f secreg-guest/secreg-guest
 }
 
@@ -5964,9 +5964,9 @@ test_security_regression_netns_address_count() {
     # GHSA pending: the instance state reported every address found in the
     # instance's network namespace, so the guest decided how much memory each
     # state query cost the daemon.
-    incus launch testimage secreg-addrs
+    hyperve launch testimage secreg-addrs
     # shellcheck disable=SC2016
-    secreg_incus exec secreg-addrs -- sh -c '
+    secreg_hyperve exec secreg-addrs -- sh -c '
         i=0
         while [ "${i}" -lt 9000 ]; do
             ip addr add "10.$((100 + i / 62500)).$((i / 250 % 250)).$((i % 250 + 1))/32" dev lo
@@ -5974,9 +5974,9 @@ test_security_regression_netns_address_count() {
         done'
 
     # Make sure the addresses are there.
-    [ "$(incus exec secreg-addrs -- ip -4 addr show dev lo | grep -c "inet 10\.")" = "9000" ]
+    [ "$(hyperve exec secreg-addrs -- ip -4 addr show dev lo | grep -c "inet 10\.")" = "9000" ]
 
-    count="$(incus query /1.0/instances/secreg-addrs/state | jq '[.network // {} | .[] | .addresses // [] | .[]] | length')"
+    count="$(hyperve query /1.0/instances/secreg-addrs/state | jq '[.network // {} | .[] | .addresses // [] | .[]] | length')"
     if [ "${count}" -gt 8192 ]; then
         echo "FAIL: the instance state reported ${count} guest addresses" >&2
         false
@@ -5984,16 +5984,16 @@ test_security_regression_netns_address_count() {
 
     secreg_assert_alive
 
-    incus delete -f secreg-addrs
+    hyperve delete -f secreg-addrs
 }
 
 test_security_regression_image_server_replies() {
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     # shellcheck disable=SC2039,3043
     local work port crt key ready server cert req out sent start elapsed rc i bin
     rc=0
-    bin="$(unset -f incus incus_remote 2>/dev/null; command -v incus)"
+    bin="$(unset -f hyperve hyperve_remote 2>/dev/null; command -v hyperve)"
 
     work="${TEST_DIR}/secreg-imgsrv"
     rm -rf "${work}"
@@ -6027,7 +6027,7 @@ images = {"content_id": "images", "datatype": "image-downloads", "format": "prod
               "aliases": "secreg/stall", "arch": "amd64", "os": "secreg", "release": "1",
               "release_title": "1", "variant": "default",
               "versions": {"20260101_0000": {"items": {
-                  "incus.tar.xz": {"ftype": "incus.tar.xz", "sha256": "a" * 64, "size": 1048576,
+                  "hyperve.tar.xz": {"ftype": "hyperve.tar.xz", "sha256": "a" * 64, "size": 1048576,
                                    "path": "images/meta.tar.xz",
                                    "combined_squashfs_sha256": "b" * 64},
                   "root.squashfs": {"ftype": "squashfs", "sha256": "c" * 64, "size": 1048576,
@@ -6101,7 +6101,7 @@ EOF
 
     # Endless index: the daemon must give up long before the server is done.
     req="{\"source\":{\"type\":\"image\",\"mode\":\"pull\",\"protocol\":\"simplestreams\",\"server\":\"https://127.0.0.1:${port}/big\",\"alias\":\"x\",\"certificate\":${cert}}}"
-    secreg_incus query --wait -X POST --data "${req}" /1.0/images >/dev/null 2>&1 || true
+    secreg_hyperve query --wait -X POST --data "${req}" /1.0/images >/dev/null 2>&1 || true
 
     i=0
     while [ ! -e "${work}/sent" ] && [ "${i}" -lt 300 ]; do

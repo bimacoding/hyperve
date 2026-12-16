@@ -41,7 +41,7 @@ func OVNDeleteAddressSetsViaACLs(s *state.State, l logger.Logger, client *ovn.NB
 				return fmt.Errorf("Failed loading address set %q: %w", setName, err)
 			}
 
-			err = client.DeleteAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("incus_set%d", addrSet.ID())))
+			err = client.DeleteAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("hyperve_set%d", addrSet.ID())))
 			if err != nil {
 				return fmt.Errorf("Failed removing address set %q from OVN: %w", setName, err)
 			}
@@ -117,11 +117,11 @@ func OVNEnsureAddressSets(s *state.State, l logger.Logger, client *ovn.NB, proje
 		}
 
 		// Check if the address set exists in OVN.
-		existingIPv4Set, existingIPv6Set, err := client.GetAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("incus_set%d", addrSet.ID())))
+		existingIPv4Set, existingIPv6Set, err := client.GetAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("hyperve_set%d", addrSet.ID())))
 
 		// If address sets do not exist, create them.
 		if errors.Is(err, ovn.ErrNotFound) {
-			err = client.CreateAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("incus_set%d", addrSet.ID())), ipNets...)
+			err = client.CreateAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("hyperve_set%d", addrSet.ID())), ipNets...)
 			ipNetStrings := make([]string, len(ipNets))
 			if err != nil {
 				for i, ipNet := range ipNets {
@@ -132,7 +132,7 @@ func OVNEnsureAddressSets(s *state.State, l logger.Logger, client *ovn.NB, proje
 			}
 
 			revertion.Add(func() {
-				_ = client.DeleteAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("incus_set%d", addrSet.ID())))
+				_ = client.DeleteAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("hyperve_set%d", addrSet.ID())))
 			})
 		} else {
 			if err != nil && !errors.Is(err, ovn.ErrNotFound) {
@@ -209,14 +209,14 @@ func OVNEnsureAddressSets(s *state.State, l logger.Logger, client *ovn.NB, proje
 
 			// Update OVN sets.
 			if len(addIPv4) > 0 || len(addIPv6) > 0 {
-				err = client.UpdateAddressSetAdd(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("incus_set%d", addrSet.ID())), append(addIPv4, addIPv6...)...)
+				err = client.UpdateAddressSetAdd(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("hyperve_set%d", addrSet.ID())), append(addIPv4, addIPv6...)...)
 				if err != nil {
 					return nil, fmt.Errorf("Failed adding addresses to address set %q in OVN: %w", asInfo.Name, err)
 				}
 			}
 
 			if len(removeIPv4) > 0 || len(removeIPv6) > 0 {
-				err = client.UpdateAddressSetRemove(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("incus_set%d", addrSet.ID())), append(removeIPv4, removeIPv6...)...)
+				err = client.UpdateAddressSetRemove(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("hyperve_set%d", addrSet.ID())), append(removeIPv4, removeIPv6...)...)
 				if err != nil {
 					return nil, fmt.Errorf("Failed removing addresses from address set %q in OVN: %w", asInfo.Name, err)
 				}
@@ -259,7 +259,7 @@ func OVNAddressSetDeleteIfUnused(s *state.State, l logger.Logger, client *ovn.NB
 	}
 
 	// Address set is unused by OVN, remove from OVN.
-	err = client.DeleteAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("incus_set%d", addrSet.ID())))
+	err = client.DeleteAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("hyperve_set%d", addrSet.ID())))
 	if err != nil {
 		return fmt.Errorf("Failed removing address set %q from OVN: %w", setName, err)
 	}
@@ -286,7 +286,7 @@ func OVNAddressSetsDeleteIfUnused(s *state.State, l logger.Logger, client *ovn.N
 	}
 
 	for _, set := range Sets {
-		_, _, err := client.GetAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("incus_set%d", set.ID)))
+		_, _, err := client.GetAddressSet(context.TODO(), ovn.OVNAddressSet(fmt.Sprintf("hyperve_set%d", set.ID)))
 
 		// If address sets do not exist, continue.
 		if errors.Is(err, ovn.ErrNotFound) {

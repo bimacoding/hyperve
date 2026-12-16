@@ -943,7 +943,7 @@ func ImageUnpack(imageFile string, vol drivers.Volume, destBlockFile string, sys
 		}
 	} else {
 		// Dealing with unified tarballs require an initial unpack to a temporary directory.
-		tempDir, err := os.MkdirTemp(internalUtil.VarPath("images"), "incus_image_unpack_")
+		tempDir, err := os.MkdirTemp(internalUtil.VarPath("images"), "hyperve_image_unpack_")
 		if err != nil {
 			return -1, err
 		}

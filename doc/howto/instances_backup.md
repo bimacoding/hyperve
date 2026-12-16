@@ -44,7 +44,7 @@ Instance snapshots are stored in the same storage pool as the instance volume it
 
 Use the following command to create a snapshot of an instance:
 
-    incus snapshot create <instance_name> [<snapshot name>]
+    hyperve snapshot create <instance_name> [<snapshot name>]
 
 % Include content from [storage_backup_volume.md](storage_backup_volume.md)
 ```{include} storage_backup_volume.md
@@ -59,17 +59,17 @@ Note that this feature is not fully supported for containers because of CRIU lim
 
 Use the following command to display the snapshots for an instance:
 
-    incus info <instance_name>
+    hyperve info <instance_name>
 
 You can view or modify snapshots in a similar way to instances, by referring to the snapshot with `<instance_name>/<snapshot_name>`.
 
 To show configuration information about a snapshot, use the following command:
 
-    incus config show <instance_name>/<snapshot_name>
+    hyperve config show <instance_name>/<snapshot_name>
 
 To change the expiry date of a snapshot, use the following command:
 
-    incus config edit <instance_name>/<snapshot_name>
+    hyperve config edit <instance_name>/<snapshot_name>
 
 ```{note}
 In general, snapshots cannot be edited, because they preserve the state of the instance.
@@ -79,7 +79,7 @@ Other changes to the configuration are silently ignored.
 
 To delete a snapshot, use the following command:
 
-    incus snapshot delete <instance_name> <snapshot_name>
+    hyperve snapshot delete <instance_name> <snapshot_name>
 
 ### Schedule instance snapshots
 
@@ -88,11 +88,11 @@ To do so, set the {config:option}`instance-snapshots:snapshots.schedule` instanc
 
 For example, to configure daily snapshots, use the following command:
 
-    incus config set <instance_name> snapshots.schedule=@daily
+    hyperve config set <instance_name> snapshots.schedule=@daily
 
 To configure taking a snapshot every day at 6 am, use the following command:
 
-    incus config set <instance_name> snapshots.schedule="0 6 * * *"
+    hyperve config set <instance_name> snapshots.schedule="0 6 * * *"
 
 When scheduling regular snapshots, consider setting an automatic expiry ({config:option}`instance-snapshots:snapshots.expiry`) and a naming pattern for snapshots ({config:option}`instance-snapshots:snapshots.pattern`).
 You should also configure whether you want to take snapshots of instances that are not running ({config:option}`instance-snapshots:snapshots.schedule.stopped`).
@@ -105,7 +105,7 @@ The same applies to virtual machines on `lvmcluster` storage pools and to the st
 
 To do so, use the following command:
 
-    incus snapshot restore <instance_name> <snapshot_name>
+    hyperve snapshot restore <instance_name> <snapshot_name>
 
 If the snapshot is stateful (which means that it contains information about the running state of the instance), you can add the `--stateful` flag to restore the state.
 
@@ -119,7 +119,7 @@ For highest reliability, store the backup file on a different file system to ens
 
 Use the following command to export an instance to a compressed file (for example, `/path/to/my-instance.tgz`):
 
-    incus export <instance_name> [<file_path>]
+    hyperve export <instance_name> [<file_path>]
 
 If you do not specify a file path, the export file is saved as `<instance_name>.<extension>` in the working directory (for example, `my-container.tar.gz`).
 
@@ -142,7 +142,7 @@ If you do not specify a file path, the export file is saved as `<instance_name>.
 You can import an export file (for example, `/path/to/my-backup.tgz`) as a new instance.
 To do so, use the following command:
 
-    incus import <file_path> [<instance_name>]
+    hyperve import <file_path> [<instance_name>]
 
 If you do not specify an instance name, the original name of the exported instance is used for the new instance.
 If an instance with that name already (or still) exists in the specified storage pool, the command returns an error.
@@ -151,18 +151,18 @@ In that case, either delete the existing instance before importing the backup or
 The imported instance keeps the identity of the exported one (its `volatile.uuid` and MAC addresses), so the import is rejected while the exported instance still exists.
 To import the backup next to it, add `--copy` to give the new instance a new identity, like an instance copy:
 
-    incus import <file_path> <new_instance_name> --copy
+    hyperve import <file_path> <new_instance_name> --copy
 
 The export file contains the full configuration of the instance, including its devices.
 When importing on a different server, some of that configuration might not be valid anymore.
 A common example is a NIC device with a static IP address that is not part of the subnet of the local network, which fails with an error like:
 
-    Error: Failed importing backup: Failed creating instance record: Failed initializing instance: Invalid devices: Device validation failed for "eth0": Device IP address "10.80.1.100" not within network "incusbr0" subnet
+    Error: Failed importing backup: Failed creating instance record: Failed initializing instance: Invalid devices: Device validation failed for "eth0": Device IP address "10.80.1.100" not within network "hypervebr0" subnet
 
 Use the `--config` (`-c`) and `--device` (`-d`) flags to override configuration keys and device options during the import.
 For example, to set new static addresses on the `eth0` device:
 
-    incus import <file_path> -d eth0,ipv4.address=<new_ipv4_address> -d eth0,ipv6.address=<new_ipv6_address>
+    hyperve import <file_path> -d eth0,ipv4.address=<new_ipv4_address> -d eth0,ipv6.address=<new_ipv6_address>
 
 Alternatively, remove the key entirely (`-d eth0,ipv4.address=`) to let the instance get an address from the local network instead.
 

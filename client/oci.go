@@ -1,4 +1,4 @@
-package incus
+package hyperve
 
 import (
 	"errors"

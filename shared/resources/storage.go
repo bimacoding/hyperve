@@ -158,7 +158,7 @@ func udevLinks(dir string) (map[string]string, error) {
 	return links, nil
 }
 
-// GetStorage returns a filled api.ResourcesStorage struct ready for use by Incus.
+// GetStorage returns a filled api.ResourcesStorage struct ready for use by HyperVE.
 func GetStorage() (*api.ResourcesStorage, error) {
 	storage := api.ResourcesStorage{}
 	storage.Disks = []api.ResourcesStorageDisk{}

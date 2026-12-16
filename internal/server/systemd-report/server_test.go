@@ -62,7 +62,7 @@ func listMetrics(t *testing.T, path string) map[string]float64 {
 }
 
 func TestSystemdReportMetrics(t *testing.T) {
-	prefix := "org.linuxcontainers.Incus."
+	prefix := "org.linuxcontainers.HyperVE."
 
 	for _, tc := range []struct {
 		name     string
@@ -93,7 +93,7 @@ func TestSystemdReportMetrics(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			dir := t.TempDir()
 			require.NoError(t, os.Chmod(dir, 0o700))
-			path := filepath.Join(dir, "org.linuxcontainers.Incus")
+			path := filepath.Join(dir, "org.linuxcontainers.HyperVE")
 			server, err := systemdreport.Start(path, func(context.Context) (systemdreport.Snapshot, error) { return tc.snapshot, nil })
 			require.NoError(t, err)
 			t.Cleanup(func() { require.NoError(t, server.Close()) })
@@ -106,7 +106,7 @@ func TestSystemdReportMetrics(t *testing.T) {
 func TestSystemdReportSocketLifecycle(t *testing.T) {
 	dir := t.TempDir()
 	require.NoError(t, os.Chmod(dir, 0o700))
-	path := filepath.Join(dir, "org.linuxcontainers.Incus")
+	path := filepath.Join(dir, "org.linuxcontainers.HyperVE")
 	source := func(context.Context) (systemdreport.Snapshot, error) { return systemdreport.Snapshot{}, nil }
 
 	// A stale socket left behind by a previous daemon gets replaced.
@@ -143,7 +143,7 @@ func TestSystemdReportSocketLifecycle(t *testing.T) {
 func TestSystemdReportProtocol(t *testing.T) {
 	dir := t.TempDir()
 	require.NoError(t, os.Chmod(dir, 0o700))
-	path := filepath.Join(dir, "org.linuxcontainers.Incus")
+	path := filepath.Join(dir, "org.linuxcontainers.HyperVE")
 	server, err := systemdreport.Start(path, func(context.Context) (systemdreport.Snapshot, error) {
 		return systemdreport.Snapshot{}, nil
 	})

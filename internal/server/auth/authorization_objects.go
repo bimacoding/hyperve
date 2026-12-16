@@ -27,7 +27,7 @@ const (
 	objectTypeDelimiter = ":"
 
 	// objectElementDelimiter is the string which separates the elements of an object that make it a uniquely identifiable
-	// resource. This was chosen because the character is not allowed in the majority of Incus resource names. Nevertheless
+	// resource. This was chosen because the character is not allowed in the majority of HyperVE resource names. Nevertheless
 	// it is still necessary to escape this character in order to reliably construct/deconstruct an Object.
 	objectElementDelimiter = "/"
 )
@@ -253,7 +253,7 @@ func ObjectUser(userName string) Object {
 
 // ObjectServer represents a server.
 func ObjectServer() Object {
-	object, _ := NewObject(ObjectTypeServer, "", "incus")
+	object, _ := NewObject(ObjectTypeServer, "", "hyperve")
 	return object
 }
 

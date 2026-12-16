@@ -5,18 +5,18 @@ See the following sections for instructions on how to create, configure, view an
 
 ## Configure the S3 address
 
-If you want to use storage buckets on local storage (thus in a `dir`, `btrfs`, `lvm`, or `zfs` pool), you must configure the S3 address for your Incus server.
+If you want to use storage buckets on local storage (thus in a `dir`, `btrfs`, `lvm`, or `zfs` pool), you must configure the S3 address for your HyperVE server.
 This is the address that you can then use to access the buckets through the S3 protocol.
 
 To configure the S3 address, set the {config:option}`server-core:core.storage_buckets_address` server configuration option.
 For example:
 
-    incus config set core.storage_buckets_address=:8555
+    hyperve config set core.storage_buckets_address=:8555
 
 (howto-storage-buckets-cluster)=
 ## Storage buckets in a cluster
 
-Incus does not replicate the data of storage buckets across the cluster.
+HyperVE does not replicate the data of storage buckets across the cluster.
 When using local storage (`dir`, `btrfs`, `lvm` or `zfs` pools), each storage bucket belongs to the cluster member it was created on.
 
 As with storage volumes, as long as the bucket name is unique within the cluster, bucket operations are transparently forwarded to the server that stores the bucket.
@@ -38,13 +38,13 @@ See {ref}`storage-buckets` for detailed information.
 
 Use the following command to create a storage bucket in a storage pool:
 
-    incus storage bucket create <pool_name> <bucket_name> [configuration_options...]
+    hyperve storage bucket create <pool_name> <bucket_name> [configuration_options...]
 
 See the {ref}`storage-drivers` documentation for a list of available storage bucket configuration options for each driver that supports object storage.
 
 To add a storage bucket on a cluster member, add the `--target` flag:
 
-    incus storage bucket create <pool_name> <bucket_name> --target=<cluster_member> [configuration_options...]
+    hyperve storage bucket create <pool_name> <bucket_name> --target=<cluster_member> [configuration_options...]
 
 ```{note}
 For most storage drivers, storage buckets are not replicated across the cluster and exist only on the member for which they were created.
@@ -58,19 +58,19 @@ See the {ref}`storage-drivers` documentation for the available configuration opt
 
 Use the following command to set configuration options for a storage bucket:
 
-    incus storage bucket set <pool_name> <bucket_name> <key>=<value>
+    hyperve storage bucket set <pool_name> <bucket_name> <key>=<value>
 
 For example, to set the quota size of a bucket, use the following command:
 
-    incus storage bucket set my-pool my-bucket size=1MiB
+    hyperve storage bucket set my-pool my-bucket size=1MiB
 
 You can also edit the storage bucket configuration by using the following command:
 
-    incus storage bucket edit <pool_name> <bucket_name>
+    hyperve storage bucket edit <pool_name> <bucket_name>
 
 Use the following command to delete a storage bucket and its keys:
 
-    incus storage bucket delete <pool_name> <bucket_name>
+    hyperve storage bucket delete <pool_name> <bucket_name>
 
 ### View storage buckets
 
@@ -78,11 +78,11 @@ You can display a list of all available storage buckets in a storage pool and ch
 
 To list all available storage buckets in a storage pool, use the following command:
 
-    incus storage bucket list <pool_name>
+    hyperve storage bucket list <pool_name>
 
 To show detailed information about a specific bucket, use the following command:
 
-    incus storage bucket show <pool_name> <bucket_name>
+    hyperve storage bucket show <pool_name> <bucket_name>
 
 ### Resize a storage bucket
 
@@ -90,7 +90,7 @@ By default, storage buckets do not have a quota applied.
 
 To set or change a quota for a storage bucket, set its size configuration:
 
-    incus storage bucket set <pool_name> <bucket_name> size=<new_size>
+    hyperve storage bucket set <pool_name> <bucket_name> size=<new_size>
 
 ```{important}
 - Growing a storage bucket usually works (if the storage pool has sufficient storage).
@@ -119,11 +119,11 @@ If the role is not specified when creating a bucket key, the role used is `read-
 
 Use the following command to create a set of credentials for a storage bucket:
 
-    incus storage bucket key create <pool_name> <bucket_name> <key_name> [configuration_options...]
+    hyperve storage bucket key create <pool_name> <bucket_name> <key_name> [configuration_options...]
 
 Use the following command to create a set of credentials for a storage bucket with a specific role:
 
-    incus storage bucket key create <pool_name> <bucket_name> <key_name> --role=admin [configuration_options...]
+    hyperve storage bucket key create <pool_name> <bucket_name> <key_name> --role=admin [configuration_options...]
 
 These commands will generate and display a random set of credential keys.
 
@@ -131,18 +131,18 @@ These commands will generate and display a random set of credential keys.
 
 Use the following command to edit an existing bucket key:
 
-    incus storage bucket key edit <pool_name> <bucket_name> <key_name>
+    hyperve storage bucket key edit <pool_name> <bucket_name> <key_name>
 
 Use the following command to delete an existing bucket key:
 
-    incus storage bucket key delete <pool_name> <bucket_name> <key_name>
+    hyperve storage bucket key delete <pool_name> <bucket_name> <key_name>
 
 ### View storage bucket keys
 
 Use the following command to see the keys defined for an existing bucket:
 
-    incus storage bucket key list <pool_name> <bucket_name>
+    hyperve storage bucket key list <pool_name> <bucket_name>
 
 Use the following command to see a specific bucket key:
 
-    incus storage bucket key show <pool_name> <bucket_name> <key_name>
+    hyperve storage bucket key show <pool_name> <bucket_name> <key_name>

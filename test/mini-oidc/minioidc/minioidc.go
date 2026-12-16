@@ -20,8 +20,8 @@ import (
 
 func init() {
 	storage.RegisterClients(
-		storage.IncusDeviceClient("device", op.AccessTokenTypeJWT),
-		storage.IncusDeviceClient("device-opaque", op.AccessTokenTypeBearer),
+		storage.HyperVEDeviceClient("device", op.AccessTokenTypeJWT),
+		storage.HyperVEDeviceClient("device-opaque", op.AccessTokenTypeBearer),
 	)
 }
 

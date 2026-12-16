@@ -2,22 +2,22 @@ test_port_forward() {
     echo "==> API extension instance_port_forward"
 
     ensure_import_testimage
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     MESSAGE="Port forward test string"
     HOST_TCP_PORT=$(local_tcp_port)
-    incus launch testimage pfTester
+    hyperve launch testimage pfTester
 
     # Check basic request validation.
-    ! incus port-forward pfTester 99999 8080 || false
-    ! incus query -X POST -d '{"address": "127.0.0.1", "port": 4321}' /1.0/instances/pfTester/port-forward || false
+    ! hyperve port-forward pfTester 99999 8080 || false
+    ! hyperve query -X POST -d '{"address": "127.0.0.1", "port": 4321}' /1.0/instances/pfTester/port-forward || false
 
     # Start a listener inside the container.
-    nsenter -n -U -t "$(incus query /1.0/instances/pfTester/state | jq .pid)" -- socat tcp4-listen:4321,fork exec:/bin/cat &
+    nsenter -n -U -t "$(hyperve query /1.0/instances/pfTester/state | jq .pid)" -- socat tcp4-listen:4321,fork exec:/bin/cat &
     NSENTER_PID=$!
 
     # Start the port forwarder.
-    incus port-forward pfTester 4321 "127.0.0.1:${HOST_TCP_PORT}" &
+    hyperve port-forward pfTester 4321 "127.0.0.1:${HOST_TCP_PORT}" &
     FORWARD_PID=$!
     sleep 1
 
@@ -60,5 +60,5 @@ test_port_forward() {
     kill "${FORWARD_PID}" 2> /dev/null || true
     wait "${FORWARD_PID}" 2> /dev/null || true
 
-    incus delete -f pfTester
+    hyperve delete -f pfTester
 }

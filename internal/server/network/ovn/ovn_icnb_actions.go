@@ -46,11 +46,11 @@ func (o *ICNB) CreateTransitSwitch(ctx context.Context, name string, mayExist bo
 	ipv4 := net.IP(buf)
 	ipv4Net := net.IPNet{IP: ipv4.Mask(net.CIDRMask(28, 32)), Mask: net.CIDRMask(28, 32)}
 
-	// Mark new switches as managed by Incus.
+	// Mark new switches as managed by HyperVE.
 	transitSwitch.ExternalIDs = map[string]string{
-		"incus-managed":     "true",
-		"incus-subnet-ipv4": ipv4Net.String(),
-		"incus-subnet-ipv6": fmt.Sprintf("fd42:%x:%x:%x::/64", rand.Intn(65535), rand.Intn(65535), rand.Intn(65535)),
+		"hyperve-managed":     "true",
+		"hyperve-subnet-ipv4": ipv4Net.String(),
+		"hyperve-subnet-ipv6": fmt.Sprintf("fd42:%x:%x:%x::/64", rand.Intn(65535), rand.Intn(65535), rand.Intn(65535)),
 	}
 
 	// Create the switch.
@@ -85,12 +85,12 @@ func (o *ICNB) CreateTransitSwitchAllocation(ctx context.Context, switchName str
 	}
 
 	// Check that it's managed by us.
-	if transitSwitch.ExternalIDs == nil || transitSwitch.ExternalIDs["incus-managed"] != "true" {
-		return nil, nil, errors.New("Transit switch isn't Incus managed")
+	if transitSwitch.ExternalIDs == nil || transitSwitch.ExternalIDs["hyperve-managed"] != "true" {
+		return nil, nil, errors.New("Transit switch isn't HyperVE managed")
 	}
 
 	// Check that prefixes are set.
-	if transitSwitch.ExternalIDs["incus-subnet-ipv4"] == "" || transitSwitch.ExternalIDs["incus-subnet-ipv6"] == "" {
+	if transitSwitch.ExternalIDs["hyperve-subnet-ipv4"] == "" || transitSwitch.ExternalIDs["hyperve-subnet-ipv6"] == "" {
 		return nil, nil, errors.New("No configured subnets on the transit switch")
 	}
 
@@ -98,7 +98,7 @@ func (o *ICNB) CreateTransitSwitchAllocation(ctx context.Context, switchName str
 	v4Addresses := []string{}
 	v6Addresses := []string{}
 	for k, v := range transitSwitch.ExternalIDs {
-		if !strings.HasPrefix(k, "incus-allocation-") {
+		if !strings.HasPrefix(k, "hyperve-allocation-") {
 			continue
 		}
 
@@ -112,12 +112,12 @@ func (o *ICNB) CreateTransitSwitchAllocation(ctx context.Context, switchName str
 	}
 
 	// Get the prefixes.
-	v4Prefix, err := netip.ParsePrefix(transitSwitch.ExternalIDs["incus-subnet-ipv4"])
+	v4Prefix, err := netip.ParsePrefix(transitSwitch.ExternalIDs["hyperve-subnet-ipv4"])
 	if err != nil {
 		return nil, nil, err
 	}
 
-	v6Prefix, err := netip.ParsePrefix(transitSwitch.ExternalIDs["incus-subnet-ipv6"])
+	v6Prefix, err := netip.ParsePrefix(transitSwitch.ExternalIDs["hyperve-subnet-ipv6"])
 	if err != nil {
 		return nil, nil, err
 	}
@@ -148,7 +148,7 @@ func (o *ICNB) CreateTransitSwitchAllocation(ctx context.Context, switchName str
 	}
 
 	// Update the record.
-	transitSwitch.ExternalIDs[fmt.Sprintf("incus-allocation-%s", azName)] = fmt.Sprintf("%s,%s", v4Addr.String(), v6Addr.String())
+	transitSwitch.ExternalIDs[fmt.Sprintf("hyperve-allocation-%s", azName)] = fmt.Sprintf("%s,%s", v4Addr.String(), v6Addr.String())
 
 	ops, err := o.client.Where(&transitSwitch).Update(&transitSwitch)
 	if err != nil {
@@ -181,12 +181,12 @@ func (o *ICNB) DeleteTransitSwitchAllocation(ctx context.Context, switchName str
 	}
 
 	// Check that it's managed by us.
-	if transitSwitch.ExternalIDs == nil || transitSwitch.ExternalIDs["incus-managed"] != "true" {
-		return errors.New("Transit switch isn't Incus managed")
+	if transitSwitch.ExternalIDs == nil || transitSwitch.ExternalIDs["hyperve-managed"] != "true" {
+		return errors.New("Transit switch isn't HyperVE managed")
 	}
 
 	// Update the record.
-	delete(transitSwitch.ExternalIDs, fmt.Sprintf("incus-allocation-%s", azName))
+	delete(transitSwitch.ExternalIDs, fmt.Sprintf("hyperve-allocation-%s", azName))
 
 	ops, err := o.client.Where(&transitSwitch).Update(&transitSwitch)
 	if err != nil {
@@ -207,7 +207,7 @@ func (o *ICNB) DeleteTransitSwitchAllocation(ctx context.Context, switchName str
 }
 
 // DeleteTransitSwitch deletes an existing transit switch.
-// The force parameter is required to delete a transit switch which wasn't created by Incus.
+// The force parameter is required to delete a transit switch which wasn't created by HyperVE.
 func (o *ICNB) DeleteTransitSwitch(ctx context.Context, name string, force bool) error {
 	// Get the current transit switch.
 	transitSwitch := ovnICNB.TransitSwitch{
@@ -224,8 +224,8 @@ func (o *ICNB) DeleteTransitSwitch(ctx context.Context, name string, force bool)
 		return err
 	}
 
-	// Check if the switch is incus-managed.
-	if !force && transitSwitch.ExternalIDs["incus-managed"] != "true" {
+	// Check if the switch is hyperve-managed.
+	if !force && transitSwitch.ExternalIDs["hyperve-managed"] != "true" {
 		return ErrNotManaged
 	}
 

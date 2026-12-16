@@ -1,12 +1,12 @@
 (bpf-tokens)=
 # BPF token delegation
 
-Incus supports delegating BPF capabilities via [BPF tokens](https://docs.ebpf.io/linux/concepts/token/), introduced in Linux kernel 6.9.
+HyperVE supports delegating BPF capabilities via [BPF tokens](https://docs.ebpf.io/linux/concepts/token/), introduced in Linux kernel 6.9.
 
 If any of the instance options {config:option}`instance-security:security.bpffs.delegate_cmds`,
 {config:option}`instance-security:security.bpffs.delegate_maps`,
 {config:option}`instance-security:security.bpffs.delegate_progs` or
-{config:option}`instance-security:security.bpffs.delegate_attachs` is set, Incus mounts a BPF file system into the
+{config:option}`instance-security:security.bpffs.delegate_attachs` is set, HyperVE mounts a BPF file system into the
 container at the path specified by the {config:option}`instance-security:security.bpffs.path` option and delegates the
 configured capabilities to it.
 

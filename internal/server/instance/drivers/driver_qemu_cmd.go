@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/shared/api"
 	"github.com/lxc/incus/v7/shared/logger"
 )
@@ -18,7 +18,7 @@ var ErrExecDisconnected = errors.New("Disconnected")
 // Cmd represents a running command for an Qemu VM.
 type qemuCmd struct {
 	attachedChildPid int
-	cmd              incus.Operation
+	cmd              hyperve.Operation
 	dataDone         chan bool
 	controlSendCh    chan api.InstanceExecControl
 	controlResCh     chan error

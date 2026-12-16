@@ -192,7 +192,7 @@ func GetArchitectureInstallations(hostArch int) []Installation {
 }
 
 // GetArchitectureFirmwarePairs creates an array of FirmwarePair for a
-// specific host architecture. If the environment variable INCUS_EDK2_PATH
+// specific host architecture. If the environment variable HYPERVE_EDK2_PATH
 // has been set it will override the default installation path when
 // constructing Code & Vars paths.
 func GetArchitectureFirmwarePairs(hostArch int) ([]FirmwarePair, error) {
@@ -212,12 +212,12 @@ func GetArchitectureFirmwarePairs(hostArch int) ([]FirmwarePair, error) {
 
 // GetArchitectureFirmwarePairsForUsage creates an array of FirmwarePair
 // for a specific host architecture and usage combination. If the
-// environment variable INCUS_EDK2_PATH has been set it will override the
+// environment variable HYPERVE_EDK2_PATH has been set it will override the
 // default installation path when constructing Code & Vars paths.
 func GetArchitectureFirmwarePairsForUsage(hostArch int, usage FirmwareUsage) ([]FirmwarePair, error) {
 	firmwares := make([]FirmwarePair, 0)
 
-	incusEdk2Path, err := GetenvEdk2Path()
+	hyperveEdk2Path, err := GetenvEdk2Path()
 	if err != nil {
 		return nil, err
 	}
@@ -226,7 +226,7 @@ func GetArchitectureFirmwarePairsForUsage(hostArch int, usage FirmwareUsage) ([]
 		usage, found := installation.Usage[usage]
 		if found {
 			// Prefer the EDK2 override path if provided.
-			for _, searchPath := range []string{incusEdk2Path, installation.Path} {
+			for _, searchPath := range []string{hyperveEdk2Path, installation.Path} {
 				if searchPath == "" || !util.PathExists(searchPath) {
 					continue
 				}
@@ -260,13 +260,13 @@ func GetArchitectureFirmwarePairsForUsage(hostArch int, usage FirmwareUsage) ([]
 
 // GetenvEdk2Path returns the environment variable for overriding the path to use for EDK2 installations.
 func GetenvEdk2Path() (string, error) {
-	value := os.Getenv("INCUS_EDK2_PATH")
+	value := os.Getenv("HYPERVE_EDK2_PATH")
 	if value == "" {
 		return "", nil
 	}
 
 	if !util.PathExists(value) {
-		return "", fmt.Errorf("INCUS_EDK2_PATH set to %q but path doesn't exist", value)
+		return "", fmt.Errorf("HYPERVE_EDK2_PATH set to %q but path doesn't exist", value)
 	}
 
 	return value, nil

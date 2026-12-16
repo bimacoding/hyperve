@@ -16,11 +16,11 @@ func (e *Endpoints) Up(config *Config) error {
 	return e.up(config)
 }
 
-// Return the path to the devIncus socket file.
-func (e *Endpoints) DevIncusSocketPath() string {
+// Return the path to the devHyperVE socket file.
+func (e *Endpoints) DevHyperVESocketPath() string {
 	e.mu.RLock()
 	defer e.mu.RUnlock()
-	listener := e.listeners[devIncus]
+	listener := e.listeners[devHyperVE]
 	return listener.Addr().String()
 }
 

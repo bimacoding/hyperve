@@ -134,7 +134,7 @@ func (t TransferManager) UploadAllFiles(bucketName string, srcData io.ReadSeeker
 	defer cancel()
 
 	// Create temp path and remove it after wards
-	mountPath, err := os.MkdirTemp("", "incus_bucket_import_*")
+	mountPath, err := os.MkdirTemp("", "hyperve_bucket_import_*")
 	if err != nil {
 		return err
 	}

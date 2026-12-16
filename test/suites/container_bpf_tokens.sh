@@ -1,6 +1,6 @@
 get_static_bpf_tool() {
-  if [ -e "${INCUS_BPFTOOL_STATIC_BINARY:-}" ]; then
-    cp "$INCUS_BPFTOOL_STATIC_BINARY" "${TEST_DIR}/bpftool"
+  if [ -e "${HYPERVE_BPFTOOL_STATIC_BINARY:-}" ]; then
+    cp "$HYPERVE_BPFTOOL_STATIC_BINARY" "${TEST_DIR}/bpftool"
   else
     bpftool_dir="$(mktemp -d -p "${TEST_DIR}" bpftool-XXX)"
     git clone --depth=1 --revision=53c1852920c8a8f8ccedb7a64e3d9852949792c7 --recurse-submodules https://github.com/libbpf/bpftool "${bpftool_dir}"
@@ -17,10 +17,10 @@ test_container_bpf_token() {
 
   get_static_bpf_tool
 
-  incus launch testimage foo
-  incus file push "${TEST_DIR}/bpftool" foo/bin/bpftool
-  incus exec foo -- chmod +x /bin/bpftool
-  incus stop foo
+  hyperve launch testimage foo
+  hyperve file push "${TEST_DIR}/bpftool" foo/bin/bpftool
+  hyperve exec foo -- chmod +x /bin/bpftool
+  hyperve stop foo
 
   echo "all delegates configured"
   bpf_token_test "" "map_create,prog_attach" "hash,array" "socket_filter,xdp,kprobe" "cgroup_inet_ingress,sk_skb_stream_parser"
@@ -43,7 +43,7 @@ test_container_bpf_token() {
   echo "custom mount path"
   bpf_token_test "/mnt" "map_create" "" "" ""
 
-  incus delete -f foo
+  hyperve delete -f foo
 }
 
 bpf_token_test() {
@@ -53,15 +53,15 @@ bpf_token_test() {
   progs="$4"
   attachs="$5"
 
-  incus config set foo security.bpffs.path="$path"
-  incus config set foo security.bpffs.delegate_cmds="$cmds"
-  incus config set foo security.bpffs.delegate_maps="$maps"
-  incus config set foo security.bpffs.delegate_progs="$progs"
-  incus config set foo security.bpffs.delegate_attachs="$attachs"
+  hyperve config set foo security.bpffs.path="$path"
+  hyperve config set foo security.bpffs.delegate_cmds="$cmds"
+  hyperve config set foo security.bpffs.delegate_maps="$maps"
+  hyperve config set foo security.bpffs.delegate_progs="$progs"
+  hyperve config set foo security.bpffs.delegate_attachs="$attachs"
 
-  incus start foo
-  bpftool_output="$(incus exec foo -- /bin/bpftool --json token list  | jq --sort-keys)"
-  incus stop foo
+  hyperve start foo
+  bpftool_output="$(hyperve exec foo -- /bin/bpftool --json token list  | jq --sort-keys)"
+  hyperve stop foo
   expected_path="${path:-/sys/fs/bpf}"
   expected_cmds="$(echo "$cmds" | tr ',' '\n' | sort)"
   expected_maps="$(echo "$maps" | tr ',' '\n' | sort)"

@@ -151,7 +151,7 @@ func (c *Cluster) BeginTx(ctx context.Context) (transaction.TX, error) {
 // - name: Basename of the database file holding the data. Typically "db.bin".
 // - dialer: Function used to connect to the cowsql backend via gRPC SQL.
 // - address: Network address of this node (or empty string).
-// - dir: Base database directory (e.g. /var/lib/incus/database)
+// - dir: Base database directory (e.g. /var/lib/hyperve/database)
 // - timeout: Give up trying to open the database after this amount of time.
 //
 // The address and api parameters will be used to determine if the cluster

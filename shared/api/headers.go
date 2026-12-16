@@ -11,7 +11,7 @@ import (
 // ParseFileHeaders extracts the file ownership, type, mode and operation type from HTTP headers.
 func ParseFileHeaders(headers http.Header) (int64, int64, int, string, string) {
 	getHeader := func(key string) string {
-		return headers.Get(fmt.Sprintf("X-Incus-%s", key))
+		return headers.Get(fmt.Sprintf("X-HyperVE-%s", key))
 	}
 
 	uid, err := strconv.ParseInt(getHeader("uid"), 10, 64)

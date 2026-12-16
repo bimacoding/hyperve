@@ -68,11 +68,11 @@ func (d *dir) Create() error {
 		return fmt.Errorf("Source path '%s' doesn't exist", sourcePath)
 	}
 
-	// Check that if within INCUS_DIR, we're at our expected spot.
+	// Check that if within HYPERVE_DIR, we're at our expected spot.
 	cleanSource := filepath.Clean(sourcePath)
 	varPath := strings.TrimRight(internalUtil.VarPath(), "/") + "/"
 	if (cleanSource == internalUtil.VarPath() || strings.HasPrefix(cleanSource, varPath)) && cleanSource != GetPoolMountPath(d.name) {
-		return fmt.Errorf("Source path '%s' is within the Incus directory", cleanSource)
+		return fmt.Errorf("Source path '%s' is within the HyperVE directory", cleanSource)
 	}
 
 	// Check that the path is currently empty.

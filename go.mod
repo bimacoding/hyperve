@@ -88,7 +88,7 @@ replace github.com/lxc/go-lxc => github.com/bimacoding/go-lxc v0.0.0-20260316180
 
 replace github.com/lxc/incus-os/incus-osd => github.com/bimacoding/incus-os/incus-osd v0.0.0-20261209124123-9c3a5b6c88ce
 
-replace github.com/cowsql/go-cowsql => github.com/bimacoding/go-cowsql v1.22.1-0.20261209203005-4a9078a8ba12
+replace github.com/cowsql/go-cowsql => github.com/bimacoding/go-cowsql v0.0.0-20261209203005-4a9078a8ba12
 
 require (
 	cyphar.com/go-pathrs v0.2.7 // indirect

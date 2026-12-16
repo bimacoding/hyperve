@@ -1,4 +1,4 @@
-package incus
+package hyperve
 
 import (
 	"fmt"
@@ -39,7 +39,7 @@ func TestResolveUnixSocket(t *testing.T) {
 	assert.NoError(t, err)
 	defer func() { _ = loneListener.Close() }()
 
-	// Dirs for incus-user (unix.socket not writable, unix.socket.user writable).
+	// Dirs for hyperve-user (unix.socket not writable, unix.socket.user writable).
 	userDir := t.TempDir()
 	userSock := filepath.Join(userDir, "unix.socket.user")
 	err = os.WriteFile(userSock, nil, 0o600)
@@ -71,7 +71,7 @@ func TestResolveUnixSocket(t *testing.T) {
 			expectedPath: "/tmp/custom.sock",
 		},
 		{
-			name:         "incus dir",
+			name:         "hyperve dir",
 			path:         "",
 			envDir:       tmpDir,
 			expectedPath: filepath.Join(tmpDir, "unix.socket"),
@@ -96,7 +96,7 @@ func TestResolveUnixSocket(t *testing.T) {
 			expectedPath: filepath.Join(fallbackDir2, "unix.socket"),
 		},
 		{
-			name:         "incus-user socket and project",
+			name:         "hyperve-user socket and project",
 			path:         "",
 			socketDirs:   []string{userDir},
 			expectedPath: userSock,
@@ -113,8 +113,8 @@ func TestResolveUnixSocket(t *testing.T) {
 				}
 			}
 
-			t.Setenv("INCUS_SOCKET", tc.envSocket)
-			t.Setenv("INCUS_DIR", tc.envDir)
+			t.Setenv("HYPERVE_SOCKET", tc.envSocket)
+			t.Setenv("HYPERVE_DIR", tc.envDir)
 
 			if len(tc.socketDirs) > 0 {
 				defaultSocketDirs = tc.socketDirs

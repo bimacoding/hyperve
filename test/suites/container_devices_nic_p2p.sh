@@ -1,6 +1,6 @@
 test_container_devices_nic_p2p() {
     ensure_import_testimage
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
     vethHostName="veth$$"
     ctName="nt$$"
@@ -11,19 +11,19 @@ test_container_devices_nic_p2p() {
     startNicCount=$(find /sys/class/net | wc -l)
 
     # Test pre-launch profile config is applied at launch.
-    incus profile copy default ${ctName}
-    incus profile device set ${ctName} eth0 ipv4.routes "192.0.2.1${ipRand}/32"
-    incus profile device set ${ctName} eth0 ipv6.routes "2001:db8::1${ipRand}/128"
-    incus profile device set ${ctName} eth0 limits.ingress 1Mbit
-    incus profile device set ${ctName} eth0 limits.egress 2Mbit
-    incus profile device set ${ctName} eth0 limits.ingress.burst=10Mbit limits.ingress.bucket=5Mbit
-    incus profile device set ${ctName} eth0 limits.egress.burst=20Mbit limits.egress.bucket=8Mbit
-    incus profile device set ${ctName} eth0 queue.discipline fq_codel
-    incus profile device set ${ctName} eth0 host_name "${vethHostName}"
-    incus profile device set ${ctName} eth0 mtu "1400"
-    incus profile device set ${ctName} eth0 hwaddr "${ctMAC}"
-    incus profile device set ${ctName} eth0 nictype "p2p"
-    incus launch testimage "${ctName}" -p ${ctName}
+    hyperve profile copy default ${ctName}
+    hyperve profile device set ${ctName} eth0 ipv4.routes "192.0.2.1${ipRand}/32"
+    hyperve profile device set ${ctName} eth0 ipv6.routes "2001:db8::1${ipRand}/128"
+    hyperve profile device set ${ctName} eth0 limits.ingress 1Mbit
+    hyperve profile device set ${ctName} eth0 limits.egress 2Mbit
+    hyperve profile device set ${ctName} eth0 limits.ingress.burst=10Mbit limits.ingress.bucket=5Mbit
+    hyperve profile device set ${ctName} eth0 limits.egress.burst=20Mbit limits.egress.bucket=8Mbit
+    hyperve profile device set ${ctName} eth0 queue.discipline fq_codel
+    hyperve profile device set ${ctName} eth0 host_name "${vethHostName}"
+    hyperve profile device set ${ctName} eth0 mtu "1400"
+    hyperve profile device set ${ctName} eth0 hwaddr "${ctMAC}"
+    hyperve profile device set ${ctName} eth0 nictype "p2p"
+    hyperve launch testimage "${ctName}" -p ${ctName}
 
     # Check profile routes are applied on boot.
     if ! ip -4 r list dev "${vethHostName}" | grep "192.0.2.1${ipRand}"; then
@@ -72,7 +72,7 @@ test_container_devices_nic_p2p() {
     fi
 
     # Check profile custom MTU is applied in container on boot.
-    if ! incus exec "${ctName}" -- grep "1400" /sys/class/net/eth0/mtu; then
+    if ! hyperve exec "${ctName}" -- grep "1400" /sys/class/net/eth0/mtu; then
         echo "container veth mtu invalid"
         false
     fi
@@ -84,25 +84,25 @@ test_container_devices_nic_p2p() {
     fi
 
     # Check profile custom MAC is applied in container on boot.
-    if ! incus exec "${ctName}" -- grep -Fix "${ctMAC}" /sys/class/net/eth0/address; then
+    if ! hyperve exec "${ctName}" -- grep -Fix "${ctMAC}" /sys/class/net/eth0/address; then
         echo "mac invalid"
         false
     fi
 
     # Add IP alias to container and check routes actually work.
     ip -4 addr add 192.0.2.1/32 dev "${vethHostName}"
-    incus exec "${ctName}" -- ip -4 addr add "192.0.2.1${ipRand}/32" dev eth0
-    incus exec "${ctName}" -- ip -4 route add default dev eth0
+    hyperve exec "${ctName}" -- ip -4 addr add "192.0.2.1${ipRand}/32" dev eth0
+    hyperve exec "${ctName}" -- ip -4 route add default dev eth0
     wait_for_dad "${ctName}" eth0
     ping -c2 -W5 "192.0.2.1${ipRand}"
     ip -6 addr add 2001:db8::1/128 dev "${vethHostName}"
-    incus exec "${ctName}" -- ip -6 addr add "2001:db8::1${ipRand}/128" dev eth0
-    incus exec "${ctName}" -- ip -6 route add default dev eth0
+    hyperve exec "${ctName}" -- ip -6 addr add "2001:db8::1${ipRand}/128" dev eth0
+    hyperve exec "${ctName}" -- ip -6 route add default dev eth0
     wait_for_dad "${ctName}" eth0
     ping6 -c2 -W5 "2001:db8::1${ipRand}"
 
     # Test hot plugging a container nic with different settings to profile with the same name.
-    incus config device add "${ctName}" eth0 nic \
+    hyperve config device add "${ctName}" eth0 nic \
         nictype=p2p \
         name=eth0 \
         ipv4.routes="192.0.2.3${ipRand}/32" \
@@ -134,7 +134,7 @@ test_container_devices_nic_p2p() {
     fi
 
     # Check custom MTU is applied on hot-plug.
-    if ! incus exec "${ctName}" -- grep "1401" /sys/class/net/eth0/mtu; then
+    if ! hyperve exec "${ctName}" -- grep "1401" /sys/class/net/eth0/mtu; then
         echo "container veth mtu invalid"
         false
     fi
@@ -146,13 +146,13 @@ test_container_devices_nic_p2p() {
     fi
 
     # Check custom MAC is applied on hot-plug.
-    if ! incus exec "${ctName}" -- grep -Fix "${ctMAC}" /sys/class/net/eth0/address; then
+    if ! hyperve exec "${ctName}" -- grep -Fix "${ctMAC}" /sys/class/net/eth0/address; then
         echo "mac invalid"
         false
     fi
 
     # Test removing hot plugged device and check profile nic is restored.
-    incus config device remove "${ctName}" eth0
+    hyperve config device remove "${ctName}" eth0
 
     # Check profile routes are applied on hot-removal.
     if ! ip -4 r list dev "${vethHostName}" | grep "192.0.2.1${ipRand}"; then
@@ -175,7 +175,7 @@ test_container_devices_nic_p2p() {
     fi
 
     # Check profile custom MTU is applied on hot-removal.
-    if ! incus exec "${ctName}" -- grep "1400" /sys/class/net/eth0/mtu; then
+    if ! hyperve exec "${ctName}" -- grep "1400" /sys/class/net/eth0/mtu; then
         echo "container veth mtu invalid"
         false
     fi
@@ -187,20 +187,20 @@ test_container_devices_nic_p2p() {
     fi
 
     # Test hot plugging a container nic then updating it.
-    incus config device add "${ctName}" eth0 nic \
+    hyperve config device add "${ctName}" eth0 nic \
         nictype=p2p \
         name=eth0 \
         host_name="${vethHostName}"
 
-    incus config device set "${ctName}" eth0 ipv4.routes "192.0.2.2${ipRand}/32"
-    incus config device set "${ctName}" eth0 ipv6.routes "2001:db8::2${ipRand}/128"
-    incus config device set "${ctName}" eth0 limits.ingress 3Mbit
-    incus config device set "${ctName}" eth0 limits.egress 4Mbit
-    incus config device set "${ctName}" eth0 limits.ingress.burst=30Mbit limits.ingress.bucket=10Mbit
-    incus config device set "${ctName}" eth0 limits.egress.burst=40Mbit limits.egress.bucket=16Mbit
-    incus config device set "${ctName}" eth0 queue.discipline sfq
-    incus config device set "${ctName}" eth0 mtu 1402
-    incus config device set "${ctName}" eth0 hwaddr "${ctMAC}"
+    hyperve config device set "${ctName}" eth0 ipv4.routes "192.0.2.2${ipRand}/32"
+    hyperve config device set "${ctName}" eth0 ipv6.routes "2001:db8::2${ipRand}/128"
+    hyperve config device set "${ctName}" eth0 limits.ingress 3Mbit
+    hyperve config device set "${ctName}" eth0 limits.egress 4Mbit
+    hyperve config device set "${ctName}" eth0 limits.ingress.burst=30Mbit limits.ingress.bucket=10Mbit
+    hyperve config device set "${ctName}" eth0 limits.egress.burst=40Mbit limits.egress.bucket=16Mbit
+    hyperve config device set "${ctName}" eth0 queue.discipline sfq
+    hyperve config device set "${ctName}" eth0 mtu 1402
+    hyperve config device set "${ctName}" eth0 hwaddr "${ctMAC}"
 
     # Check routes are applied on update.
     if ! ip -4 r list dev "${vethHostName}" | grep "192.0.2.2${ipRand}"; then
@@ -247,40 +247,40 @@ test_container_devices_nic_p2p() {
     fi
 
     # Check an unknown queuing discipline is rejected.
-    ! incus config device set "${ctName}" eth0 queue.discipline foo || false
+    ! hyperve config device set "${ctName}" eth0 queue.discipline foo || false
 
     # Check invalid burst limits are rejected.
-    ! incus config device set "${ctName}" eth0 limits.ingress.burst 1Mbit || false
-    ! incus config device set "${ctName}" eth0 limits.ingress.burst 1000iops || false
-    ! incus config device set "${ctName}" eth0 limits.ingress.bucket 500bit || false
-    ! incus config device set "${ctName}" eth0 limits.ingress.bucket foo || false
-    ! incus config device unset "${ctName}" eth0 limits.ingress.bucket || false
+    ! hyperve config device set "${ctName}" eth0 limits.ingress.burst 1Mbit || false
+    ! hyperve config device set "${ctName}" eth0 limits.ingress.burst 1000iops || false
+    ! hyperve config device set "${ctName}" eth0 limits.ingress.bucket 500bit || false
+    ! hyperve config device set "${ctName}" eth0 limits.ingress.bucket foo || false
+    ! hyperve config device unset "${ctName}" eth0 limits.ingress.bucket || false
 
     # Check custom MTU is applied update.
-    if ! incus exec "${ctName}" -- grep "1402" /sys/class/net/eth0/mtu; then
+    if ! hyperve exec "${ctName}" -- grep "1402" /sys/class/net/eth0/mtu; then
         echo "mtu invalid"
         false
     fi
 
     # Check custom MAC is applied update.
-    if ! incus exec "${ctName}" -- grep -Fix "${ctMAC}" /sys/class/net/eth0/address; then
+    if ! hyperve exec "${ctName}" -- grep -Fix "${ctMAC}" /sys/class/net/eth0/address; then
         echo "mac invalid"
         false
     fi
 
     # Cleanup.
-    incus config device remove "${ctName}" eth0
-    incus delete "${ctName}" -f
-    incus profile delete "${ctName}"
+    hyperve config device remove "${ctName}" eth0
+    hyperve delete "${ctName}" -f
+    hyperve profile delete "${ctName}"
 
     # Test adding a p2p device to a running container without host_name and no limits/routes.
-    incus launch testimage "${ctName}"
-    incus config device add "${ctName}" eth0 nic \
+    hyperve launch testimage "${ctName}"
+    hyperve config device add "${ctName}" eth0 nic \
         nictype=p2p
 
     # Now add some routes
-    incus config device set "${ctName}" eth0 ipv4.routes "192.0.2.2${ipRand}/32"
-    incus config device set "${ctName}" eth0 ipv6.routes "2001:db8::2${ipRand}/128"
+    hyperve config device set "${ctName}" eth0 ipv4.routes "192.0.2.2${ipRand}/32"
+    hyperve config device set "${ctName}" eth0 ipv6.routes "2001:db8::2${ipRand}/128"
 
     # Check routes are applied on update. The host name is dynamic, so just check routes exist.
     if ! ip -4 r list | grep "192.0.2.2${ipRand}"; then
@@ -293,8 +293,8 @@ test_container_devices_nic_p2p() {
     fi
 
     # Now update routes, check old routes go and new routes added.
-    incus config device set "${ctName}" eth0 ipv4.routes "192.0.2.3${ipRand}/32"
-    incus config device set "${ctName}" eth0 ipv6.routes "2001:db8::3${ipRand}/128"
+    hyperve config device set "${ctName}" eth0 ipv4.routes "192.0.2.3${ipRand}/32"
+    hyperve config device set "${ctName}" eth0 ipv6.routes "2001:db8::3${ipRand}/128"
 
     # Check routes are applied on update. The host name is dynamic, so just check routes exist.
     if ! ip -4 r list | grep "192.0.2.3${ipRand}"; then
@@ -317,7 +317,7 @@ test_container_devices_nic_p2p() {
     fi
 
     # Now remove device, check routes go
-    incus config device remove "${ctName}" eth0
+    hyperve config device remove "${ctName}" eth0
 
     if ip -4 r list | grep "192.0.2.3${ipRand}"; then
         echo "ipv4.routes invalid"
@@ -329,19 +329,19 @@ test_container_devices_nic_p2p() {
     fi
 
     # Check volatile cleanup on stop.
-    incus stop -f "${ctName}"
-    if incus config show "${ctName}" | grep volatile.eth0 | grep -v volatile.eth0.hwaddr; then
+    hyperve stop -f "${ctName}"
+    if hyperve config show "${ctName}" | grep volatile.eth0 | grep -v volatile.eth0.hwaddr; then
         echo "unexpected volatile key remains"
         false
     fi
 
     # Now add a nic to a stopped container with routes.
-    incus config device add "${ctName}" eth0 nic \
+    hyperve config device add "${ctName}" eth0 nic \
         nictype=p2p \
         ipv4.routes="192.0.2.2${ipRand}/32" \
         ipv6.routes="2001:db8::2${ipRand}/128"
 
-    incus start "${ctName}"
+    hyperve start "${ctName}"
 
     # Check routes are applied on start. The host name is dynamic, so just check routes exist.
     if ! ip -4 r list | grep "192.0.2.2${ipRand}"; then
@@ -354,8 +354,8 @@ test_container_devices_nic_p2p() {
     fi
 
     # Now update routes on boot time nic, check old routes go and new routes added.
-    incus config device set "${ctName}" eth0 ipv4.routes "192.0.2.3${ipRand}/32"
-    incus config device set "${ctName}" eth0 ipv6.routes "2001:db8::3${ipRand}/128"
+    hyperve config device set "${ctName}" eth0 ipv4.routes "192.0.2.3${ipRand}/32"
+    hyperve config device set "${ctName}" eth0 ipv6.routes "2001:db8::3${ipRand}/128"
 
     # Check routes are applied on update. The host name is dynamic, so just check routes exist.
     if ! ip -4 r list | grep "192.0.2.3${ipRand}"; then
@@ -378,7 +378,7 @@ test_container_devices_nic_p2p() {
     fi
 
     # Now remove boot time device
-    incus config device remove "${ctName}" eth0
+    hyperve config device remove "${ctName}" eth0
 
     # Check old routes removed
     if ip -4 r list | grep "192.0.2.3${ipRand}"; then
@@ -391,12 +391,12 @@ test_container_devices_nic_p2p() {
     fi
 
     # Add hot plug device with routes.
-    incus config device add "${ctName}" eth0 nic \
+    hyperve config device add "${ctName}" eth0 nic \
         nictype=p2p
 
     # Now update routes on hotplug nic
-    incus config device set "${ctName}" eth0 ipv4.routes "192.0.2.2${ipRand}/32"
-    incus config device set "${ctName}" eth0 ipv6.routes "2001:db8::2${ipRand}/128"
+    hyperve config device set "${ctName}" eth0 ipv4.routes "192.0.2.2${ipRand}/32"
+    hyperve config device set "${ctName}" eth0 ipv6.routes "2001:db8::2${ipRand}/128"
 
     # Check routes are applied. The host name is dynamic, so just check routes exist.
     if ! ip -4 r list | grep "192.0.2.2${ipRand}"; then
@@ -409,7 +409,7 @@ test_container_devices_nic_p2p() {
     fi
 
     # Now remove hotplug device
-    incus config device remove "${ctName}" eth0
+    hyperve config device remove "${ctName}" eth0
 
     # Check old routes removed
     if ip -4 r list | grep "192.0.2.2${ipRand}"; then
@@ -422,33 +422,33 @@ test_container_devices_nic_p2p() {
     fi
 
     # Test hotplugging nic with new name (rather than updating existing nic).
-    incus config device add "${ctName}" eth1 nic nictype=p2p
+    hyperve config device add "${ctName}" eth1 nic nictype=p2p
 
-    incus config device remove "${ctName}" eth1
+    hyperve config device remove "${ctName}" eth1
 
     # Test attached and connected keys.
-    incus config device add "${ctName}" eth0 nic nictype=p2p name=eth0
-    incus exec "${ctName}" ip link set eth0 up
-    [ "$(incus file pull "${ctName}/sys/class/net/eth0/operstate" -)" = "up" ]
-    incus config device set "${ctName}" eth0 connected=false
-    incus exec "${ctName}" ip link set eth0 up
-    [ "$(incus file pull "${ctName}/sys/class/net/eth0/operstate" -)" = "down" ]
-    incus config device set "${ctName}" eth0 attached=false
-    ! incus file pull "${ctName}/sys/class/net/eth0/operstate" - || false
-    incus config device set "${ctName}" eth0 connected=true
-    ! incus file pull "${ctName}/sys/class/net/eth0/operstate" - || false
-    incus config device set "${ctName}" eth0 attached=true
-    incus exec "${ctName}" ip link set eth0 up
-    [ "$(incus file pull "${ctName}/sys/class/net/eth0/operstate" -)" = "up" ]
-    incus config device set "${ctName}" eth0 connected=false
-    incus exec "${ctName}" ip link set eth0 up
-    [ "$(incus file pull "${ctName}/sys/class/net/eth0/operstate" -)" = "down" ]
+    hyperve config device add "${ctName}" eth0 nic nictype=p2p name=eth0
+    hyperve exec "${ctName}" ip link set eth0 up
+    [ "$(hyperve file pull "${ctName}/sys/class/net/eth0/operstate" -)" = "up" ]
+    hyperve config device set "${ctName}" eth0 connected=false
+    hyperve exec "${ctName}" ip link set eth0 up
+    [ "$(hyperve file pull "${ctName}/sys/class/net/eth0/operstate" -)" = "down" ]
+    hyperve config device set "${ctName}" eth0 attached=false
+    ! hyperve file pull "${ctName}/sys/class/net/eth0/operstate" - || false
+    hyperve config device set "${ctName}" eth0 connected=true
+    ! hyperve file pull "${ctName}/sys/class/net/eth0/operstate" - || false
+    hyperve config device set "${ctName}" eth0 attached=true
+    hyperve exec "${ctName}" ip link set eth0 up
+    [ "$(hyperve file pull "${ctName}/sys/class/net/eth0/operstate" -)" = "up" ]
+    hyperve config device set "${ctName}" eth0 connected=false
+    hyperve exec "${ctName}" ip link set eth0 up
+    [ "$(hyperve file pull "${ctName}/sys/class/net/eth0/operstate" -)" = "down" ]
     # Check that it survives a reboot.
-    incus restart "${ctName}"
-    incus exec "${ctName}" ip link set eth0 up
-    [ "$(incus file pull "${ctName}/sys/class/net/eth0/operstate" -)" = "down" ]
+    hyperve restart "${ctName}"
+    hyperve exec "${ctName}" ip link set eth0 up
+    [ "$(hyperve file pull "${ctName}/sys/class/net/eth0/operstate" -)" = "down" ]
 
-    incus stop -f "${ctName}"
+    hyperve stop -f "${ctName}"
 
     # Check we haven't left any NICS lying around.
     endNicCount=$(find /sys/class/net | wc -l)
@@ -457,5 +457,5 @@ test_container_devices_nic_p2p() {
         false
     fi
 
-    incus delete "${ctName}" -f
+    hyperve delete "${ctName}" -f
 }

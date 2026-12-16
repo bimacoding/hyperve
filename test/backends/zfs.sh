@@ -1,29 +1,29 @@
 zfs_setup() {
     # shellcheck disable=2039,3043
-    local INCUS_DIR
+    local HYPERVE_DIR
 
-    INCUS_DIR=$1
+    HYPERVE_DIR=$1
 
-    echo "==> Setting up ZFS backend in ${INCUS_DIR}"
+    echo "==> Setting up ZFS backend in ${HYPERVE_DIR}"
 }
 
 zfs_configure() {
     # shellcheck disable=2039,3043
-    local INCUS_DIR
+    local HYPERVE_DIR
 
-    INCUS_DIR=$1
+    HYPERVE_DIR=$1
 
-    echo "==> Configuring ZFS backend in ${INCUS_DIR}"
+    echo "==> Configuring ZFS backend in ${HYPERVE_DIR}"
 
-    incus storage create "incustest-$(basename "${INCUS_DIR}")" zfs size=1GiB
-    incus profile device add default root disk path="/" pool="incustest-$(basename "${INCUS_DIR}")"
+    hyperve storage create "hypervetest-$(basename "${HYPERVE_DIR}")" zfs size=1GiB
+    hyperve profile device add default root disk path="/" pool="hypervetest-$(basename "${HYPERVE_DIR}")"
 }
 
 zfs_teardown() {
     # shellcheck disable=2039,3043
-    local INCUS_DIR
+    local HYPERVE_DIR
 
-    INCUS_DIR=$1
+    HYPERVE_DIR=$1
 
-    echo "==> Tearing down ZFS backend in ${INCUS_DIR}"
+    echo "==> Tearing down ZFS backend in ${HYPERVE_DIR}"
 }

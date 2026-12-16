@@ -317,7 +317,7 @@ func (d *tpm) maybeProvision(tpmDevPath string) error {
 		return fmt.Errorf("Required tool %q is missing", "swtpm_setup")
 	}
 
-	confDir, err := os.MkdirTemp("", "incus-tpm-setup-")
+	confDir, err := os.MkdirTemp("", "hyperve-tpm-setup-")
 	if err != nil {
 		return fmt.Errorf("Failed to create swtpm_setup config directory: %w", err)
 	}

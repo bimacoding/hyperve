@@ -1,4 +1,4 @@
-# How to contribute to Incus
+# How to contribute to HyperVE
 
 % Include content from [../../CONTRIBUTING.md](../../CONTRIBUTING.md)
 ```{include} ../../CONTRIBUTING.md

@@ -41,7 +41,7 @@ const LinstorDefaultResourceGroupPlaceCount = "2"
 const LinstorDefaultResyncDiscardGranularity = "1048576"
 
 // LinstorDefaultVolumePrefix represents the default Linstor volume prefix.
-const LinstorDefaultVolumePrefix = "incus-volume-"
+const LinstorDefaultVolumePrefix = "hyperve-volume-"
 
 // LinstorResourceGroupNameConfigKey represents the config key that describes the resource group name.
 const LinstorResourceGroupNameConfigKey = "linstor.resource_group.name"
@@ -70,20 +70,20 @@ const DrbdAutoAddQuorumTiebreakerConfigKey = "drbd.auto_add_quorum_tiebreaker"
 // LinstorRemoveSnapshotsConfigKey represents the config key that describes whether snapshots should be automatically removed with volumes.
 const LinstorRemoveSnapshotsConfigKey = "linstor.remove_snapshots"
 
-// LinstorAuxSnapshotPrefix represents the AuxProp prefix to map Incus and LINSTOR snapshots.
-const LinstorAuxSnapshotPrefix = "Aux/Incus/snapshot-name/"
+// LinstorAuxSnapshotPrefix represents the AuxProp prefix to map HyperVE and LINSTOR snapshots.
+const LinstorAuxSnapshotPrefix = "Aux/HyperVE/snapshot-name/"
 
-// LinstorAuxName represents the AuxProp storing the Incus volume name.
-const LinstorAuxName = "Aux/Incus/name"
+// LinstorAuxName represents the AuxProp storing the HyperVE volume name.
+const LinstorAuxName = "Aux/HyperVE/name"
 
-// LinstorAuxType represents the AuxProp storing the Incus volume type.
-const LinstorAuxType = "Aux/Incus/type"
+// LinstorAuxType represents the AuxProp storing the HyperVE volume type.
+const LinstorAuxType = "Aux/HyperVE/type"
 
-// LinstorAuxContentType represents the AuxProp storing the Incus volume content type.
-const LinstorAuxContentType = "Aux/Incus/content-type"
+// LinstorAuxContentType represents the AuxProp storing the HyperVE volume content type.
+const LinstorAuxContentType = "Aux/HyperVE/content-type"
 
 // LinstorAuxUnpacking represents the AuxProp marking an image volume whose content is still being unpacked.
-const LinstorAuxUnpacking = "Aux/Incus/unpacking"
+const LinstorAuxUnpacking = "Aux/HyperVE/unpacking"
 
 // errResourceDefinitionNotFound indicates that a resource definition could not be found in Linstor.
 var errResourceDefinitionNotFound = errors.New("Resource definition not found")
@@ -94,21 +94,21 @@ var errSnapshotNotFound = errors.New("Resource definition not found")
 // errNotDRBDKey indicates that a configuration key is not a DRBD property.
 var errNotDRBDKey = errors.New("not found")
 
-// drbdPropsMap maps incus config keys to DRBD options.
+// drbdPropsMap maps hyperve config keys to DRBD options.
 func drbdPropsMap(key string) (string, error) {
 	rawKey, found := strings.CutPrefix(key, LinstorRawConfigKeyPrefix+".")
 	if found {
-		if strings.HasPrefix(rawKey, "Aux/Incus/") {
-			return "", errors.New("Incus metadata cannot be manually set")
+		if strings.HasPrefix(rawKey, "Aux/HyperVE/") {
+			return "", errors.New("HyperVE metadata cannot be manually set")
 		}
 
-		incusKey, found := map[string]string{
+		hyperveKey, found := map[string]string{
 			"DrbdOptions/Resource/on-no-quorum":      DrbdOnNoQuorumConfigKey,
 			"DrbdOptions/auto-diskful":               DrbdAutoDiskfulConfigKey,
 			"DrbdOptions/auto-add-quorum-tiebreaker": DrbdAutoAddQuorumTiebreakerConfigKey,
 		}[rawKey]
 		if found {
-			return "", fmt.Errorf("DRBD property %q must be set with the %q configuration key", rawKey, incusKey)
+			return "", fmt.Errorf("DRBD property %q must be set with the %q configuration key", rawKey, hyperveKey)
 		}
 
 		if slices.Contains([]string{
@@ -287,7 +287,7 @@ func (d *linstor) createResourceGroup() error {
 
 	resourceGroup := linstorClient.ResourceGroup{
 		Name:        d.config[LinstorResourceGroupNameConfigKey],
-		Description: "Resource group managed by Incus",
+		Description: "Resource group managed by HyperVE",
 		SelectFilter: linstorClient.AutoSelectFilter{
 			PlaceCount: int32(placeCount),
 		},
@@ -887,7 +887,7 @@ func (d *linstor) deleteVolumeSnapshot(parentVol Volume, snapVol Volume) error {
 	return nil
 }
 
-// getSnapshotMap gets the map from LINSTOR snapshot names to Incus’.
+// getSnapshotMap gets the map from LINSTOR snapshot names to HyperVE’.
 func (d *linstor) getSnapshotMap(parentVol Volume) (map[string]string, error) {
 	l := d.logger.AddContext(logger.Ctx{"parentVol": parentVol.Name()})
 	l.Debug("Getting snapshot map")

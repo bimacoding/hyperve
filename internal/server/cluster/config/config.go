@@ -1067,7 +1067,7 @@ var ConfigSchema = config.Schema{
 	"loki.api.ca_cert": {Validator: validate.Optional(validate.IsPEM(true)), Deprecated: "Use 'logging.*.target.ca_cert' instead"},
 
 	// gendoc:generate(entity=server, group=loki, key=loki.api.url)
-	// Specify the protocol, name or IP and port. For example `https://loki.example.com:3100`. Incus will automatically add the `/loki/api/v1/push` suffix so there's no need to add it here.
+	// Specify the protocol, name or IP and port. For example `https://loki.example.com:3100`. HyperVE will automatically add the `/loki/api/v1/push` suffix so there's no need to add it here.
 	// ---
 	//  type: string
 	//  scope: global

@@ -1,0 +1,30 @@
+#!/bin/sh
+PREFIX="/run/hyperve_agent"
+
+# Legacy handling
+if [ ! -e "${PREFIX}" ] && [ -d "/run/lxd_agent" ]; then
+    ln -s "/run/lxd_agent" "${PREFIX}"
+fi
+
+mkdir -p "${PREFIX}/.mnt"
+
+# Functions.
+mount_9p() {
+    modprobe 9pnet_virtio >/dev/null 2>&1 || true
+    mount -t 9p agent "${PREFIX}/.mnt" -o ro,access=0,trans=virtio,size=1048576 >/dev/null 2>&1
+}
+
+# Mount the agent share.
+mount_9p || fail "Couldn't mount 9p, failing."
+
+# Transfer the agent binary.
+rm -f "${PREFIX}/hyperve-agent"
+cp -a "${PREFIX}/.mnt/hyperve-agent.linux.$(uname -m)" "${PREFIX}/hyperve-agent"
+chown root:root "${PREFIX}/hyperve-agent"
+
+# Unmount the temporary mount.
+umount "${PREFIX}/.mnt"
+rmdir "${PREFIX}/.mnt"
+
+# Re-exec the agent.
+exec "${PREFIX}/hyperve-agent" "$@"

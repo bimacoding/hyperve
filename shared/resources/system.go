@@ -19,7 +19,7 @@ var (
 	systemType    string
 )
 
-// GetSystem returns a filled api.ResourcesSystem struct ready for use by Incus.
+// GetSystem returns a filled api.ResourcesSystem struct ready for use by HyperVE.
 func GetSystem() (*api.ResourcesSystem, error) {
 	var err error
 	system := api.ResourcesSystem{}

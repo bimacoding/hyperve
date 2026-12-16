@@ -1529,7 +1529,7 @@ func networkSRIOVSetupVF(d deviceCommon, vfParent string, vfDevice string, vfID 
 		volatile["last_state.representor.tagged"] = tagged
 		reverter.Add(func() { _ = networkSRIOVRestoreRepresentorVLANs(representor, pvid, untagged, tagged) })
 
-		// Incus currently only supports a single tagged VLAN.
+		// HyperVE currently only supports a single tagged VLAN.
 		err = networkSRIOVSetRepresentorVLAN(representor, vid)
 		if err != nil {
 			return vfPCIDev, 0, err

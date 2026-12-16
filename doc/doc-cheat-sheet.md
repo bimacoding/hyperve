@@ -151,10 +151,10 @@ For external links, use only the URL, or Markdown syntax if you want to override
 
 * - Input
   - Output
-* - `https://linuxcontainers.org/incus`
-  - [{spellexception}`https://linuxcontainers.org/incus`](https://linuxcontainers.org/incus)
-* - `[Incus](https://linuxcontainers.org/incus)`
-  - [Incus](https://linuxcontainers.org/incus)
+* - `https://github.com/bimacoding/incus`
+  - [{spellexception}`https://github.com/bimacoding/incus`](https://github.com/bimacoding/incus)
+* - `[HyperVE](https://github.com/bimacoding/incus)`
+  - [HyperVE](https://github.com/bimacoding/incus)
 ```
 
 To display a URL as text and prevent it from being linked, add a `<span></span>`:
@@ -164,8 +164,8 @@ To display a URL as text and prevent it from being linked, add a `<span></span>`
 
 * - Input
   - Output
-* - `https:/<span></span>/linuxcontainers.org/incus`
-  - {spellexception}`https:/<span></span>/linuxcontainers.org/incus`
+* - `https:/<span></span>/github.com/bimacoding/incus`
+  - {spellexception}`https:/<span></span>/github.com/bimacoding/incus`
 
 ```
 
@@ -192,13 +192,13 @@ To reference a documentation page, use MyST syntax to automatically extract the 
   - [](index)
   -
   - Do not use.
-* - `[Incus documentation](index)`
-  - [Incus documentation](index)
-  - [Incus documentation](index)
+* - `[HyperVE documentation](index)`
+  - [HyperVE documentation](index)
+  - [HyperVE documentation](index)
   - Preferred when overriding the link text.
-* - `` {doc}`Incus documentation <index>` ``
-  - {doc}`Incus documentation <index>`
-  - {doc}<span></span>`Incus documentation <index>`
+* - `` {doc}`HyperVE documentation <index>` ``
+  - {doc}`HyperVE documentation <index>`
+  - {doc}<span></span>`HyperVE documentation <index>`
   - Alternative when overriding the link text.
 
 ```
@@ -465,18 +465,18 @@ Adhere to the following conventions:
 * - Input
   - Output
 * - ```
-    ![Alt text](https://linuxcontainers.org/incus/docs/main/_static/tag.png)
+    ![Alt text](https://github.com/bimacoding/incus/docs/main/_static/tag.png)
     ```
-  - ![Alt text](https://linuxcontainers.org/incus/docs/main/_static/tag.png)
+  - ![Alt text](https://github.com/bimacoding/incus/docs/main/_static/tag.png)
 * - ````
-    ```{figure} https://linuxcontainers.org/incus/docs/main/_static/tag.png
+    ```{figure} https://github.com/bimacoding/incus/docs/main/_static/tag.png
        :width: 100px
        :alt: Alt text
 
        Figure caption
     ```
     ````
-  - ```{figure} https://linuxcontainers.org/incus/docs/main/_static/tag.png
+  - ```{figure} https://github.com/bimacoding/incus/docs/main/_static/tag.png
        :width: 100px
        :alt: Alt text
 
@@ -549,8 +549,8 @@ By combining file inclusion and substitutions, you can even replace parts of the
 
     % Include parts of the content from file [../README.md](../README.md)
     ```{include} ../README.md
-       :start-after: <!-- Include start Incus intro -->
-       :end-before: <!-- Include end Incus intro -->
+       :start-after: <!-- Include start HyperVE intro -->
+       :end-before: <!-- Include end HyperVE intro -->
     ```
 
     ````
@@ -558,8 +558,8 @@ By combining file inclusion and substitutions, you can even replace parts of the
   -
     % Include parts of the content from file [../README.md](../README.md)
     ```{include} ../README.md
-       :start-after: <!-- Include start Incus intro -->
-       :end-before: <!-- Include end Incus intro -->
+       :start-after: <!-- Include start HyperVE intro -->
+       :end-before: <!-- Include end HyperVE intro -->
     ```
 
 `````

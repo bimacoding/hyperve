@@ -18,14 +18,14 @@ func tSetup(t *testing.T) func() {
 		t.Fatal(err)
 	}
 
-	incusEdk2Path := filepath.Join(tmpdir, "ovmf")
-	err = os.MkdirAll(incusEdk2Path, 0o700)
+	hyperveEdk2Path := filepath.Join(tmpdir, "ovmf")
+	err = os.MkdirAll(hyperveEdk2Path, 0o700)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	for _, fn := range []string{"OVMF_CODE.fd", "OVMF.fd", "OVMF_VARS.fd"} {
-		f, err := os.Create(filepath.Join(incusEdk2Path, fn))
+		f, err := os.Create(filepath.Join(hyperveEdk2Path, fn))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -36,13 +36,13 @@ func tSetup(t *testing.T) func() {
 		}
 	}
 
-	err = os.Setenv("INCUS_EDK2_PATH", incusEdk2Path)
+	err = os.Setenv("HYPERVE_EDK2_PATH", hyperveEdk2Path)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	return func() {
-		err = os.Unsetenv("INCUS_EDK2_PATH")
+		err = os.Unsetenv("HYPERVE_EDK2_PATH")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -55,16 +55,16 @@ func tSetup(t *testing.T) func() {
 }
 
 func TestGetEdk2Path(t *testing.T) {
-	incusEDK2Path, err := GetenvEdk2Path()
-	if err != nil || incusEDK2Path != "" {
-		t.Fatal(err, incusEDK2Path)
+	hyperveEDK2Path, err := GetenvEdk2Path()
+	if err != nil || hyperveEDK2Path != "" {
+		t.Fatal(err, hyperveEDK2Path)
 	}
 
 	rb := tSetup(t)
 	defer rb()
-	incusEDK2Path, err = GetenvEdk2Path()
-	if err != nil || incusEDK2Path == "" {
-		t.Fatal(incusEDK2Path)
+	hyperveEDK2Path, err = GetenvEdk2Path()
+	if err != nil || hyperveEDK2Path == "" {
+		t.Fatal(hyperveEDK2Path)
 	}
 }
 

@@ -1,14 +1,14 @@
 # REST API
 
-All communication between Incus and its clients happens using a RESTful API over HTTP.
+All communication between HyperVE and its clients happens using a RESTful API over HTTP.
 This API is encapsulated over either TLS (for remote operations) or a Unix socket (for local operations).
 
 See {ref}`authentication` for information about how to access the API remotely.
 
 ```{tip}
-- For examples on how the API is used, run any command of the Incus client ([`incus`](incus.md)) with the `--debug` flag.
+- For examples on how the API is used, run any command of the HyperVE client ([`hyperve`](hyperve.md)) with the `--debug` flag.
 The debug information displays the API calls and the return values.
-- For quickly querying the API, the Incus client provides a [`incus query`](incus_query.md) command.
+- For quickly querying the API, the HyperVE client provides a [`hyperve query`](hyperve_query.md) command.
 ```
 
 ## API versioning
@@ -109,7 +109,7 @@ HTTP code must be one of of 400, 401, 403, 404, 409, 412 or 500.
 
 ## Status codes
 
-The Incus REST API often has to return status information, be that the
+The HyperVE REST API often has to return status information, be that the
 reason for an error, the current state of an operation or the state of
 the various resources it exports.
 
@@ -215,13 +215,13 @@ have to then poll for their status.
 
 ## PUT vs PATCH
 
-The Incus API supports both PUT and PATCH to modify existing objects.
+The HyperVE API supports both PUT and PATCH to modify existing objects.
 
 PUT replaces the entire object with a new definition, it's typically
 called after the current object state was retrieved through GET.
 
 To avoid race conditions, the ETag header should be read from the GET
-response and sent as If-Match for the PUT request. This will cause Incus
+response and sent as If-Match for the PUT request. This will cause HyperVE
 to fail the request if the object was modified between GET and PUT.
 
 PATCH can be used to modify a single field inside an object by only
@@ -231,6 +231,6 @@ won't work and PUT needs to be used instead.
 
 ## API structure
 
-Incus has an auto-generated [Swagger](https://swagger.io/) specification describing its API endpoints.
+HyperVE has an auto-generated [Swagger](https://swagger.io/) specification describing its API endpoints.
 The YAML version of this API specification can be found in [`rest-api.yaml`](https://github.com/lxc/incus/blob/main/doc/rest-api.yaml).
 See {doc}`api` for a convenient web rendering of it.

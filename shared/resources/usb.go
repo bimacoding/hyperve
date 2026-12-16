@@ -17,7 +17,7 @@ import (
 
 var sysBusUSB = "/sys/bus/usb/devices"
 
-// GetUSB returns a filled api.ResourcesUSB struct ready for use by Incus.
+// GetUSB returns a filled api.ResourcesUSB struct ready for use by HyperVE.
 func GetUSB() (*api.ResourcesUSB, error) {
 	// Load the USB database.
 	usbid.Load()

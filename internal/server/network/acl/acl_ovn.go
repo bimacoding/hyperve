@@ -46,7 +46,7 @@ const (
 )
 
 // ovnACLPortGroupPrefix prefix used when naming ACL related port groups in OVN.
-const ovnACLPortGroupPrefix = "incus_acl"
+const ovnACLPortGroupPrefix = "hyperve_acl"
 
 // DirectionalPortGroups defines the OVN port group names for traffic
 // matching in each direction, including both normal and reversed flows.
@@ -168,7 +168,7 @@ func OVNACLNetworkPortGroupName(networkACLID int64, networkID int64) ovn.OVNPort
 
 // OVNIntSwitchPortGroupName returns the port group name for a Network ID.
 func OVNIntSwitchPortGroupName(networkID int64) ovn.OVNPortGroup {
-	return ovn.OVNPortGroup(fmt.Sprintf("incus_net%d", networkID))
+	return ovn.OVNPortGroup(fmt.Sprintf("hyperve_net%d", networkID))
 }
 
 // OVNIntSwitchPortGroupAddressSetPrefix returns the internal switch routes address set prefix for a Network ID.
@@ -178,7 +178,7 @@ func OVNIntSwitchPortGroupAddressSetPrefix(networkID int64) ovn.OVNAddressSet {
 
 // OVNNetworkPrefix returns the prefix used for OVN entities related to a Network ID.
 func OVNNetworkPrefix(networkID int64) string {
-	return fmt.Sprintf("incus-net%d", networkID)
+	return fmt.Sprintf("hyperve-net%d", networkID)
 }
 
 // OVNIntSwitchName returns the internal logical switch name for a Network ID.
@@ -540,7 +540,7 @@ func replaceAddressSetNames(subject string, addressSetIDs map[string]int) string
 		if ok {
 			setID, found := addressSetIDs[after]
 			if found {
-				subjects[i] = fmt.Sprintf("$incus_set%d", setID)
+				subjects[i] = fmt.Sprintf("$hyperve_set%d", setID)
 			}
 		}
 	}

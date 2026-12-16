@@ -4,7 +4,7 @@ import (
 	"time"
 )
 
-// API10Put contains the fields which are needed for the incus-agent to connect to Incus.
+// API10Put contains the fields which are needed for the hyperve-agent to connect to HyperVE.
 type API10Put struct {
 	// Context ID
 	// Example: 2
@@ -18,9 +18,9 @@ type API10Put struct {
 	// Example: X509 PEM certificate
 	Certificate string `json:"certificate" yaml:"certificate"`
 
-	// Whether or not to enable /dev/incus
+	// Whether or not to enable /dev/hyperve
 	// Example: true
-	DevIncus bool `json:"dev_incus" yaml:"dev_incus"`
+	DevHyperVE bool `json:"dev_hyperve" yaml:"dev_hyperve"`
 
 	// Current time on the host
 	// Example: 2026-11-02T12:00:00.123456789Z

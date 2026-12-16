@@ -20,7 +20,7 @@ func TestGetNetworksLocalConfigs(t *testing.T) {
 	defer cleanup()
 
 	err := cluster.Transaction(context.TODO(), func(ctx context.Context, tx *db.ClusterTx) error {
-		_, err := tx.CreateNetwork(ctx, api.ProjectDefaultName, "incusbr0", "", db.NetworkTypeBridge, map[string]string{
+		_, err := tx.CreateNetwork(ctx, api.ProjectDefaultName, "hypervebr0", "", db.NetworkTypeBridge, map[string]string{
 			"dns.mode":                   "none",
 			"bridge.external_interfaces": "vlan0",
 		})
@@ -39,7 +39,7 @@ func TestGetNetworksLocalConfigs(t *testing.T) {
 	require.NoError(t, err)
 
 	assert.Equal(t, config, map[string]map[string]string{
-		"incusbr0": {"bridge.external_interfaces": "vlan0"},
+		"hypervebr0": {"bridge.external_interfaces": "vlan0"},
 	})
 }
 
@@ -49,7 +49,7 @@ func TestGetCreatedNetworksInfo(t *testing.T) {
 	defer cleanup()
 
 	err := cluster.Transaction(context.TODO(), func(ctx context.Context, tx *db.ClusterTx) error {
-		_, err := tx.CreateNetwork(ctx, api.ProjectDefaultName, "incusbr0", "test network", db.NetworkTypeBridge, map[string]string{
+		_, err := tx.CreateNetwork(ctx, api.ProjectDefaultName, "hypervebr0", "test network", db.NetworkTypeBridge, map[string]string{
 			"dns.mode":                   "none",
 			"bridge.external_interfaces": "vlan0",
 		})
@@ -72,7 +72,7 @@ func TestGetCreatedNetworksInfo(t *testing.T) {
 
 	for networkID, network := range networks[api.ProjectDefaultName] {
 		assert.Equal(t, networkID, network.ID)
-		assert.Equal(t, "incusbr0", network.Info.Name)
+		assert.Equal(t, "hypervebr0", network.Info.Name)
 		assert.Equal(t, "test network", network.Info.Description)
 		assert.Equal(t, api.ProjectDefaultName, network.Info.Project)
 		assert.Equal(t, "bridge", network.Info.Type)

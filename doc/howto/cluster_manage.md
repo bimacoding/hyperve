@@ -1,10 +1,10 @@
 (cluster-manage)=
 # How to manage a cluster
 
-After your cluster is formed, use [`incus cluster list`](incus_cluster_list.md) to see a list of its members and their status:
+After your cluster is formed, use [`hyperve cluster list`](hyperve_cluster_list.md) to see a list of its members and their status:
 
 ```{terminal}
-:input: incus cluster list
+:input: hyperve cluster list
 :scroll:
 
 ┌─────────┬──────────────────────────┬──────────────────┬──────────────┬────────────────┬─────────────┬────────┬───────────────────┐
@@ -21,18 +21,18 @@ After your cluster is formed, use [`incus cluster list`](incus_cluster_list.md) 
 
 To see more detailed information about an individual cluster member, run the following command:
 
-    incus cluster show <member_name>
+    hyperve cluster show <member_name>
 
 To see state and usage information for a cluster member, run the following command:
 
-    incus cluster info <member_name>
+    hyperve cluster info <member_name>
 
 ## Configure your cluster
 
-To configure your cluster, use [`incus config`](incus_config.md).
+To configure your cluster, use [`hyperve config`](hyperve_config.md).
 For example:
 
-    incus config set cluster.max_voters=5
+    hyperve config set cluster.max_voters=5
 
 Keep in mind that some {ref}`server configuration options <server>` are global and others are local.
 You can configure the global options on any cluster member, and the changes are propagated to the other cluster members through the distributed database.
@@ -41,32 +41,32 @@ The local options are set only on the server where you configure them (or altern
 In addition to the server configuration, there are a few cluster configurations that are specific to each cluster member.
 See {ref}`cluster-member-config` for all available configurations.
 
-To set these configuration options, use [`incus cluster set`](incus_cluster_set.md) or [`incus cluster edit`](incus_cluster_edit.md).
+To set these configuration options, use [`hyperve cluster set`](hyperve_cluster_set.md) or [`hyperve cluster edit`](hyperve_cluster_edit.md).
 For example:
 
-    incus cluster set server1 scheduler.instance=manual
+    hyperve cluster set server1 scheduler.instance=manual
 
 ### Assign member roles
 
-To add or remove a {ref}`member role <clustering-member-roles>` for a cluster member, use the [`incus cluster role`](incus_cluster_role.md) command.
+To add or remove a {ref}`member role <clustering-member-roles>` for a cluster member, use the [`hyperve cluster role`](hyperve_cluster_role.md) command.
 For example:
 
-    incus cluster role add server1 event-hub
+    hyperve cluster role add server1 event-hub
 
 ```{note}
-You can add or remove only those roles that are not assigned automatically by Incus.
+You can add or remove only those roles that are not assigned automatically by HyperVE.
 ```
 
 ### Edit the cluster member configuration
 
-To edit all properties of a cluster member, including the member-specific configuration, the member roles, the failure domain and the cluster groups, use the [`incus cluster edit`](incus_cluster_edit.md) command.
+To edit all properties of a cluster member, including the member-specific configuration, the member roles, the failure domain and the cluster groups, use the [`hyperve cluster edit`](hyperve_cluster_edit.md) command.
 
 (cluster-evacuate)=
 ## Evacuate and restore cluster members
 
 There are scenarios where you might need to empty a given cluster member of all its instances (for example, for routine maintenance like applying system updates that require a reboot, or to perform hardware changes).
 
-To do so, use the [`incus cluster evacuate`](incus_cluster_evacuate.md) command.
+To do so, use the [`hyperve cluster evacuate`](hyperve_cluster_evacuate.md) command.
 This command migrates all instances on the given server, moving them to other cluster members.
 The evacuated cluster member is then transitioned to an "evacuated" state, which prevents the creation of any instances on it.
 
@@ -81,14 +81,14 @@ Otherwise, all instances of the project are processed in parallel.
 
 Instances that stay on the server, like those with `cluster.evacuate` set to `stop`, are only stopped once all other instances have been moved, as those may rely on them.
 
-When the evacuated server is available again, use the [`incus cluster restore`](incus_cluster_restore.md) command to move the server back into a normal running state.
+When the evacuated server is available again, use the [`hyperve cluster restore`](hyperve_cluster_restore.md) command to move the server back into a normal running state.
 This command also moves the evacuated instances back from the servers that were temporarily holding them.
 Instances that get started follow the same order as when the server starts up, within their project.
 
 (cluster-automatic-evacuation)=
 ### Cluster healing
 
-Incus can automatically detect and recover from a broken server. This is done by setting the {config:option}`server-cluster:cluster.healing_threshold` configuration to a non-zero value.
+HyperVE can automatically detect and recover from a broken server. This is done by setting the {config:option}`server-cluster:cluster.healing_threshold` configuration to a non-zero value.
 Instances are automatically evacuated to other servers after the leader has marked a cluster member has offline.
 Each healing run makes up to 5 attempts. If some instances can't be moved yet, for example because their storage is still in use,
 healing is retried every minute for as long as the server remains offline.
@@ -101,23 +101,23 @@ This automatic cluster healing only applies to instances on shared storage and w
 
 ```{warning}
 Enabling this feature can come at the risk of data corruption should a server be deemed offline as a result of partial connectivity issues.
-Incus considers a server to be offline when it fails to respond to heartbeat packets and when it also fails to respond to ICMP packets.
+HyperVE considers a server to be offline when it fails to respond to heartbeat packets and when it also fails to respond to ICMP packets.
 
 It's critical to ensure that a server which is considered offline is in fact offline and isn't still running its instances.
 This is particularly important with shared storage that doesn't go through the network, such as Fibre Channel, where a server
 which has lost network connectivity can still be running its instances and writing to the shared disks.
 
-To protect against this, have a piece of software monitor Incus for the `cluster-member-offline` event and promptly cut the
+To protect against this, have a piece of software monitor HyperVE for the `cluster-member-offline` event and promptly cut the
 power to the server in question by interacting with its BMC or PDU, and set {config:option}`server-cluster:cluster.healing_delay` to a
 number of seconds long enough for that power off to complete.
-Incus sends the event as soon as it detects the offline server and only starts evacuating its instances once the delay has elapsed,
+HyperVE sends the event as soon as it detects the offline server and only starts evacuating its instances once the delay has elapsed,
 after checking that the server is still offline.
 ```
 
 (cluster-automatic-balancing)=
 ### Cluster re-balancing
 
-Incus can automatically balance the load across cluster members.
+HyperVE can automatically balance the load across cluster members.
 
 This is done through a few configuration options:
 
@@ -126,7 +126,7 @@ This is done through a few configuration options:
 - {config:option}`server-cluster:cluster.rebalance.interval`
 - {config:option}`server-cluster:cluster.rebalance.threshold`
 
-Incus will compare the load across all servers and if the difference in
+HyperVE will compare the load across all servers and if the difference in
 percent exceeds the threshold, it will start identifying
 virtual-machines that can be safely live-migrated to the least loaded
 server.
@@ -136,7 +136,7 @@ server.
 
 To cleanly delete a member from the cluster, use the following command:
 
-    incus cluster remove <member_name>
+    hyperve cluster remove <member_name>
 
 You can only cleanly delete members that are online and that don't have any instances located on them.
 
@@ -148,39 +148,39 @@ If you keep an offline member in your cluster, you might encounter issues when u
 
 To force-remove a cluster member, enter the following command on one of the cluster members that is still online:
 
-    incus cluster remove --force <member_name>
+    hyperve cluster remove --force <member_name>
 
 ```{caution}
 Force-removing a cluster member will leave the member's database in an inconsistent state (for example, the storage pool on the member will not be removed).
-As a result, it will not be possible to re-initialize Incus later, and the server must be fully reinstalled.
+As a result, it will not be possible to re-initialize HyperVE later, and the server must be fully reinstalled.
 ```
 
 ## Upgrade cluster members
 
 To upgrade a cluster, you must upgrade all of its members.
-All members must be upgraded to the same version of Incus.
+All members must be upgraded to the same version of HyperVE.
 
 ```{caution}
 Do not attempt to upgrade your cluster if any of its members are offline.
 Offline members cannot be upgraded, and your cluster will end up in a blocked state.
 ```
 
-To upgrade a single member, simply upgrade the Incus package on the host and restart the Incus daemon.
+To upgrade a single member, simply upgrade the HyperVE package on the host and restart the HyperVE daemon.
 If the new version of the daemon has database schema or API changes, the upgraded member might transition into a "blocked" state.
-In this case, the member does not serve any Incus API requests (which means that `incus` commands don't work on that member anymore), but any running instances will continue to run.
+In this case, the member does not serve any HyperVE API requests (which means that `hyperve` commands don't work on that member anymore), but any running instances will continue to run.
 
 This happens if there are other cluster members that have not been upgraded and are therefore running an older version.
-Run [`incus cluster list`](incus_cluster_list.md) on a cluster member that is not blocked to see if any members are blocked.
+Run [`hyperve cluster list`](hyperve_cluster_list.md) on a cluster member that is not blocked to see if any members are blocked.
 
 As you proceed upgrading the rest of the cluster members, they will all transition to the "blocked" state.
 When you upgrade the last member, the blocked members will notice that all servers are now up-to-date, and the blocked members become operational again.
 
 ## Update the cluster certificate
 
-In an Incus cluster, the API on all servers responds with the same shared certificate, which is usually a standard self-signed certificate with an expiry set to ten years.
+In an HyperVE cluster, the API on all servers responds with the same shared certificate, which is usually a standard self-signed certificate with an expiry set to ten years.
 
-The certificate is stored at `/var/lib/incus/cluster.crt` and is the same on all cluster members.
+The certificate is stored at `/var/lib/hyperve/cluster.crt` and is the same on all cluster members.
 
 You can replace the standard certificate with another one, for example, a valid certificate obtained through ACME services (see {ref}`authentication-server-certificate` for more information).
-To do so, use the [`incus cluster update-certificate`](incus_cluster_update-certificate.md) command.
+To do so, use the [`hyperve cluster update-certificate`](hyperve_cluster_update-certificate.md) command.
 This command replaces the certificate on all servers in your cluster.

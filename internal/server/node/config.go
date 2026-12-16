@@ -295,7 +295,7 @@ var ConfigSchema = config.Schema{
 	// LINSTOR
 
 	// gendoc:generate(entity=server, group=miscellaneous, key=storage.linstor.satellite.name)
-	// Set this option to the name of the local LINSTOR satellite node, should it be different from the Incus server name.
+	// Set this option to the name of the local LINSTOR satellite node, should it be different from the HyperVE server name.
 	// ---
 	//  type: string
 	//  scope: global

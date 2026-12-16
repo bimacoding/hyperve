@@ -59,9 +59,9 @@ func (o *Verifier) Auth(ctx context.Context, w http.ResponseWriter, r *http.Requ
 	if auth != "" {
 		// When a client wants to authenticate, it needs to set the Authorization HTTP header like this:
 		//    Authorization Bearer <access_token>
-		// If set correctly, Incus will attempt to verify the access token, and grant access if it's valid.
-		// If the verification fails, Incus will return an InvalidToken error. The client should then either use its refresh token to get a new valid access token, or log in again.
-		// If the Authorization header is missing, Incus returns an AuthenticationRequired error.
+		// If set correctly, HyperVE will attempt to verify the access token, and grant access if it's valid.
+		// If the verification fails, HyperVE will return an InvalidToken error. The client should then either use its refresh token to get a new valid access token, or log in again.
+		// If the Authorization header is missing, HyperVE returns an AuthenticationRequired error.
 		// Both returned errors contain information which are needed for the client to authenticate.
 		// Bound the split as the header is client controlled.
 		parts := strings.SplitN(auth, "Bearer ", 3)
@@ -72,7 +72,7 @@ func (o *Verifier) Auth(ctx context.Context, w http.ResponseWriter, r *http.Requ
 		token = parts[1]
 
 		// Clients send the ID token alongside an opaque access token.
-		idToken = r.Header.Get("X-Incus-OIDC-idtoken")
+		idToken = r.Header.Get("X-HyperVE-OIDC-idtoken")
 	} else {
 		// When not using a Bearer token, fetch the equivalent from a cookie and move on with it.
 		cookie, err := r.Cookie("oidc_access")
@@ -357,7 +357,7 @@ func (o *Verifier) verifyTokens(ctx context.Context, r *http.Request, accessToke
 	}
 
 	// Check if we have a subnet restriction.
-	err = o.validateSubnet(r, claims.Claims["incus.allowed_subnets"])
+	err = o.validateSubnet(r, claims.Claims["hyperve.allowed_subnets"])
 	if err != nil {
 		return nil, err
 	}
@@ -416,7 +416,7 @@ func (o *Verifier) validateSubnet(r *http.Request, claim any) error {
 	subnets, ok := claim.([]any)
 	if !ok {
 		// Invalid claim type.
-		return errors.New("Bad type for incus.allowed_subnets OIDC claim")
+		return errors.New("Bad type for hyperve.allowed_subnets OIDC claim")
 	}
 
 	if len(subnets) == 0 {
@@ -436,7 +436,7 @@ func (o *Verifier) validateSubnet(r *http.Request, claim any) error {
 
 		subnetCIDR, err := netip.ParsePrefix(subnetStr)
 		if err != nil {
-			return fmt.Errorf("Bad subnet in incus.allowed_subnets claim %q: %w", subnet, err)
+			return fmt.Errorf("Bad subnet in hyperve.allowed_subnets claim %q: %w", subnet, err)
 		}
 
 		clientIP, err := netip.ParseAddr(requestor.Address)
@@ -459,10 +459,10 @@ func (o *Verifier) validateSubnet(r *http.Request, claim any) error {
 
 // WriteHeaders writes the OIDC configuration as HTTP headers so the client can initatiate the device code flow.
 func (o *Verifier) WriteHeaders(w http.ResponseWriter) error {
-	w.Header().Set("X-Incus-OIDC-audience", o.audience)
-	w.Header().Set("X-Incus-OIDC-clientid", o.clientID)
-	w.Header().Set("X-Incus-OIDC-issuer", o.issuer)
-	w.Header().Set("X-Incus-OIDC-scopes", strings.Join(o.scopes, ","))
+	w.Header().Set("X-HyperVE-OIDC-audience", o.audience)
+	w.Header().Set("X-HyperVE-OIDC-clientid", o.clientID)
+	w.Header().Set("X-HyperVE-OIDC-issuer", o.issuer)
+	w.Header().Set("X-HyperVE-OIDC-scopes", strings.Join(o.scopes, ","))
 
 	return nil
 }

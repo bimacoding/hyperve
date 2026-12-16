@@ -123,7 +123,7 @@ func Warnings() []cluster.Warning {
 
 // Init initializes cgroups.
 func Init() {
-	// Go through the list of resource controllers for Incus.
+	// Go through the list of resource controllers for HyperVE.
 	selfCg, err := os.Open("/proc/self/cgroup")
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {

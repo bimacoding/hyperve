@@ -108,14 +108,14 @@ teardown_clustering_netns() {
     done
 }
 
-spawn_incus_and_bootstrap_cluster() {
+spawn_hyperve_and_bootstrap_cluster() {
     # shellcheck disable=SC2039,SC3043
-    local INCUS_NETNS
+    local HYPERVE_NETNS
 
     set -e
     ns="${1}"
     bridge="${2}"
-    INCUS_DIR="${3}"
+    HYPERVE_DIR="${3}"
     driver="dir"
     port=""
     if [ "$#" -ge "4" ]; then
@@ -127,80 +127,80 @@ spawn_incus_and_bootstrap_cluster() {
 
     echo "==> Spawn bootstrap cluster node in ${ns} with storage driver ${driver}"
 
-    INCUS_NETNS="${ns}" spawn_incus "${INCUS_DIR}" false
+    HYPERVE_NETNS="${ns}" spawn_hyperve "${HYPERVE_DIR}" false
     (
         set -e
 
-        cat > "${INCUS_DIR}/preseed.yaml" << EOF
+        cat > "${HYPERVE_DIR}/preseed.yaml" << EOF
 config:
   core.https_address: 100.64.1.101:8443
 EOF
         if [ "${port}" != "" ]; then
-            cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+            cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   cluster.https_address: 100.64.1.101:${port}
 EOF
         fi
         if [ "${driver}" = "linstor" ]; then
-            cat >> "${INCUS_DIR}/preseed.yaml" << EOF
-  storage.linstor.controller_connection: ${INCUS_LINSTOR_CLUSTER}
+            cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
+  storage.linstor.controller_connection: ${HYPERVE_LINSTOR_CLUSTER}
 EOF
-            if [ -n "${INCUS_LINSTOR_LOCAL_SATELLITE:-}" ]; then
-                cat >> "${INCUS_DIR}/preseed.yaml" << EOF
-  storage.linstor.satellite.name: ${INCUS_LINSTOR_LOCAL_SATELLITE}
+            if [ -n "${HYPERVE_LINSTOR_LOCAL_SATELLITE:-}" ]; then
+                cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
+  storage.linstor.satellite.name: ${HYPERVE_LINSTOR_LOCAL_SATELLITE}
 EOF
             fi
         fi
-        cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+        cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   images.auto_update_interval: 0
 storage_pools:
 - name: data
   driver: $driver
 EOF
         if [ "${driver}" = "btrfs" ]; then
-            cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+            cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   config:
     size: 1GiB
 EOF
         fi
         if [ "${driver}" = "zfs" ]; then
-            cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+            cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   config:
     size: 1GiB
-    zfs.pool_name: incustest-$(basename "${TEST_DIR}")-${ns}
+    zfs.pool_name: hypervetest-$(basename "${TEST_DIR}")-${ns}
 EOF
         fi
         if [ "${driver}" = "lvm" ]; then
-            cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+            cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   config:
     volume.size: 25MiB
     size: 1GiB
-    lvm.vg_name: incustest-$(basename "${TEST_DIR}")-${ns}
+    lvm.vg_name: hypervetest-$(basename "${TEST_DIR}")-${ns}
 EOF
         fi
         if [ "${driver}" = "truenas" ]; then
-            cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+            cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   config:
-    source: $(truenas_host_dataset)/incustest-$(basename "${TEST_DIR}")
-    truenas.api_key: \"${INCUS_TRUENAS_API_KEY}\"
+    source: $(truenas_host_dataset)/hypervetest-$(basename "${TEST_DIR}")
+    truenas.api_key: \"${HYPERVE_TRUENAS_API_KEY}\"
 EOF
         fi
         if [ "${driver}" = "ceph" ]; then
-            cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+            cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   config:
-    source: incustest-$(basename "${TEST_DIR}")
+    source: hypervetest-$(basename "${TEST_DIR}")
     volume.size: 25MiB
     ceph.osd.pg_num: 16
 EOF
         fi
         if [ "${driver}" = "linstor" ]; then
-            cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+            cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   config:
-    source: incustest-$(basename "${TEST_DIR}" | sed 's/\./__/g')
+    source: hypervetest-$(basename "${TEST_DIR}" | sed 's/\./__/g')
     volume.size: 25MiB
     linstor.resource_group.place_count: 1
 EOF
         fi
-        cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+        cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
 networks:
 - name: $bridge
   type: bridge
@@ -218,13 +218,13 @@ cluster:
   server_name: node1
   enabled: true
 EOF
-        incus admin init --preseed < "${INCUS_DIR}/preseed.yaml"
+        hyperve admin init --preseed < "${HYPERVE_DIR}/preseed.yaml"
     )
 }
 
-spawn_incus_and_join_cluster() {
+spawn_hyperve_and_join_cluster() {
     # shellcheck disable=SC2039,SC3043
-    local INCUS_NETNS
+    local HYPERVE_NETNS
 
     set -e
     ns="${1}"
@@ -232,9 +232,9 @@ spawn_incus_and_join_cluster() {
     cert="${3}"
     index="${4}"
     target="${5}"
-    INCUS_DIR="${6}"
+    HYPERVE_DIR="${6}"
     if [ -d "${7}" ]; then
-        token="$(INCUS_DIR=${7} incus cluster add "node${index}" --quiet)"
+        token="$(HYPERVE_DIR=${7} hyperve cluster add "node${index}" --quiet)"
     else
         token="${7}"
     fi
@@ -249,25 +249,25 @@ spawn_incus_and_join_cluster() {
 
     echo "==> Spawn additional cluster node in ${ns} with storage driver ${driver}"
 
-    INCUS_NETNS="${ns}" spawn_incus "${INCUS_DIR}" false
+    HYPERVE_NETNS="${ns}" spawn_hyperve "${HYPERVE_DIR}" false
     (
         set -e
 
         # If a custom cluster port was given, we need to first set the REST
         # API address.
         if [ "${port}" != "8443" ]; then
-            incus config set core.https_address "100.64.1.10${index}:8443"
+            hyperve config set core.https_address "100.64.1.10${index}:8443"
         fi
 
         # If there is a satellite name override, apply it.
         if [ "${driver}" = "linstor" ]; then
-            incus config set storage.linstor.controller_connection "${INCUS_LINSTOR_CLUSTER}"
-            if [ -n "${INCUS_LINSTOR_LOCAL_SATELLITE:-}" ]; then
-                incus config set storage.linstor.satellite.name "${INCUS_LINSTOR_LOCAL_SATELLITE}"
+            hyperve config set storage.linstor.controller_connection "${HYPERVE_LINSTOR_CLUSTER}"
+            if [ -n "${HYPERVE_LINSTOR_LOCAL_SATELLITE:-}" ]; then
+                hyperve config set storage.linstor.satellite.name "${HYPERVE_LINSTOR_LOCAL_SATELLITE}"
             fi
         fi
 
-        cat > "${INCUS_DIR}/preseed.yaml" << EOF
+        cat > "${HYPERVE_DIR}/preseed.yaml" << EOF
 cluster:
   enabled: true
   server_name: node${index}
@@ -281,18 +281,18 @@ EOF
         # the pool doesn't need to be created on the joining
         # node (it's shared with the bootstrap one).
         if [ "${driver}" != "ceph" ] && [ "${driver}" != "linstor" ]; then
-            cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+            cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   - entity: storage-pool
     name: data
     key: source
     value: ""
 EOF
             if [ "${driver}" = "zfs" ]; then
-                cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+                cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   - entity: storage-pool
     name: data
     key: zfs.pool_name
-    value: incustest-$(basename "${TEST_DIR}")-${ns}
+    value: hypervetest-$(basename "${TEST_DIR}")-${ns}
   - entity: storage-pool
     name: data
     key: size
@@ -300,11 +300,11 @@ EOF
 EOF
             fi
             if [ "${driver}" = "lvm" ]; then
-                cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+                cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   - entity: storage-pool
     name: data
     key: lvm.vg_name
-    value: incustest-$(basename "${TEST_DIR}")-${ns}
+    value: hypervetest-$(basename "${TEST_DIR}")-${ns}
   - entity: storage-pool
     name: data
     key: size
@@ -312,7 +312,7 @@ EOF
 EOF
             fi
             if [ "${driver}" = "btrfs" ]; then
-                cat >> "${INCUS_DIR}/preseed.yaml" << EOF
+                cat >> "${HYPERVE_DIR}/preseed.yaml" << EOF
   - entity: storage-pool
     name: data
     key: size
@@ -321,17 +321,17 @@ EOF
             fi
         fi
 
-        incus admin init --preseed < "${INCUS_DIR}/preseed.yaml"
+        hyperve admin init --preseed < "${HYPERVE_DIR}/preseed.yaml"
     )
 }
 
-respawn_incus_cluster_member() {
+respawn_hyperve_cluster_member() {
     # shellcheck disable=SC2039,SC2034,SC3043
-    local INCUS_NETNS
+    local HYPERVE_NETNS
 
     set -e
     ns="${1}"
-    INCUS_DIR="${2}"
+    HYPERVE_DIR="${2}"
 
-    INCUS_NETNS="${ns}" respawn_incus "${INCUS_DIR}" true
+    HYPERVE_NETNS="${ns}" respawn_hyperve "${HYPERVE_DIR}" true
 }

@@ -9,7 +9,7 @@ import (
 
 	cowsqldb "github.com/cowsql/go-cowsql/cluster/db"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/internal/server/db"
 	"github.com/lxc/incus/v7/internal/server/events"
 	"github.com/lxc/incus/v7/internal/server/state"
@@ -40,9 +40,9 @@ const EventModeHubClient EventMode = "hub-client"
 
 // eventListenerClient stores both the event listener and its associated client.
 type eventListenerClient struct {
-	*incus.EventListener
+	*hyperve.EventListener
 
-	client        incus.InstanceServer
+	client        hyperve.InstanceServer
 	hubPushCancel context.CancelFunc
 }
 

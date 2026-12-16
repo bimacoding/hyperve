@@ -11,18 +11,18 @@ If you want to be able to use an instance or an instance snapshot as the base fo
 To publish an image from an instance, make sure that the instance is stopped.
 Then enter the following command:
 
-    incus publish <instance_name> [<remote>:]
+    hyperve publish <instance_name> [<remote>:]
 
 To publish an image from a snapshot, enter the following command:
 
-    incus publish <instance_name>/<snapshot_name> [<remote>:]
+    hyperve publish <instance_name>/<snapshot_name> [<remote>:]
 
 In both cases, you can specify an alias for the new image with the `--alias` flag, set an expiration date with `--expire` and make the image publicly available with `--public`.
 If an image with the same name already exists, add the `--reuse` flag to overwrite it.
-See [`incus publish --help`](incus_publish.md) for a full list of available flags.
+See [`hyperve publish --help`](hyperve_publish.md) for a full list of available flags.
 
 The publishing process can take quite a while because it generates a tarball from the instance or snapshot and then compresses it.
-As this can be particularly I/O and CPU intensive, publish operations are serialized by Incus.
+As this can be particularly I/O and CPU intensive, publish operations are serialized by HyperVE.
 
 ```{note}
 For OCI containers, it's typically best to update the source image
@@ -35,8 +35,8 @@ publish an altered version of the OCI container.
 Before you publish an image from an instance, clean up all data that should not be included in the image.
 Usually, this includes the following data:
 
-- Instance metadata (use [`incus config metadata`](incus_config_metadata.md) to edit)
-- File templates (use [`incus config template`](incus_config_template.md) to edit)
+- Instance metadata (use [`hyperve config metadata`](hyperve_config_metadata.md) to edit)
+- File templates (use [`hyperve config template`](hyperve_config_template.md) to edit)
 - Instance-specific data inside the instance itself (for example, host SSH keys and `dbus/systemd machine-id`)
 
 (images-create-build)=

@@ -1,10 +1,10 @@
 (authorization)=
 # Authorization
 
-When interacting with Incus over the Unix socket, members of the `incus-admin` group will have full access to the Incus API.
-Those who are only members of the `incus` group will instead be restricted to a single project tied to their user.
+When interacting with HyperVE over the Unix socket, members of the `hyperve-admin` group will have full access to the HyperVE API.
+Those who are only members of the `hyperve` group will instead be restricted to a single project tied to their user.
 
-When interacting with Incus over the network (see {ref}`server-expose` for instructions), it is possible to further authenticate and restrict user access.
+When interacting with HyperVE over the network (see {ref}`server-expose` for instructions), it is possible to further authenticate and restrict user access.
 There are three supported authorization methods:
 
 - {ref}`authorization-tls`
@@ -21,10 +21,10 @@ An operation is canceled if its requestor no longer has the required permission,
 (authorization-tls)=
 ## TLS authorization
 
-Incus natively supports restricting {ref}`authentication-trusted-clients` to one or more projects.
+HyperVE natively supports restricting {ref}`authentication-trusted-clients` to one or more projects.
 When a client certificate is restricted, the client will also be prevented from performing global configuration changes or altering the configuration (limits, restrictions) of the projects it's allowed access to.
 
-To restrict access, use [`incus config trust edit <fingerprint>`](incus_config_trust_edit.md).
+To restrict access, use [`hyperve config trust edit <fingerprint>`](hyperve_config_trust_edit.md).
 Set the `restricted` key to `true` and specify a list of projects to restrict the client to.
 If the list of projects is empty, the client will not be allowed access to any of them.
 
@@ -35,15 +35,15 @@ Both can be changed, see {ref}`authorization-client-routing`.
 (authorization-openfga)=
 ## Open Fine-Grained Authorization (OpenFGA)
 
-Incus supports integrating with [{abbr}`OpenFGA (Open Fine-Grained Authorization)`](https://openfga.dev).
+HyperVE supports integrating with [{abbr}`OpenFGA (Open Fine-Grained Authorization)`](https://openfga.dev).
 This authorization method is highly granular.
 For example, it can be used to restrict user access to a single instance.
 
 To use OpenFGA for authorization, you must configure and run an OpenFGA server yourself.
-Incus will connect to the OpenFGA server, write the {ref}`openfga-model`, and query this server for authorization for all subsequent requests.
+HyperVE will connect to the OpenFGA server, write the {ref}`openfga-model`, and query this server for authorization for all subsequent requests.
 
-To enable this authorization method in Incus, set the [`authorization.openfga.*`](server-options-authorization) server configuration options.
-All options must be set in order to enable OpenFGA. Though, you do not have to create the authorization-model yourself, Incus will generate it including the initial tuple to allow only authenticated users: `server:incus#authenticated@user:*`.
+To enable this authorization method in HyperVE, set the [`authorization.openfga.*`](server-options-authorization) server configuration options.
+All options must be set in order to enable OpenFGA. Though, you do not have to create the authorization-model yourself, HyperVE will generate it including the initial tuple to allow only authenticated users: `server:hyperve#authenticated@user:*`.
 
 ```{warning}
 Setting the `authorization.openfga.*` options only makes OpenFGA available.
@@ -58,9 +58,9 @@ OpenFGA is only consulted for clients whose class is routed to it with an
 
 With OpenFGA, access to a particular API resource is determined by the user's relationship to it.
 These relationships are determined by an [OpenFGA authorization model](https://openfga.dev/docs/concepts#what-is-an-authorization-model).
-The Incus OpenFGA authorization model describes API resources in terms of their relationship to other resources, and a relationship a user or group might have with that resource.
+The HyperVE OpenFGA authorization model describes API resources in terms of their relationship to other resources, and a relationship a user or group might have with that resource.
 
-The full Incus OpenFGA authorization model is defined in `internal/server/auth/driver_openfga_model.openfga`:
+The full HyperVE OpenFGA authorization model is defined in `internal/server/auth/driver_openfga_model.openfga`:
 
 ```{literalinclude} ../internal/server/auth/driver_openfga_model.openfga
 :language: none
@@ -70,7 +70,7 @@ The full Incus OpenFGA authorization model is defined in `internal/server/auth/d
 ### Security tags
 
 Instances can be tagged through the `security.tags` configuration key, which holds a comma-separated list of tags.
-Incus does not use those tags in its own authorization decisions.
+HyperVE does not use those tags in its own authorization decisions.
 Instead, every tag is exposed in OpenFGA as a `security_tag` object related to the server and holding a `tag` relation with every instance carrying it (for example, `security_tag:pci tag instance:default/web1`).
 This makes the tags visible to external tooling working directly with the OpenFGA store.
 
@@ -94,7 +94,7 @@ However, you must apply appropriate {ref}`project-restrictions`.
 (authorization-scriptlet)=
 ## Scriptlet authorization
 
-Incus supports defining a scriptlet to manage fine-grained authorization, allowing to write precise authorization rules with no dependency on external tools.
+HyperVE supports defining a scriptlet to manage fine-grained authorization, allowing to write precise authorization rules with no dependency on external tools.
 
 ```{warning}
 Setting `authorization.scriptlet` only makes the scriptlet available.
@@ -226,5 +226,5 @@ a server locked out by a bad routing configuration to be recovered.
 For example, to have OpenFGA authorize OIDC clients while restricted TLS clients
 keep using TLS authorization:
 
-    incus config set authorization.client.oidc=openfga
-    incus config set authorization.client.tls-restricted=scriptlet
+    hyperve config set authorization.client.oidc=openfga
+    hyperve config set authorization.client.tls-restricted=scriptlet

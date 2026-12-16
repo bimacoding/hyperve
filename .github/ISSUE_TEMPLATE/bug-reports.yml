@@ -18,16 +18,16 @@ body:
 
 - type: checkboxes
   attributes:
-    label: Is this happening on an up to date version of Incus?
-    description: Please make sure that your system has all updates applied and is running a current version of Incus or Incus LTS.
+    label: Is this happening on an up to date version of HyperVE?
+    description: Please make sure that your system has all updates applied and is running a current version of HyperVE or HyperVE LTS.
     options:
-    - label: This is happening on a supported version of Incus
+    - label: This is happening on a supported version of HyperVE
       required: true
 
 - type: textarea
   attributes:
-    label: Incus system details
-    description: Output of `incus info`.
+    label: HyperVE system details
+    description: Output of `hyperve info`.
     render: yaml
   validations:
     required: true
@@ -35,14 +35,14 @@ body:
 - type: textarea
   attributes:
     label: Instance details
-    description: If the issue affects an  instance, please include the output of `incus config show NAME`.
+    description: If the issue affects an  instance, please include the output of `hyperve config show NAME`.
   validations:
     required: false
 
 - type: textarea
   attributes:
     label: Instance log
-    description: If the issue is related to an instance startup failure, please include `incus info --show-log NAME`.
+    description: If the issue is related to an instance startup failure, please include `hyperve info --show-log NAME`.
   validations:
     required: false
 

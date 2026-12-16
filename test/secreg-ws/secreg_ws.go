@@ -2,7 +2,7 @@ package main
 
 /*
  * A websocket helper for the security regression suite. It connects to the
- * given Incus operation websockets with their secrets and acts as a migration
+ * given HyperVE operation websockets with their secrets and acts as a migration
  * peer on the first one. It either sends a single binary message of the
  * requested size, so the suite can assert the daemon's bound on migration
  * protocol messages, or with offer=NAME it offers a volume carrying a snapshot

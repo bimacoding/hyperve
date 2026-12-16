@@ -14,7 +14,7 @@ import (
 
 	"github.com/lxc/incus/v7/internal/server/state"
 	"github.com/lxc/incus/v7/shared/api"
-	incustls "github.com/lxc/incus/v7/shared/tls"
+	hypervetls "github.com/lxc/incus/v7/shared/tls"
 )
 
 // WebhookLogger represents a webhook logger.
@@ -58,7 +58,7 @@ func NewWebhookLogger(s *state.State, name string) (*WebhookLogger, error) {
 		}
 
 		// Add the certificate to the TLS config.
-		incustls.TLSConfigWithTrustedCert(tlsConfig, serverCert)
+		hypervetls.TLSConfigWithTrustedCert(tlsConfig, serverCert)
 
 		// Configure the HTTP client with our TLS config.
 		client.Transport = &http.Transport{TLSClientConfig: tlsConfig}

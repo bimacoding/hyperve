@@ -1,4 +1,4 @@
-package incus
+package hyperve
 
 import (
 	"context"
@@ -51,7 +51,7 @@ type ConnectionArgs struct {
 	// Custom HTTP Client (used as base for the connection)
 	HTTPClient *http.Client
 
-	// TransportWrapper wraps the *http.Transport set by Incus
+	// TransportWrapper wraps the *http.Transport set by HyperVE
 	TransportWrapper func(*http.Transport) HTTPTransporter
 
 	// Controls whether a client verifies the server's certificate chain and host name.
@@ -83,40 +83,40 @@ type ConnectionArgs struct {
 	TempPath string
 }
 
-// ConnectIncus lets you connect to a remote Incus daemon over HTTPs.
+// ConnectHyperVE lets you connect to a remote HyperVE daemon over HTTPs.
 //
 // A client certificate (TLSClientCert) and key (TLSClientKey) must be provided.
 //
-// If connecting to an Incus daemon running in PKI mode, the PKI CA (TLSCA) must also be provided.
+// If connecting to an HyperVE daemon running in PKI mode, the PKI CA (TLSCA) must also be provided.
 //
 // Unless the remote server is trusted by the system CA, the remote certificate must be provided (TLSServerCert).
-func ConnectIncus(uri string, args *ConnectionArgs) (InstanceServer, error) {
-	return ConnectIncusWithContext(context.Background(), uri, args)
+func ConnectHyperVE(uri string, args *ConnectionArgs) (InstanceServer, error) {
+	return ConnectHyperVEWithContext(context.Background(), uri, args)
 }
 
-// ConnectIncusWithContext lets you connect to a remote Incus daemon over HTTPs with context.Context.
+// ConnectHyperVEWithContext lets you connect to a remote HyperVE daemon over HTTPs with context.Context.
 //
 // A client certificate (TLSClientCert) and key (TLSClientKey) must be provided.
 //
-// If connecting to an Incus daemon running in PKI mode, the PKI CA (TLSCA) must also be provided.
+// If connecting to an HyperVE daemon running in PKI mode, the PKI CA (TLSCA) must also be provided.
 //
 // Unless the remote server is trusted by the system CA, the remote certificate must be provided (TLSServerCert).
-func ConnectIncusWithContext(ctx context.Context, uri string, args *ConnectionArgs) (InstanceServer, error) {
+func ConnectHyperVEWithContext(ctx context.Context, uri string, args *ConnectionArgs) (InstanceServer, error) {
 	// Cleanup URL
 	uri = strings.TrimSuffix(uri, "/")
 
-	logger.Debug("Connecting to a remote Incus over HTTPS", logger.Ctx{"url": uri})
+	logger.Debug("Connecting to a remote HyperVE over HTTPS", logger.Ctx{"url": uri})
 
-	return httpsIncus(ctx, uri, args)
+	return httpsHyperVE(ctx, uri, args)
 }
 
-// ConnectIncusHTTP lets you connect to a VM agent over a VM socket.
-func ConnectIncusHTTP(args *ConnectionArgs, client *http.Client) (InstanceServer, error) {
-	return ConnectIncusHTTPWithContext(context.Background(), args, client)
+// ConnectHyperVEHTTP lets you connect to a VM agent over a VM socket.
+func ConnectHyperVEHTTP(args *ConnectionArgs, client *http.Client) (InstanceServer, error) {
+	return ConnectHyperVEHTTPWithContext(context.Background(), args, client)
 }
 
-// ConnectIncusHTTPWithContext lets you connect to a VM agent over a VM socket with context.Context.
-func ConnectIncusHTTPWithContext(ctx context.Context, args *ConnectionArgs, client *http.Client) (InstanceServer, error) {
+// ConnectHyperVEHTTPWithContext lets you connect to a VM agent over a VM socket with context.Context.
+func ConnectHyperVEHTTPWithContext(ctx context.Context, args *ConnectionArgs, client *http.Client) (InstanceServer, error) {
 	// Use empty args if not specified
 	if args == nil {
 		args = &ConnectionArgs{}
@@ -130,7 +130,7 @@ func ConnectIncusHTTPWithContext(ctx context.Context, args *ConnectionArgs, clie
 	ctxConnected, ctxConnectedCancel := context.WithCancel(context.Background())
 
 	// Initialize the client struct
-	server := ProtocolIncus{
+	server := ProtocolHyperVE{
 		ctx:                ctx,
 		httpBaseURL:        *httpBaseURL,
 		httpProtocol:       "custom",
@@ -161,16 +161,16 @@ func ConnectIncusHTTPWithContext(ctx context.Context, args *ConnectionArgs, clie
 	return &server, nil
 }
 
-// ConnectIncusUnix lets you connect to a remote Incus daemon over a local unix socket.
+// ConnectHyperVEUnix lets you connect to a remote HyperVE daemon over a local unix socket.
 //
-// If the path argument is empty, then $INCUS_SOCKET will be used, if
-// unset $INCUS_DIR/unix.socket will be used and if that one isn't set
+// If the path argument is empty, then $HYPERVE_SOCKET will be used, if
+// unset $HYPERVE_DIR/unix.socket will be used and if that one isn't set
 // either, then the path will default to an active or default socket.
-func ConnectIncusUnix(path string, args *ConnectionArgs) (InstanceServer, error) {
-	return ConnectIncusUnixWithContext(context.Background(), path, args)
+func ConnectHyperVEUnix(path string, args *ConnectionArgs) (InstanceServer, error) {
+	return ConnectHyperVEUnixWithContext(context.Background(), path, args)
 }
 
-var defaultSocketDirs = []string{"/run/incus", "/var/lib/incus"}
+var defaultSocketDirs = []string{"/run/hyperve", "/var/lib/hyperve"}
 
 func socketForDir(dir string) (string, string) {
 	path := filepath.Join(dir, "unix.socket")
@@ -199,12 +199,12 @@ func ResolveUnixSocket(path string) (string, string) {
 		return path, ""
 	}
 
-	envSocket := os.Getenv("INCUS_SOCKET")
+	envSocket := os.Getenv("HYPERVE_SOCKET")
 	if envSocket != "" {
 		return envSocket, ""
 	}
 
-	envDir := os.Getenv("INCUS_DIR")
+	envDir := os.Getenv("HYPERVE_DIR")
 	if envDir != "" {
 		return socketForDir(envDir)
 	}
@@ -241,13 +241,13 @@ func ResolveUnixSocket(path string) (string, string) {
 	return candidates[0].path, candidates[0].project
 }
 
-// ConnectIncusUnixWithContext lets you connect to a remote Incus daemon over a local unix socket with context.Context.
+// ConnectHyperVEUnixWithContext lets you connect to a remote HyperVE daemon over a local unix socket with context.Context.
 //
-// If the path argument is empty, then $INCUS_SOCKET will be used, if
-// unset $INCUS_DIR/unix.socket will be used and if that one isn't set
+// If the path argument is empty, then $HYPERVE_SOCKET will be used, if
+// unset $HYPERVE_DIR/unix.socket will be used and if that one isn't set
 // either, then the path will default to an active or default socket.
-func ConnectIncusUnixWithContext(ctx context.Context, path string, args *ConnectionArgs) (InstanceServer, error) {
-	logger.Debug("Connecting to a local Incus over a Unix socket")
+func ConnectHyperVEUnixWithContext(ctx context.Context, path string, args *ConnectionArgs) (InstanceServer, error) {
+	logger.Debug("Connecting to a local HyperVE over a Unix socket")
 
 	// Use empty args if not specified
 	if args == nil {
@@ -265,7 +265,7 @@ func ConnectIncusUnixWithContext(ctx context.Context, path string, args *Connect
 	path, projectName := ResolveUnixSocket(path)
 
 	// Initialize the client struct
-	server := ProtocolIncus{
+	server := ProtocolHyperVE{
 		ctx:                ctx,
 		httpBaseURL:        *httpBaseURL,
 		httpUnixPath:       path,
@@ -303,23 +303,23 @@ func ConnectIncusUnixWithContext(ctx context.Context, path string, args *Connect
 	return &server, nil
 }
 
-// ConnectPublicIncus lets you connect to a remote public Incus daemon over HTTPs.
+// ConnectPublicHyperVE lets you connect to a remote public HyperVE daemon over HTTPs.
 //
 // Unless the remote server is trusted by the system CA, the remote certificate must be provided (TLSServerCert).
-func ConnectPublicIncus(uri string, args *ConnectionArgs) (ImageServer, error) {
-	return ConnectPublicIncusWithContext(context.Background(), uri, args)
+func ConnectPublicHyperVE(uri string, args *ConnectionArgs) (ImageServer, error) {
+	return ConnectPublicHyperVEWithContext(context.Background(), uri, args)
 }
 
-// ConnectPublicIncusWithContext lets you connect to a remote public Incus daemon over HTTPs with context.Context.
+// ConnectPublicHyperVEWithContext lets you connect to a remote public HyperVE daemon over HTTPs with context.Context.
 //
 // Unless the remote server is trusted by the system CA, the remote certificate must be provided (TLSServerCert).
-func ConnectPublicIncusWithContext(ctx context.Context, uri string, args *ConnectionArgs) (ImageServer, error) {
-	logger.Debug("Connecting to a remote public Incus over HTTPS")
+func ConnectPublicHyperVEWithContext(ctx context.Context, uri string, args *ConnectionArgs) (ImageServer, error) {
+	logger.Debug("Connecting to a remote public HyperVE over HTTPS")
 
 	// Cleanup URL
 	uri = strings.TrimSuffix(uri, "/")
 
-	return httpsIncus(ctx, uri, args)
+	return httpsHyperVE(ctx, uri, args)
 }
 
 // ConnectSimpleStreams lets you connect to a remote SimpleStreams image server over HTTPs.
@@ -420,8 +420,8 @@ func ConnectOCI(uri string, args *ConnectionArgs) (ImageServer, error) {
 	return &server, nil
 }
 
-// Internal function called by ConnectIncus and ConnectPublicIncus.
-func httpsIncus(ctx context.Context, requestURL string, args *ConnectionArgs) (InstanceServer, error) {
+// Internal function called by ConnectHyperVE and ConnectPublicHyperVE.
+func httpsHyperVE(ctx context.Context, requestURL string, args *ConnectionArgs) (InstanceServer, error) {
 	// Use empty args if not specified
 	if args == nil {
 		args = &ConnectionArgs{}
@@ -435,7 +435,7 @@ func httpsIncus(ctx context.Context, requestURL string, args *ConnectionArgs) (I
 	ctxConnected, ctxConnectedCancel := context.WithCancel(context.Background())
 
 	// Initialize the client struct
-	server := ProtocolIncus{
+	server := ProtocolHyperVE{
 		ctx:                ctx,
 		httpCertificate:    args.TLSServerCert,
 		httpBaseURL:        *httpBaseURL,

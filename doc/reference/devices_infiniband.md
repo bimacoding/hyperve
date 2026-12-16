@@ -6,7 +6,7 @@ The `infiniband` device type is supported for both containers and VMs.
 It supports hotplugging only for containers, not for VMs.
 ```
 
-Incus supports two different kinds of network types for InfiniBand devices:
+HyperVE supports two different kinds of network types for InfiniBand devices:
 
 - `physical`: Passes a physical device from the host through to the instance.
   The targeted device will vanish from the host and appear in the instance.
@@ -19,11 +19,11 @@ Incus supports two different kinds of network types for InfiniBand devices:
 
 To create a `physical` `infiniband` device, use the following command:
 
-    incus config device add <instance_name> <device_name> infiniband nictype=physical parent=<device>
+    hyperve config device add <instance_name> <device_name> infiniband nictype=physical parent=<device>
 
 To create an `sriov` `infiniband` device, use the following command:
 
-    incus config device add <instance_name> <device_name> infiniband nictype=sriov parent=<sriov_enabled_device>
+    hyperve config device add <instance_name> <device_name> infiniband nictype=sriov parent=<sriov_enabled_device>
 
 ## Device options
 

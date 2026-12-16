@@ -2052,7 +2052,7 @@ func (m *Monitor) SetBlockThrottle(id string, limits BlockThrottle) error {
 	args.IOPsReadBurst = limits.IOPsReadBurst
 	args.IOPsWriteBurst = limits.IOPsWriteBurst
 
-	// The burst length is per-limit in QEMU but per-direction in Incus.
+	// The burst length is per-limit in QEMU but per-direction in HyperVE.
 	if limits.BytesReadBurst > 0 {
 		args.BytesReadBurstLength = limits.ReadBurstLength
 	}

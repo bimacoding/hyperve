@@ -14,7 +14,7 @@ Virtual machines share host-side mounts or directories through `9p` or `virtiofs
 A directory share can't be added to a running virtual machine that was started without shared memory.
 
 ```{warning}
-The device name affects the serial generated for the device. If the device name exceeds 14 characters for `nvme` and `virtio-blk`, or 30 characters for `virtio-scsi`, Incus will hash the device value to ensure the generated serial remains within supported length constraints. The device name itself is left unchanged.
+The device name affects the serial generated for the device. If the device name exceeds 14 characters for `nvme` and `virtio-blk`, or 30 characters for `virtio-scsi`, HyperVE will hash the device value to ensure the generated serial remains within supported length constraints. The device name itself is left unchanged.
 ```
 
 (devices-disk-types)=
@@ -27,11 +27,11 @@ Storage volume
 : The most common type of disk device is a storage volume.
   To add a storage volume, specify its name as the `source` of the device:
 
-      incus config device add <instance_name> <device_name> disk pool=<pool_name> source=<volume_name> [path=<path_in_instance>]
+      hyperve config device add <instance_name> <device_name> disk pool=<pool_name> source=<volume_name> [path=<path_in_instance>]
 
   The path is required for file system volumes, but not for block volumes.
 
-  Alternatively, you can use the [`incus storage volume attach`](incus_storage_volume_attach.md) command to {ref}`storage-attach-volume`.
+  Alternatively, you can use the [`hyperve storage volume attach`](hyperve_storage_volume_attach.md) command to {ref}`storage-attach-volume`.
   Both commands use the same mechanism to add a storage volume as a disk device.
 
   It's possible to attach a sub-path of a custom volume to an instance using the `source=<volume_name>/<sub_path>` syntax.
@@ -40,21 +40,21 @@ Storage volume
 Path on the host
 : You can share a path on your host (either a file system or a block device) to your instance by adding it as a disk device with the host path as the `source`:
 
-      incus config device add <instance_name> <device_name> disk source=<path_on_host> [path=<path_in_instance>]
+      hyperve config device add <instance_name> <device_name> disk source=<path_on_host> [path=<path_in_instance>]
 
   The path is required for file systems, but not for block devices.
 
 Ceph RBD
-: Incus can use Ceph to manage an internal file system for the instance, but if you have an existing, externally managed Ceph RBD that you would like to use for an instance, you can add it with the following command:
+: HyperVE can use Ceph to manage an internal file system for the instance, but if you have an existing, externally managed Ceph RBD that you would like to use for an instance, you can add it with the following command:
 
-      incus config device add <instance_name> <device_name> disk source=ceph:<pool_name>/<volume_name> ceph.user_name=<user_name> ceph.cluster_name=<cluster_name> [path=<path_in_instance>]
+      hyperve config device add <instance_name> <device_name> disk source=ceph:<pool_name>/<volume_name> ceph.user_name=<user_name> ceph.cluster_name=<cluster_name> [path=<path_in_instance>]
 
   The path is required for file systems, but not for block devices.
 
 CephFS
-: Incus can use Ceph to manage an internal file system for the instance, but if you have an existing, externally managed Ceph file system that you would like to use for an instance, you can add it with the following command:
+: HyperVE can use Ceph to manage an internal file system for the instance, but if you have an existing, externally managed Ceph file system that you would like to use for an instance, you can add it with the following command:
 
-      incus config device add <instance_name> <device_name> disk source=cephfs:<fs_name>/<path> ceph.user_name=<user_name> ceph.cluster_name=<cluster_name> path=<path_in_instance>
+      hyperve config device add <instance_name> <device_name> disk source=cephfs:<fs_name>/<path> ceph.user_name=<user_name> ceph.cluster_name=<cluster_name> path=<path_in_instance>
 
 ISO file
 : You can add an ISO file as a disk device for a virtual machine.
@@ -64,7 +64,7 @@ ISO file
 
   To add an ISO file, specify its file path as the `source`:
 
-      incus config device add <instance_name> <device_name> disk source=<file_path_on_host>
+      hyperve config device add <instance_name> <device_name> disk source=<file_path_on_host>
 
 VM `cloud-init`
 : You can generate a `cloud-init` configuration ISO from the {config:option}`instance-cloud-init:cloud-init.vendor-data` and {config:option}`instance-cloud-init:cloud-init.user-data` configuration keys and attach it to a virtual machine.
@@ -74,7 +74,7 @@ VM `cloud-init`
 
   To add such a device, use the following command:
 
-      incus config device add <instance_name> <device_name> disk source=cloud-init:config
+      hyperve config device add <instance_name> <device_name> disk source=cloud-init:config
 
 VM `agent`
 : You can generate an `agent` configuration ISO which will contain the agent binary, configuration files and installation scripts.
@@ -84,12 +84,12 @@ VM `agent`
 
   To add such a device, use the following command:
 
-      incus config device add <instance_name> <device_name> disk source=agent:config
+      hyperve config device add <instance_name> <device_name> disk source=agent:config
 
 Tmpfs
 : You can back a disk device with an in-memory file system by using the `tmpfs:` source.
 
-      incus config device add <instance_name> <device_name> disk source=tmpfs: path=<path_in_instance> [size=<size>] [initial.uid=<uid>] [initial.gid=<gid>] [initial.mode=<mode>]
+      hyperve config device add <instance_name> <device_name> disk source=tmpfs: path=<path_in_instance> [size=<size>] [initial.uid=<uid>] [initial.gid=<gid>] [initial.mode=<mode>]
 
   Both `source` and `path` are required.
   This creates a `tmpfs` mount inside the instance and supports optional properties for size, ownership, and permissions.
@@ -97,7 +97,7 @@ Tmpfs
 Tmpfs with overlayfs behavior
 : If you want the same tmpfs behavior but combined with overlayfs semantics, use `tmpfs-overlay:` as the source.
 
-      incus config device add <instance_name> <device_name> disk source=tmpfs-overlay: path=<path_in_instance> [size=<size>] [initial.uid=<uid>] [initial.gid=<gid>] [initial.mode=<mode>]
+      hyperve config device add <instance_name> <device_name> disk source=tmpfs-overlay: path=<path_in_instance> [size=<size>] [initial.uid=<uid>] [initial.gid=<gid>] [initial.mode=<mode>]
 
   Both `source` and `path` are required.
   Additionally, the target `path` must already exist inside the container.
@@ -113,11 +113,11 @@ This method allows creating instances that have unique configurations, independe
 For example, you can add an initial volume configuration for `zfs.block_mode` to an existing profile, and this
 will then take effect for each new instance you create using this profile:
 
-    incus profile device set <profile_name> <device_name> initial.zfs.block_mode=true
+    hyperve profile device set <profile_name> <device_name> initial.zfs.block_mode=true
 
 You can also set an initial configuration directly when creating an instance. For example:
 
-    incus init <image> <instance_name> --device <device_name>,initial.zfs.block_mode=true
+    hyperve init <image> <instance_name> --device <device_name>,initial.zfs.block_mode=true
 
 Note that you cannot use initial volume configurations with custom volume options or to set the volume's size.
 
@@ -148,8 +148,8 @@ The copy is only performed when starting a stopped container, so the device can'
 
 For example:
 
-    incus storage volume create <pool_name> <volume_name>
-    incus config device add <instance_name> <device_name> disk pool=<pool_name> source=<volume_name> path=/var/lib/mysql initial.copy=true
+    hyperve storage volume create <pool_name> <volume_name>
+    hyperve config device add <instance_name> <device_name> disk pool=<pool_name> source=<volume_name> path=/var/lib/mysql initial.copy=true
 
 ## Device options
 

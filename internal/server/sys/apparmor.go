@@ -24,7 +24,7 @@ func (s *OS) initAppArmor() []cluster.Warning {
 
 	/* Detect AppArmor availability */
 	_, err := exec.LookPath("apparmor_parser")
-	if util.IsFalse(os.Getenv("INCUS_SECURITY_APPARMOR")) {
+	if util.IsFalse(os.Getenv("HYPERVE_SECURITY_APPARMOR")) {
 		logger.Warnf("AppArmor support has been manually disabled")
 		dbWarnings = append(dbWarnings, cluster.Warning{
 			TypeCode:    warningtype.AppArmorNotAvailable,
@@ -64,7 +64,7 @@ func (s *OS) initAppArmor() []cluster.Warning {
 		}
 	} else if s.RunningInUserNS && !s.AppArmorStacked {
 		if s.AppArmorAvailable {
-			logger.Warnf("Per-container AppArmor profiles are disabled because Incus is running in an unprivileged container without stacking")
+			logger.Warnf("Per-container AppArmor profiles are disabled because HyperVE is running in an unprivileged container without stacking")
 		}
 	} else {
 		s.AppArmorAdmin = true
@@ -74,7 +74,7 @@ func (s *OS) initAppArmor() []cluster.Warning {
 	profile := localUtil.AppArmorProfile()
 	if profile != "unconfined" && profile != "" {
 		if s.AppArmorAvailable {
-			logger.Warnf("Per-container AppArmor profiles are disabled because Incus is already protected by AppArmor")
+			logger.Warnf("Per-container AppArmor profiles are disabled because HyperVE is already protected by AppArmor")
 		}
 
 		s.AppArmorConfined = true

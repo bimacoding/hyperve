@@ -22,7 +22,7 @@ import (
 
 // ImageSourceProtocol maps image source protocol codes to human-readable names.
 var ImageSourceProtocol = map[int]string{
-	0: "incus",
+	0: "hyperve",
 	1: "direct",
 	2: "simplestreams",
 	3: "oci",

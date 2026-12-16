@@ -24,7 +24,7 @@ import (
 )
 
 const (
-	nftablesNamespace       = "incus"
+	nftablesNamespace       = "hyperve"
 	nftablesContentTemplate = "nftablesContent"
 )
 
@@ -33,7 +33,7 @@ const (
 // to contain underscores (where as instance name is not).
 const nftablesChainSeparator = "."
 
-// Nftables is an implementation of Incus firewall using nftables.
+// Nftables is an implementation of HyperVE firewall using nftables.
 type Nftables struct{}
 
 // String returns the driver name.
@@ -50,7 +50,7 @@ func (d Nftables) Compat() (bool, error) {
 	}
 
 	// Check that nftables works at all (some kernels let you list ruleset despite missing support).
-	testTable := fmt.Sprintf("incus_test_%s", uuid.New().String())
+	testTable := fmt.Sprintf("hyperve_test_%s", uuid.New().String())
 
 	_, err = subprocess.RunCommandCLocale("nft", "create", "table", testTable)
 	if err != nil {
@@ -79,7 +79,7 @@ func (d Nftables) Compat() (bool, error) {
 
 // nftGenericItem represents some common fields amongst the different nftables types.
 type nftGenericItem struct {
-	ItemType string `json:"-"`      // Type of item (table, chain or rule). Populated by Incus.
+	ItemType string `json:"-"`      // Type of item (table, chain or rule). Populated by HyperVE.
 	Family   string `json:"family"` // Family of item (ip, ip6, bridge etc).
 	Table    string `json:"table"`  // Table the item belongs to (for chains and rules).
 	Chain    string `json:"chain"`  // Chain the item belongs to (for rules).
@@ -319,7 +319,7 @@ func (d Nftables) NetworkSetup(networkName string, opts Opts) error {
 	return nil
 }
 
-// NetworkClear removes the Incus network related chains and address sets.
+// NetworkClear removes the HyperVE network related chains and address sets.
 // The delete and ipeVersions arguments have no effect for nftables driver.
 func (d Nftables) NetworkClear(networkName string, _ bool, _ []uint) error {
 	removeChains := []string{
@@ -342,7 +342,7 @@ func (d Nftables) NetworkClear(networkName string, _ bool, _ []uint) error {
 
 	// Attempt to delete our address sets.
 	// This will fail so long as there are still rules referencing them (other networks).
-	_ = d.RemoveIncusAddressSets("bridge")
+	_ = d.RemoveHyperVEAddressSets("bridge")
 
 	return nil
 }
@@ -1675,8 +1675,8 @@ func (d Nftables) NetworkApplyAddressSets(sets []AddressSet, nftTable string) er
 	return nil
 }
 
-// RemoveIncusAddressSets remove every address set in incus namespace.
-func (d Nftables) RemoveIncusAddressSets(nftTable string) error {
+// RemoveHyperVEAddressSets remove every address set in hyperve namespace.
+func (d Nftables) RemoveHyperVEAddressSets(nftTable string) error {
 	// Execute the nft command with JSON output using subprocess.
 	output, err := subprocess.RunCommand("nft", "-j", "list", "sets", nftTable)
 	if err != nil {

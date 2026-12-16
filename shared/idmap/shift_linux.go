@@ -21,7 +21,7 @@ package idmap
 #include <sys/stat.h>
 #include <sys/types.h>
 
-#include "../../shared/cgo/incus_posix_acl_xattr.h"
+#include "../../shared/cgo/hyperve_posix_acl_xattr.h"
 #include "../../shared/cgo/memory_utils.h"
 #include "../../shared/cgo/mount_utils.h"
 #include "../../shared/cgo/process_utils.h"
@@ -370,21 +370,21 @@ static int create_detached_idmapped_mount(const char *path, const char *fstype)
 	int ret;
 
 	if (strcmp(fstype, "") && strcmp(fstype, "none")) {
-		fs_fd = incus_fsopen(fstype, FSOPEN_CLOEXEC);
+		fs_fd = hyperve_fsopen(fstype, FSOPEN_CLOEXEC);
 		if (fs_fd < 0)
 			return -errno;
 
-		ret = incus_fsconfig(fs_fd, FSCONFIG_SET_STRING, "source", path, 0);
+		ret = hyperve_fsconfig(fs_fd, FSCONFIG_SET_STRING, "source", path, 0);
 		if (ret < 0)
 			return -errno;
 
-		ret = incus_fsconfig(fs_fd, FSCONFIG_CMD_CREATE, NULL, NULL, 0);
+		ret = hyperve_fsconfig(fs_fd, FSCONFIG_CMD_CREATE, NULL, NULL, 0);
 		if (ret < 0)
 			return -errno;
 
-		mnt_fd = incus_fsmount(fs_fd, FSMOUNT_CLOEXEC, 0);
+		mnt_fd = hyperve_fsmount(fs_fd, FSMOUNT_CLOEXEC, 0);
 	} else {
-		mnt_fd = incus_open_tree(-EBADF, path, OPEN_TREE_CLONE | OPEN_TREE_CLOEXEC);
+		mnt_fd = hyperve_open_tree(-EBADF, path, OPEN_TREE_CLONE | OPEN_TREE_CLOEXEC);
 	}
 
 	if (mnt_fd < 0)
@@ -396,7 +396,7 @@ static int create_detached_idmapped_mount(const char *path, const char *fstype)
 
 	attr.userns_fd = fd_userns;
 
-	ret = incus_mount_setattr(mnt_fd, "", AT_EMPTY_PATH, &attr, sizeof(attr));
+	ret = hyperve_mount_setattr(mnt_fd, "", AT_EMPTY_PATH, &attr, sizeof(attr));
 	if (ret < 0)
 		return -errno;
 
@@ -560,7 +560,7 @@ func shiftACLType(path string, aclType int, shiftIDs func(uid int64, gid int64) 
 
 // SupportsVFS3FSCaps checks whether the kernel supports VFS v3 fscaps.
 func SupportsVFS3FSCaps(prefix string) bool {
-	tmpfile, err := os.CreateTemp(prefix, ".incus_fcaps_v3_")
+	tmpfile, err := os.CreateTemp(prefix, ".hyperve_fcaps_v3_")
 	if err != nil {
 		return false
 	}
@@ -706,7 +706,7 @@ const (
 // CanIdmapMount checks if the provided path and filesystem can use VFS idmapped mounts.
 // An error means the probe itself couldn't run, so the answer isn't known.
 func CanIdmapMount(path string, fstype string) (bool, error) {
-	if util.IsTrue(os.Getenv("INCUS_IDMAPPED_MOUNTS_DISABLE")) {
+	if util.IsTrue(os.Getenv("HYPERVE_IDMAPPED_MOUNTS_DISABLE")) {
 		return false, nil
 	}
 

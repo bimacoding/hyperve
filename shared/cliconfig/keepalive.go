@@ -13,13 +13,13 @@ import (
 	"syscall"
 	"time"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/shared/api"
 	"github.com/lxc/incus/v7/shared/subprocess"
 	"github.com/lxc/incus/v7/shared/util"
 )
 
-func (c *Config) handleKeepAlive(remote Remote, name string) (incus.InstanceServer, error) {
+func (c *Config) handleKeepAlive(remote Remote, name string) (hyperve.InstanceServer, error) {
 	// Create the socket directory if missing.
 	socketDir := filepath.Join(c.ConfigDir, "keepalive")
 	err := os.Mkdir(socketDir, 0o700)
@@ -29,7 +29,7 @@ func (c *Config) handleKeepAlive(remote Remote, name string) (incus.InstanceServ
 
 	// Attempt to use the existing socket.
 	socketPath := filepath.Join(socketDir, fmt.Sprintf("%s.socket", name))
-	d, err := incus.ConnectIncusUnix(socketPath, nil)
+	d, err := hyperve.ConnectHyperVEUnix(socketPath, nil)
 	if err != nil {
 		// Serialize proxy startup so concurrent commands end up sharing one proxy.
 		lockFile, err := os.OpenFile(filepath.Join(socketDir, fmt.Sprintf("%s.lock", name)), os.O_CREATE|os.O_RDWR, 0o600)
@@ -45,7 +45,7 @@ func (c *Config) handleKeepAlive(remote Remote, name string) (incus.InstanceServ
 		}
 
 		// Another command may have started the proxy while we waited for the lock.
-		d, err = incus.ConnectIncusUnix(socketPath, nil)
+		d, err = hyperve.ConnectHyperVEUnix(socketPath, nil)
 		if err == nil {
 			return d, nil
 		}
@@ -54,7 +54,7 @@ func (c *Config) handleKeepAlive(remote Remote, name string) (incus.InstanceServ
 		_ = os.Remove(socketPath)
 
 		// Prepare to spawn the proxy.
-		proc, err := subprocess.NewProcess("incus", []string{"remote", "proxy", name + ":", socketPath, fmt.Sprintf("--timeout=%d", remote.KeepAlive)}, "", "")
+		proc, err := subprocess.NewProcess("hyperve", []string{"remote", "proxy", name + ":", socketPath, fmt.Sprintf("--timeout=%d", remote.KeepAlive)}, "", "")
 		if err != nil {
 			return nil, err
 		}
@@ -98,7 +98,7 @@ func (c *Config) handleKeepAlive(remote Remote, name string) (incus.InstanceServ
 		}
 
 		// Connect to the proxy.
-		d, err = incus.ConnectIncusUnix(socketPath, nil)
+		d, err = hyperve.ConnectHyperVEUnix(socketPath, nil)
 		if err != nil {
 			return nil, err
 		}

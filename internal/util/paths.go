@@ -7,11 +7,11 @@ import (
 	"github.com/lxc/incus/v7/shared/util"
 )
 
-// CachePath returns the directory that Incus should its cache under. If INCUS_DIR is
-// set, this path is $INCUS_DIR/cache, otherwise it is /var/cache/incus.
+// CachePath returns the directory that HyperVE should its cache under. If HYPERVE_DIR is
+// set, this path is $HYPERVE_DIR/cache, otherwise it is /var/cache/hyperve.
 func CachePath(path ...string) string {
-	varDir := os.Getenv("INCUS_DIR")
-	logDir := "/var/cache/incus"
+	varDir := os.Getenv("HYPERVE_DIR")
+	logDir := "/var/cache/hyperve"
 	if varDir != "" {
 		logDir = filepath.Join(varDir, "cache")
 	}
@@ -21,14 +21,14 @@ func CachePath(path ...string) string {
 	return filepath.Join(items...)
 }
 
-// LogPath returns the directory that Incus should put logs under. If INCUS_DIR is
-// set, this path is $INCUS_DIR/logs, otherwise it is either /var/lib/incus/logs (if it exists) or /var/log/incus.
+// LogPath returns the directory that HyperVE should put logs under. If HYPERVE_DIR is
+// set, this path is $HYPERVE_DIR/logs, otherwise it is either /var/lib/hyperve/logs (if it exists) or /var/log/hyperve.
 func LogPath(path ...string) string {
-	// Default log path is /var/log/incus/.
-	logDir := "/var/log/incus"
+	// Default log path is /var/log/hyperve/.
+	logDir := "/var/log/hyperve"
 
-	// If a folder exists under VarPath or if INCUS_DIR was explicitly set, use that.
-	if util.PathExists(VarPath("logs")) || os.Getenv("INCUS_DIR") != "" {
+	// If a folder exists under VarPath or if HYPERVE_DIR was explicitly set, use that.
+	if util.PathExists(VarPath("logs")) || os.Getenv("HYPERVE_DIR") != "" {
 		logDir = VarPath("logs")
 	}
 
@@ -37,11 +37,11 @@ func LogPath(path ...string) string {
 	return filepath.Join(items...)
 }
 
-// RunPath returns the directory that Incus should put runtime data under.
-// If INCUS_DIR is set, this path is $INCUS_DIR/run, otherwise it is /run/incus.
+// RunPath returns the directory that HyperVE should put runtime data under.
+// If HYPERVE_DIR is set, this path is $HYPERVE_DIR/run, otherwise it is /run/hyperve.
 func RunPath(path ...string) string {
-	varDir := os.Getenv("INCUS_DIR")
-	runDir := "/run/incus"
+	varDir := os.Getenv("HYPERVE_DIR")
+	runDir := "/run/hyperve"
 	if varDir != "" {
 		runDir = filepath.Join(varDir, "run")
 	}
@@ -52,11 +52,11 @@ func RunPath(path ...string) string {
 }
 
 // VarPath returns the provided path elements joined by a slash and
-// appended to the end of $INCUS_DIR, which defaults to /var/lib/incus.
+// appended to the end of $HYPERVE_DIR, which defaults to /var/lib/hyperve.
 func VarPath(path ...string) string {
-	varDir := os.Getenv("INCUS_DIR")
+	varDir := os.Getenv("HYPERVE_DIR")
 	if varDir == "" {
-		varDir = "/var/lib/incus"
+		varDir = "/var/lib/hyperve"
 	}
 
 	items := []string{varDir}

@@ -752,7 +752,7 @@ func (d *btrfs) createVolumeFromMigrationOptimized(vol Volume, conn io.ReadWrite
 		return nil
 	}
 
-	// Get instances directory (e.g. /var/lib/incus/storage-pools/btrfs/containers).
+	// Get instances directory (e.g. /var/lib/hyperve/storage-pools/btrfs/containers).
 	instancesPath := GetVolumeMountPath(d.name, vol.volType, "")
 
 	// Create a temporary directory which will act as the parent directory of the received ro snapshot.
@@ -1786,7 +1786,7 @@ func (d *btrfs) migrateVolumeOptimized(vol Volume, conn io.ReadWriteCloser, volS
 		}
 	}
 
-	// Get instances directory (e.g. /var/lib/incus/storage-pools/btrfs/containers).
+	// Get instances directory (e.g. /var/lib/hyperve/storage-pools/btrfs/containers).
 	instancesPath := GetVolumeMountPath(d.name, vol.volType, "")
 
 	// Create a temporary directory which will act as the parent directory of the read-only snapshot.

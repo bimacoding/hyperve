@@ -9,7 +9,7 @@ var LocalRemote = Remote{
 	Addrs:    []string{"unix://"},
 	Static:   true,
 	Public:   false,
-	Protocol: "incus",
+	Protocol: "hyperve",
 }
 
 // ImagesRemote is the community image server (over simplestreams).
@@ -44,7 +44,7 @@ type DefaultSettings struct {
 	// NoColor disables colors in the client.
 	NoColor bool `yaml:"no_color"`
 
-	// WebuiPath is the path to the Incus UI files.
+	// WebuiPath is the path to the HyperVE UI files.
 	WebuiPath string `yaml:"webui_path"`
 }
 

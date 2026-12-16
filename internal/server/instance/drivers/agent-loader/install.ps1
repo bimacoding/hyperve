@@ -5,9 +5,9 @@ if (!$IsAdmin) {
     exit 1
 }
 
-$destFolder = "C:\Program Files\Incus-Agent"
+$destFolder = "C:\Program Files\HyperVE-Agent"
 
-$targetDrive = Get-WmiObject -Class Win32_Volume | Where-Object { $_.Label -eq "incus-agent" }
+$targetDrive = Get-WmiObject -Class Win32_Volume | Where-Object { $_.Label -eq "hyperve-agent" }
 
 if (!$targetDrive) {
     Write-Host "Drive containing the agent was not found."
@@ -28,7 +28,7 @@ if (!(Test-Path $destFolder)) {
 
 Write-Host "Copying the content of the CD-ROM to $destFolder..."
 Copy-Item `
-    -Path "$($targetDrive.DriveLetter)\incus-agent-setup.*" `
+    -Path "$($targetDrive.DriveLetter)\hyperve-agent-setup.*" `
     -Destination "$destFolder\" `
     -Force
 
@@ -38,12 +38,12 @@ if (!$?) {
 }
 
 # Override the scheduled task even if it exists
-$destFolder = "C:\Program Files\Incus-Agent"
-$taskFile = "$destFolder\incus-agent-setup.ps1"
+$destFolder = "C:\Program Files\HyperVE-Agent"
+$taskFile = "$destFolder\hyperve-agent-setup.ps1"
 $taskAction = New-ScheduledTaskAction -Execute "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" -Argument "-ExecutionPolicy Bypass -File `"$taskFile`""
 $taskTrigger = New-ScheduledTaskTrigger -AtStartup
 $taskPrincipal = New-ScheduledTaskPrincipal -UserID "NT AUTHORITY\SYSTEM" -LogonType ServiceAccount -RunLevel Highest
-Register-ScheduledTask -Action $taskAction -Trigger $taskTrigger -Principal $taskPrincipal -TaskName "Incus Agent Setup" -Description "Every setup required for the Incus agent including copying the files, opening the firewall, etc." -Force
+Register-ScheduledTask -Action $taskAction -Trigger $taskTrigger -Principal $taskPrincipal -TaskName "HyperVE Agent Setup" -Description "Every setup required for the HyperVE agent including copying the files, opening the firewall, etc." -Force
 
 # Start the PowerShell script to simulate start up
 & "$taskFile"

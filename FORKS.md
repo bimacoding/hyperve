@@ -2,11 +2,11 @@
 
 HyperVE (this tree) is [bimacoding/incus](https://github.com/bimacoding/incus), a fork of [lxc/incus](https://github.com/lxc/incus).
 
-Related Incus/LXC/cowsql repositories were forked to the same GitHub account so they can be managed independently of upstream.
+Related HyperVE/LXC/cowsql repositories were forked to the same GitHub account so they can be managed independently of upstream.
 
 Go module import paths (`github.com/lxc/...`, `github.com/cowsql/...`) are unchanged. `go.mod` `replace` directives and clone URLs in Makefile/CI point at these forks.
 
-## Core (used to build/run Incus)
+## Core (used to build/run HyperVE)
 
 | Fork | Upstream | Used by this tree |
 | --- | --- | --- |

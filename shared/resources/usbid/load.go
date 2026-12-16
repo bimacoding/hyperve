@@ -39,7 +39,7 @@ func Load() {
 		return
 	}
 
-	usbidFile := os.Getenv("INCUS_USBIDS_PATH")
+	usbidFile := os.Getenv("HYPERVE_USBIDS_PATH")
 	if usbidFile == "" {
 		usbidFile = "/usr/share/misc/usb.ids"
 	}

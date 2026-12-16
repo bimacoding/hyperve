@@ -8,7 +8,7 @@ import (
 	"github.com/cowsql/go-cowsql/cluster"
 	cowsqltls "github.com/cowsql/go-cowsql/cluster/tls"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/internal/server/state"
 	"github.com/lxc/incus/v7/shared/logger"
 	localtls "github.com/lxc/incus/v7/shared/tls"
@@ -16,7 +16,7 @@ import (
 
 // Notifier is a function that invokes the given function against each node in
 // the cluster excluding the invoking one.
-type Notifier func(hook func(incus.InstanceServer) error) error
+type Notifier func(hook func(hyperve.InstanceServer) error) error
 
 // NotifierPolicy can be used to tweak the behavior of NewNotifier in case of
 // some nodes are down.
@@ -32,7 +32,7 @@ const (
 // NewNotifier returns a new cluster notifier for the given policy.
 func NewNotifier(s *state.State, networkCert *localtls.CertInfo, serverCert *localtls.CertInfo, policy NotifierPolicy) (Notifier, error) {
 	if s.Cluster == nil {
-		nullNotifier := func(func(incus.InstanceServer) error) error { return nil }
+		nullNotifier := func(func(hyperve.InstanceServer) error) error { return nil }
 		return nullNotifier, nil
 	}
 
@@ -41,7 +41,7 @@ func NewNotifier(s *state.State, networkCert *localtls.CertInfo, serverCert *loc
 		return nil, err
 	}
 
-	return func(hook func(incus.InstanceServer) error) error {
+	return func(hook func(hyperve.InstanceServer) error) error {
 		clusterHook := func(ctx context.Context, address string, networkCert, serverCert cowsqltls.CertInfo) error {
 			if networkCert == nil || serverCert == nil {
 				return errors.New("Failed to emit notification, no certificates provided")

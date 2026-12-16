@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 )
 
-// SocketPath is the systemd-report source for local Incus health metrics.
-const SocketPath = "/run/systemd/report/org.linuxcontainers.Incus"
+// SocketPath is the systemd-report source for local HyperVE health metrics.
+const SocketPath = "/run/systemd/report/org.linuxcontainers.HyperVE"
 
 // Supported returns whether the host's systemd provides systemd-report (v260+).
 func Supported() bool {
@@ -15,7 +15,7 @@ func Supported() bool {
 	return err == nil && info.IsDir()
 }
 
-const metricPrefix = "org.linuxcontainers.Incus."
+const metricPrefix = "org.linuxcontainers.HyperVE."
 
 type metricFamily struct {
 	name        string
@@ -23,9 +23,9 @@ type metricFamily struct {
 }
 
 var metricFamilies = []metricFamily{
-	{metricPrefix + "databaseReadAvailable", "Whether a read-only Incus database query succeeded"},
-	{metricPrefix + "instanceTypeAvailable", "Whether an Incus instance type passed its cached support probe"},
-	{metricPrefix + "unresolvedWarnings", "Number of new or acknowledged warning records associated with this Incus node"},
+	{metricPrefix + "databaseReadAvailable", "Whether a read-only HyperVE database query succeeded"},
+	{metricPrefix + "instanceTypeAvailable", "Whether an HyperVE instance type passed its cached support probe"},
+	{metricPrefix + "unresolvedWarnings", "Number of new or acknowledged warning records associated with this HyperVE node"},
 }
 
 // Snapshot contains the node health observations published through systemd-report.

@@ -5,23 +5,23 @@ test_container_devices_tpm() {
     fi
 
     ensure_import_testimage
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
     ctName="ct$$"
-    incus launch testimage "${ctName}"
+    hyperve launch testimage "${ctName}"
 
     # Check adding a device with no path
-    ! incus config device add "${ctName}" test-dev-invalid
+    ! hyperve config device add "${ctName}" test-dev-invalid
 
     # Add device
-    incus config device add "${ctName}" test-dev1 tpm path=/dev/tpm0 pathrm=/dev/tpmrm0
-    incus exec "${ctName}" -- stat /dev/tpm0
-    incus exec "${ctName}" -- stat /dev/tpmrm0
+    hyperve config device add "${ctName}" test-dev1 tpm path=/dev/tpm0 pathrm=/dev/tpmrm0
+    hyperve exec "${ctName}" -- stat /dev/tpm0
+    hyperve exec "${ctName}" -- stat /dev/tpmrm0
 
     # Remove device
-    incus config device rm "${ctName}" test-dev1
-    ! incus exec "${ctName}" -- stat /dev/tpm0
-    ! incus exec "${ctName}" -- stat /dev/tpmrm0
+    hyperve config device rm "${ctName}" test-dev1
+    ! hyperve exec "${ctName}" -- stat /dev/tpm0
+    ! hyperve exec "${ctName}" -- stat /dev/tpmrm0
 
     # Clean up
-    incus rm -f "${ctName}"
+    hyperve rm -f "${ctName}"
 }

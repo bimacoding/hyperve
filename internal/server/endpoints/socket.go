@@ -11,7 +11,7 @@ import (
 	"os/user"
 	"strconv"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/shared/logger"
 	"github.com/lxc/incus/v7/shared/subprocess"
 	"github.com/lxc/incus/v7/shared/util"
@@ -53,11 +53,11 @@ func CheckAlreadyRunning(path string) error {
 		return nil
 	}
 
-	_, err = incus.ConnectIncusUnix(path, nil)
+	_, err = hyperve.ConnectHyperVEUnix(path, nil)
 
 	// If the connection succeeded it means there's another daemon running.
 	if err == nil {
-		return errors.New("Incus is already running")
+		return errors.New("HyperVE is already running")
 	}
 
 	return nil

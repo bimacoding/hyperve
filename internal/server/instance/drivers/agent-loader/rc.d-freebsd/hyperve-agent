@@ -1,0 +1,31 @@
+#!/bin/sh
+#
+# PROVIDE: hyperve_agent
+# REQUIRE: FILESYSTEMS
+#
+
+. /etc/rc.subr
+
+name=hyperve_agent
+rcvar=hyperve_agent_enable
+pidfile="/var/run/${name}.pid"
+procname=/usr/sbin/daemon
+
+start_precmd="${name}_prestart"
+start_cmd="${name}_start"
+
+load_rc_config "$name"
+: ${hyperve_agent_enable:="NO"}
+
+hyperve_agent_prestart()
+{
+	/usr/local/libexec/hyperve-agent-setup
+}
+
+hyperve_agent_start()
+{
+	cd /var/run/hyperve_agent || return 1
+	/usr/sbin/daemon -P "$pidfile" -S -T "$name" -r -f /var/run/hyperve_agent/hyperve-agent
+}
+
+run_rc_command "$1"

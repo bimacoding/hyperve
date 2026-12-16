@@ -1,16 +1,16 @@
 (storage-truenas)=
 # TrueNAS - `truenas`
-## The `truenas` storage driver in Incus
+## The `truenas` storage driver in HyperVE
 
-The `truenas` storage driver enables an Incus node to use a remote
-TrueNAS storage server to host one or more Incus storage pools. When the
+The `truenas` storage driver enables an HyperVE node to use a remote
+TrueNAS storage server to host one or more HyperVE storage pools. When the
 node is part of a cluster, all cluster members can access the storage
 pool simultaneously, making it ideal for use cases such as live
 migrating virtual machines (VMs) between nodes.
 
-The driver operates in a block-based manner, meaning that all Incus
+The driver operates in a block-based manner, meaning that all HyperVE
 volumes are created as ZFS Volume block devices on the remote TrueNAS
-server. These ZFS Volume block devices are accessed on the local Incus
+server. These ZFS Volume block devices are accessed on the local HyperVE
 node via iSCSI.
 
 Modeled after the existing ZFS driver, the `truenas` driver supports
@@ -30,20 +30,20 @@ To reference a remote dataset, the `source` property can be specified in the for
 `[<remote host>:]<remote pool>[[/<remote dataset>]...][/]`
 
 If the path ends with a trailing `/`, the dataset name will be derived
-from the Incus storage pool name (e.g., `tank/pool1`).
+from the HyperVE storage pool name (e.g., `tank/pool1`).
 
 ## Requirements
 
 The driver relies on the
-[`truenas_incus_ctl`](https://github.com/truenas/truenas_incus_ctl) tool
+[`truenas_hyperve_ctl`](https://github.com/truenas/truenas_hyperve_ctl) tool
 to interact with the TrueNAS API and perform actions on the remote
 server. This tool also manages the activation and deactivation of remote
-ZFS Volumes via `open-iscsi`. If `truenas_incus_ctl` is not installed or
+ZFS Volumes via `open-iscsi`. If `truenas_hyperve_ctl` is not installed or
 available in the system's PATH, the driver will be disabled.
 
 To install the required tool, download the latest version (v0.7.2+ is
-required) from the [`truenas\_incus\_ctl` GitHub
-page](https://github.com/truenas/truenas_incus_ctl). Additionally,
+required) from the [`truenas\_hyperve\_ctl` GitHub
+page](https://github.com/truenas/truenas_hyperve_ctl). Additionally,
 ensure that `open-iscsi` is installed on the system, which can be done
 using:
 
@@ -51,17 +51,17 @@ using:
 
 ## Logging in to the TrueNAS host
 
-As an alternative to manually creating an API Key and supplying using the `truenas.api_key` property, you can instead `login` to the remote server using the `truenas_incus_ctl` tool.
+As an alternative to manually creating an API Key and supplying using the `truenas.api_key` property, you can instead `login` to the remote server using the `truenas_hyperve_ctl` tool.
 
-    sudo truenas_incus_ctl config login
+    sudo truenas_hyperve_ctl config login
 
 This will prompt you to provide connection details for the TrueNAS server, including authentication details, and will save the configuration to a local file. After logging in, you can verify the iSCSI setup with:
 
-    sudo truenas_incus_ctl share iscsi setup --test
+    sudo truenas_hyperve_ctl share iscsi setup --test
 
 Once the tool is configured, you can use it to interact with remote datasets and create storage pools:
 
-    incus storage create <poolname> truenas source=[host:]<pool>[/<dataset>]/[remote-poolname]
+    hyperve storage create <poolname> truenas source=[host:]<pool>[/<dataset>]/[remote-poolname]
 
 In this command:
 

@@ -7,20 +7,20 @@ import (
 	"os/signal"
 	"time"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/internal/i18n"
 )
 
 // CancelableWait waits for an operation and cancel it on SIGINT/SIGTERM.
 func CancelableWait(rawOp any, progress *ProgressRenderer) error {
-	var op incus.Operation
-	var rop incus.RemoteOperation
+	var op hyperve.Operation
+	var rop hyperve.RemoteOperation
 
 	// Check what type of operation we're dealing with
 	switch v := rawOp.(type) {
-	case incus.Operation:
+	case hyperve.Operation:
 		op = v
-	case incus.RemoteOperation:
+	case hyperve.RemoteOperation:
 		rop = v
 	default:
 		return errors.New("Invalid operation type for CancelableWait")

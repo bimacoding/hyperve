@@ -3,7 +3,7 @@
 ## Supported versions
 <!-- Include start supported versions -->
 
-Incus has two types of releases:
+HyperVE has two types of releases:
 
 - Feature releases
 - LTS releases
@@ -26,7 +26,7 @@ This doesn't mean that we're not interested in preventing such escapes,
 but we simply do not consider such containers to be root safe.
 
 Unprivileged container escapes are certainly something we'd consider a
-security issue, especially if somehow facilitated by Incus.
+security issue, especially if somehow facilitated by HyperVE.
 
 ## Reporting security issues
 

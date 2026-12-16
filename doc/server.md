@@ -1,5 +1,5 @@
-(incus-server)=
-# Incus server
+(hyperve-server)=
+# HyperVE server
 
 ```{toctree}
 :maxdepth: 1

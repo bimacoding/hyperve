@@ -44,98 +44,98 @@ test_idmap() {
     # Setup daemon
     ensure_import_testimage
 
-    # Check a normal, non-isolated container (full Incus id range)
-    incus launch testimage idmap
+    # Check a normal, non-isolated container (full HyperVE id range)
+    hyperve launch testimage idmap
 
-    incus_backend=$(storage_backend "$INCUS_DIR")
-    if [ "$incus_backend" = "btrfs" ]; then
-        incus exec idmap -- btrfs subvolume create -r /aaa || true
+    hyperve_backend=$(storage_backend "$HYPERVE_DIR")
+    if [ "$hyperve_backend" = "btrfs" ]; then
+        hyperve exec idmap -- btrfs subvolume create -r /aaa || true
     fi
 
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" = "${UID_BASE}" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" = "${GID_BASE}" ]
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "${UIDs}" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "${GIDs}" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" = "${UID_BASE}" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" = "${GID_BASE}" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "${UIDs}" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "${GIDs}" ]
 
     # Confirm that we don't allow double mappings
-    ! echo "uid $((UID_BASE + 1)) 1000" | incus config set idmap raw.idmap - || false
-    ! echo "gid $((GID_BASE + 1)) 1000" | incus config set idmap raw.idmap - || false
+    ! echo "uid $((UID_BASE + 1)) 1000" | hyperve config set idmap raw.idmap - || false
+    ! echo "gid $((GID_BASE + 1)) 1000" | hyperve config set idmap raw.idmap - || false
 
     # Convert container to isolated and confirm it's not using the first range
-    incus config set idmap security.idmap.isolated true
-    incus restart idmap --force
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" = "$((UID_BASE + 65536))" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" = "$((GID_BASE + 65536))" ]
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "65536" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "65536" ]
+    hyperve config set idmap security.idmap.isolated true
+    hyperve restart idmap --force
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" = "$((UID_BASE + 65536))" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" = "$((GID_BASE + 65536))" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "65536" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "65536" ]
 
     # Bump allocation size
-    incus config set idmap security.idmap.size 100000
-    incus restart idmap --force
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" != "${UID_BASE}" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" != "${GID_BASE}" ]
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "100000" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "100000" ]
+    hyperve config set idmap security.idmap.size 100000
+    hyperve restart idmap --force
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" != "${UID_BASE}" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" != "${GID_BASE}" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "100000" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "100000" ]
 
     # A fixed base isn't compatible with isolation.
-    ! incus config set idmap security.idmap.base $((UID_BASE + 12345)) || false
+    ! hyperve config set idmap security.idmap.base $((UID_BASE + 12345)) || false
 
     # Test using a custom base
-    incus config unset idmap security.idmap.isolated
-    incus config set idmap security.idmap.base $((UID_BASE + 12345))
-    incus config set idmap security.idmap.size 110000
-    incus restart idmap --force
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" = "$((UID_BASE + 12345))" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" = "$((GID_BASE + 12345))" ]
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "110000" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "110000" ]
+    hyperve config unset idmap security.idmap.isolated
+    hyperve config set idmap security.idmap.base $((UID_BASE + 12345))
+    hyperve config set idmap security.idmap.size 110000
+    hyperve restart idmap --force
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" = "$((UID_BASE + 12345))" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" = "$((GID_BASE + 12345))" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "110000" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "110000" ]
 
     # A fixed range can be shared and is avoided by isolated containers.
-    incus launch testimage idmap-shared -c security.idmap.base=$((UID_BASE + 12345)) -c security.idmap.size=110000
-    [ "$(incus exec idmap-shared -- cat /proc/self/uid_map | awk '{print $2}')" = "$((UID_BASE + 12345))" ]
-    [ "$(incus exec idmap-shared -- cat /proc/self/uid_map | awk '{print $3}')" = "110000" ]
-    incus init testimage idmap-iso -c security.idmap.isolated=true
-    [ "$(incus config get idmap-iso volatile.idmap.base)" -ge "$((UID_BASE + 12345 + 110000))" ]
-    incus delete -f idmap-shared idmap-iso
+    hyperve launch testimage idmap-shared -c security.idmap.base=$((UID_BASE + 12345)) -c security.idmap.size=110000
+    [ "$(hyperve exec idmap-shared -- cat /proc/self/uid_map | awk '{print $2}')" = "$((UID_BASE + 12345))" ]
+    [ "$(hyperve exec idmap-shared -- cat /proc/self/uid_map | awk '{print $3}')" = "110000" ]
+    hyperve init testimage idmap-iso -c security.idmap.isolated=true
+    [ "$(hyperve config get idmap-iso volatile.idmap.base)" -ge "$((UID_BASE + 12345 + 110000))" ]
+    hyperve delete -f idmap-shared idmap-iso
 
-    # Switch back to full Incus range
-    incus config unset idmap security.idmap.base
-    incus config unset idmap security.idmap.size
-    incus restart idmap --force
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" = "${UID_BASE}" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" = "${GID_BASE}" ]
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "${UIDs}" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "${GIDs}" ]
-    incus delete idmap --force
+    # Switch back to full HyperVE range
+    hyperve config unset idmap security.idmap.base
+    hyperve config unset idmap security.idmap.size
+    hyperve restart idmap --force
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" = "${UID_BASE}" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" = "${GID_BASE}" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "${UIDs}" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "${GIDs}" ]
+    hyperve delete idmap --force
 
     # Confirm id recycling
-    incus launch testimage idmap -c security.idmap.isolated=true
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" = "$((UID_BASE + 65536))" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" = "$((GID_BASE + 65536))" ]
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "65536" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "65536" ]
+    hyperve launch testimage idmap -c security.idmap.isolated=true
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" = "$((UID_BASE + 65536))" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" = "$((GID_BASE + 65536))" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "65536" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "65536" ]
 
     # Copy and check that the base differs
-    incus copy idmap idmap1
-    incus start idmap1
-    [ "$(incus exec idmap1 -- cat /proc/self/uid_map | awk '{print $2}')" = "$((UID_BASE + 131072))" ]
-    [ "$(incus exec idmap1 -- cat /proc/self/gid_map | awk '{print $2}')" = "$((GID_BASE + 131072))" ]
-    [ "$(incus exec idmap1 -- cat /proc/self/uid_map | awk '{print $3}')" = "65536" ]
-    [ "$(incus exec idmap1 -- cat /proc/self/gid_map | awk '{print $3}')" = "65536" ]
+    hyperve copy idmap idmap1
+    hyperve start idmap1
+    [ "$(hyperve exec idmap1 -- cat /proc/self/uid_map | awk '{print $2}')" = "$((UID_BASE + 131072))" ]
+    [ "$(hyperve exec idmap1 -- cat /proc/self/gid_map | awk '{print $2}')" = "$((GID_BASE + 131072))" ]
+    [ "$(hyperve exec idmap1 -- cat /proc/self/uid_map | awk '{print $3}')" = "65536" ]
+    [ "$(hyperve exec idmap1 -- cat /proc/self/gid_map | awk '{print $3}')" = "65536" ]
 
     # Reuse an exact-sized gap between two isolated containers.
-    incus init testimage idmap-gap -c security.idmap.isolated=true
-    GAP_BASE=$(incus config get idmap-gap volatile.idmap.base)
-    incus init testimage idmap-after-gap -c security.idmap.isolated=true
-    incus delete idmap-gap
-    incus init testimage idmap-gap -c security.idmap.isolated=true
-    [ "$(incus config get idmap-gap volatile.idmap.base)" = "${GAP_BASE}" ]
-    incus delete idmap-gap idmap-after-gap
+    hyperve init testimage idmap-gap -c security.idmap.isolated=true
+    GAP_BASE=$(hyperve config get idmap-gap volatile.idmap.base)
+    hyperve init testimage idmap-after-gap -c security.idmap.isolated=true
+    hyperve delete idmap-gap
+    hyperve init testimage idmap-gap -c security.idmap.isolated=true
+    [ "$(hyperve config get idmap-gap volatile.idmap.base)" = "${GAP_BASE}" ]
+    hyperve delete idmap-gap idmap-after-gap
 
     # Check that concurrent creations get distinct isolated ranges.
     pids=""
     for i in 1 2 3 4 5 6 7 8; do
-        incus init testimage "idmap-parallel-${i}" -c security.idmap.isolated=true &
+        hyperve init testimage "idmap-parallel-${i}" -c security.idmap.isolated=true &
         pids="${pids} $!"
     done
 
@@ -145,70 +145,70 @@ test_idmap() {
 
     bases=""
     for i in 1 2 3 4 5 6 7 8; do
-        bases="${bases} $(incus config get "idmap-parallel-${i}" volatile.idmap.base)"
-        incus delete "idmap-parallel-${i}"
+        bases="${bases} $(hyperve config get "idmap-parallel-${i}" volatile.idmap.base)"
+        hyperve delete "idmap-parallel-${i}"
     done
 
     [ "$(echo "${bases}" | tr ' ' '\n' | sed '/^$/d' | sort -u | wc -l)" = "8" ]
 
     # Validate non-overlapping maps
-    incus exec idmap -- touch /a
-    ! incus exec idmap -- chown 65536 /a || false
-    incus exec idmap -- chown 65535 /a
-    PID_1=$(incus info idmap | awk '/^PID/ {print $2}')
+    hyperve exec idmap -- touch /a
+    ! hyperve exec idmap -- chown 65536 /a || false
+    hyperve exec idmap -- chown 65535 /a
+    PID_1=$(hyperve info idmap | awk '/^PID/ {print $2}')
     UID_1=$(stat -c '%u' "/proc/${PID_1}/root/a")
 
-    incus exec idmap1 -- touch /a
-    PID_2=$(incus info idmap1 | awk '/^PID/ {print $2}')
+    hyperve exec idmap1 -- touch /a
+    PID_2=$(hyperve info idmap1 | awk '/^PID/ {print $2}')
     UID_2=$(stat -c '%u' "/proc/${PID_2}/root/a")
 
     [ "${UID_1}" != "${UID_2}" ]
     [ "${UID_2}" = "$((UID_1 + 1))" ]
 
     # Check profile inheritance
-    incus profile create idmap
-    incus profile set idmap security.idmap.isolated true
-    incus profile set idmap security.idmap.size 100000
+    hyperve profile create idmap
+    hyperve profile set idmap security.idmap.isolated true
+    hyperve profile set idmap security.idmap.size 100000
 
-    incus launch testimage idmap2
-    [ "$(incus exec idmap2 -- cat /proc/self/uid_map | awk '{print $2}')" = "${UID_BASE}" ]
-    [ "$(incus exec idmap2 -- cat /proc/self/gid_map | awk '{print $2}')" = "${GID_BASE}" ]
-    [ "$(incus exec idmap2 -- cat /proc/self/uid_map | awk '{print $3}')" = "${UIDs}" ]
-    [ "$(incus exec idmap2 -- cat /proc/self/gid_map | awk '{print $3}')" = "${GIDs}" ]
+    hyperve launch testimage idmap2
+    [ "$(hyperve exec idmap2 -- cat /proc/self/uid_map | awk '{print $2}')" = "${UID_BASE}" ]
+    [ "$(hyperve exec idmap2 -- cat /proc/self/gid_map | awk '{print $2}')" = "${GID_BASE}" ]
+    [ "$(hyperve exec idmap2 -- cat /proc/self/uid_map | awk '{print $3}')" = "${UIDs}" ]
+    [ "$(hyperve exec idmap2 -- cat /proc/self/gid_map | awk '{print $3}')" = "${GIDs}" ]
 
-    incus profile add idmap idmap
-    incus profile add idmap1 idmap
-    incus profile add idmap2 idmap
-    incus restart idmap idmap1 idmap2 --force
-    incus launch testimage idmap3 -p default -p idmap
+    hyperve profile add idmap idmap
+    hyperve profile add idmap1 idmap
+    hyperve profile add idmap2 idmap
+    hyperve restart idmap idmap1 idmap2 --force
+    hyperve launch testimage idmap3 -p default -p idmap
 
-    UID_1=$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $2}')
-    GID_1=$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $2}')
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" != "${UID_BASE}" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" != "${GID_BASE}" ]
-    [ "$(incus exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "100000" ]
-    [ "$(incus exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "100000" ]
+    UID_1=$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $2}')
+    GID_1=$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $2}')
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $2}')" != "${UID_BASE}" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $2}')" != "${GID_BASE}" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/uid_map | awk '{print $3}')" = "100000" ]
+    [ "$(hyperve exec idmap -- cat /proc/self/gid_map | awk '{print $3}')" = "100000" ]
 
-    UID_2=$(incus exec idmap1 -- cat /proc/self/uid_map | awk '{print $2}')
-    GID_2=$(incus exec idmap1 -- cat /proc/self/gid_map | awk '{print $2}')
-    [ "$(incus exec idmap1 -- cat /proc/self/uid_map | awk '{print $2}')" != "${UID_BASE}" ]
-    [ "$(incus exec idmap1 -- cat /proc/self/gid_map | awk '{print $2}')" != "${GID_BASE}" ]
-    [ "$(incus exec idmap1 -- cat /proc/self/uid_map | awk '{print $3}')" = "100000" ]
-    [ "$(incus exec idmap1 -- cat /proc/self/gid_map | awk '{print $3}')" = "100000" ]
+    UID_2=$(hyperve exec idmap1 -- cat /proc/self/uid_map | awk '{print $2}')
+    GID_2=$(hyperve exec idmap1 -- cat /proc/self/gid_map | awk '{print $2}')
+    [ "$(hyperve exec idmap1 -- cat /proc/self/uid_map | awk '{print $2}')" != "${UID_BASE}" ]
+    [ "$(hyperve exec idmap1 -- cat /proc/self/gid_map | awk '{print $2}')" != "${GID_BASE}" ]
+    [ "$(hyperve exec idmap1 -- cat /proc/self/uid_map | awk '{print $3}')" = "100000" ]
+    [ "$(hyperve exec idmap1 -- cat /proc/self/gid_map | awk '{print $3}')" = "100000" ]
 
-    UID_3=$(incus exec idmap2 -- cat /proc/self/uid_map | awk '{print $2}')
-    GID_3=$(incus exec idmap2 -- cat /proc/self/gid_map | awk '{print $2}')
-    [ "$(incus exec idmap2 -- cat /proc/self/uid_map | awk '{print $2}')" != "${UID_BASE}" ]
-    [ "$(incus exec idmap2 -- cat /proc/self/gid_map | awk '{print $2}')" != "${GID_BASE}" ]
-    [ "$(incus exec idmap2 -- cat /proc/self/uid_map | awk '{print $3}')" = "100000" ]
-    [ "$(incus exec idmap2 -- cat /proc/self/gid_map | awk '{print $3}')" = "100000" ]
+    UID_3=$(hyperve exec idmap2 -- cat /proc/self/uid_map | awk '{print $2}')
+    GID_3=$(hyperve exec idmap2 -- cat /proc/self/gid_map | awk '{print $2}')
+    [ "$(hyperve exec idmap2 -- cat /proc/self/uid_map | awk '{print $2}')" != "${UID_BASE}" ]
+    [ "$(hyperve exec idmap2 -- cat /proc/self/gid_map | awk '{print $2}')" != "${GID_BASE}" ]
+    [ "$(hyperve exec idmap2 -- cat /proc/self/uid_map | awk '{print $3}')" = "100000" ]
+    [ "$(hyperve exec idmap2 -- cat /proc/self/gid_map | awk '{print $3}')" = "100000" ]
 
-    UID_4=$(incus exec idmap3 -- cat /proc/self/uid_map | awk '{print $2}')
-    GID_4=$(incus exec idmap3 -- cat /proc/self/gid_map | awk '{print $2}')
-    [ "$(incus exec idmap3 -- cat /proc/self/uid_map | awk '{print $2}')" != "${UID_BASE}" ]
-    [ "$(incus exec idmap3 -- cat /proc/self/gid_map | awk '{print $2}')" != "${GID_BASE}" ]
-    [ "$(incus exec idmap3 -- cat /proc/self/uid_map | awk '{print $3}')" = "100000" ]
-    [ "$(incus exec idmap3 -- cat /proc/self/gid_map | awk '{print $3}')" = "100000" ]
+    UID_4=$(hyperve exec idmap3 -- cat /proc/self/uid_map | awk '{print $2}')
+    GID_4=$(hyperve exec idmap3 -- cat /proc/self/gid_map | awk '{print $2}')
+    [ "$(hyperve exec idmap3 -- cat /proc/self/uid_map | awk '{print $2}')" != "${UID_BASE}" ]
+    [ "$(hyperve exec idmap3 -- cat /proc/self/gid_map | awk '{print $2}')" != "${GID_BASE}" ]
+    [ "$(hyperve exec idmap3 -- cat /proc/self/uid_map | awk '{print $3}')" = "100000" ]
+    [ "$(hyperve exec idmap3 -- cat /proc/self/gid_map | awk '{print $3}')" = "100000" ]
 
     [ "${UID_1}" != "${UID_2}" ]
     [ "${UID_1}" != "${UID_3}" ]
@@ -224,10 +224,10 @@ test_idmap() {
     [ "${GID_2}" != "${GID_4}" ]
     [ "${UID_3}" != "${UID_4}" ]
 
-    incus delete idmap1 idmap2 idmap3 --force
+    hyperve delete idmap1 idmap2 idmap3 --force
 
     # Test running out of ids
-    ! incus launch testimage idmap1 -c security.idmap.isolated=true -c security.idmap.size=$((UIDs + 1)) || false
+    ! hyperve launch testimage idmap1 -c security.idmap.isolated=true -c security.idmap.size=$((UIDs + 1)) || false
 
     # Test raw id maps
     (
@@ -236,16 +236,16 @@ uid ${UID_BASE} 1000000
 gid $((GID_BASE + 1)) 1000000
 both $((UID_BASE + 2)) 2000000
 EOF
-    ) | incus config set idmap raw.idmap -
-    incus restart idmap --force
-    PID=$(incus info idmap | awk '/^PID/ {print $2}')
+    ) | hyperve config set idmap raw.idmap -
+    hyperve restart idmap --force
+    PID=$(hyperve info idmap | awk '/^PID/ {print $2}')
 
-    incus exec idmap -- touch /a
-    incus exec idmap -- chown 1000000:1000000 /a
+    hyperve exec idmap -- touch /a
+    hyperve exec idmap -- chown 1000000:1000000 /a
     [ "$(stat -c '%u:%g' "/proc/${PID}/root/a")" = "${UID_BASE}:$((GID_BASE + 1))" ]
 
-    incus exec idmap -- touch /b
-    incus exec idmap -- chown 2000000:2000000 /b
+    hyperve exec idmap -- touch /b
+    hyperve exec idmap -- chown 2000000:2000000 /b
     [ "$(stat -c '%u:%g' "/proc/${PID}/root/b")" = "$((UID_BASE + 2)):$((GID_BASE + 2))" ]
 
     # Test id ranges
@@ -255,24 +255,24 @@ uid $((UID_BASE + 10))-$((UID_BASE + 19)) 3000000-3000009
 gid $((GID_BASE + 10))-$((GID_BASE + 19)) 3000000-3000009
 both $((GID_BASE + 20))-$((GID_BASE + 29)) 4000000-4000009
 EOF
-    ) | incus config set idmap raw.idmap -
-    incus restart idmap --force
-    PID=$(incus info idmap | awk '/^PID/ {print $2}')
+    ) | hyperve config set idmap raw.idmap -
+    hyperve restart idmap --force
+    PID=$(hyperve info idmap | awk '/^PID/ {print $2}')
 
-    incus exec idmap -- touch /c
-    incus exec idmap -- chown 3000009:3000009 /c
+    hyperve exec idmap -- touch /c
+    hyperve exec idmap -- chown 3000009:3000009 /c
     [ "$(stat -c '%u:%g' "/proc/${PID}/root/c")" = "$((UID_BASE + 19)):$((GID_BASE + 19))" ]
 
-    incus exec idmap -- touch /d
-    incus exec idmap -- chown 4000009:4000009 /d
+    hyperve exec idmap -- touch /d
+    hyperve exec idmap -- chown 4000009:4000009 /d
     [ "$(stat -c '%u:%g' "/proc/${PID}/root/d")" = "$((UID_BASE + 29)):$((GID_BASE + 29))" ]
 
     # Test mapping host uid 0 into the container
-    incus config set idmap raw.idmap="both 0 1000"
-    incus restart idmap --force
-    ROOT_UID=$(incus exec idmap -- cat /proc/self/uid_map | awk '$1 == 0 {print $2}')
-    [ "$(stat -L -c '%u' "${INCUS_DIR}/containers/idmap")" = "${ROOT_UID}" ]
-    incus exec idmap -- stat /dev/.incus-systemd-credentials
+    hyperve config set idmap raw.idmap="both 0 1000"
+    hyperve restart idmap --force
+    ROOT_UID=$(hyperve exec idmap -- cat /proc/self/uid_map | awk '$1 == 0 {print $2}')
+    [ "$(stat -L -c '%u' "${HYPERVE_DIR}/containers/idmap")" = "${ROOT_UID}" ]
+    hyperve exec idmap -- stat /dev/.hyperve-systemd-credentials
 
-    incus delete idmap --force
+    hyperve delete idmap --force
 }

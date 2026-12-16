@@ -247,10 +247,10 @@ func profileName(prefix string, name string) string {
 	}
 
 	if len(prefix) > 0 {
-		return fmt.Sprintf("incus_%s-%s", prefix, name)
+		return fmt.Sprintf("hyperve_%s-%s", prefix, name)
 	}
 
-	return fmt.Sprintf("incus-%s", name)
+	return fmt.Sprintf("hyperve-%s", name)
 }
 
 // libraryPaths returns the entries of LD_LIBRARY_PATH, skipping empty ones.

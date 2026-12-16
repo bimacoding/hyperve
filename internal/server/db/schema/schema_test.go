@@ -372,7 +372,7 @@ func TestSchema_File_Garbage(t *testing.T) {
 	sch, db := newSchemaAndDB(t)
 	sch.Add(updateCreateTable)
 
-	path, err := WriteTempFile("", "incus-db-schema-", "SELECT FROM baz")
+	path, err := WriteTempFile("", "hyperve-db-schema-", "SELECT FROM baz")
 	require.NoError(t, err)
 	defer func() { _ = os.Remove(path) }()
 
@@ -392,7 +392,7 @@ func TestSchema_File(t *testing.T) {
 	// Add an update that would insert a value into a non-existing table.
 	sch.Add(updateInsertValue)
 
-	path, err := WriteTempFile("", "incus-db-schema-",
+	path, err := WriteTempFile("", "hyperve-db-schema-",
 		`CREATE TABLE test (id INTEGER);
 INSERT INTO test VALUES (2);
 `)
@@ -426,7 +426,7 @@ func TestSchema_File_Hook(t *testing.T) {
 
 	// Add a custom schema update query file that inserts a value into a
 	// non-existing table.
-	path, err := WriteTempFile("", "incus-db-schema-", "INSERT INTO test VALUES (2)")
+	path, err := WriteTempFile("", "hyperve-db-schema-", "INSERT INTO test VALUES (2)")
 	require.NoError(t, err)
 	defer func() { _ = os.Remove(path) }()
 

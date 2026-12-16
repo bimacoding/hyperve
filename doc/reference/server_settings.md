@@ -1,7 +1,7 @@
 (server-settings)=
-# Server settings for an Incus production setup
+# Server settings for an HyperVE production setup
 
-To allow your Incus server to run a large number of instances, configure the following settings to avoid hitting server limits.
+To allow your HyperVE server to run a large number of instances, configure the following settings to avoid hitting server limits.
 
 The `Value` column contains the suggested value for each parameter.
 

@@ -2,49 +2,49 @@
 # one is preferred, even if the its remote has a more recent one.
 test_image_prefer_cached() {
 
-    if incus image alias list --format=csv --columns=a | grep -q "^testimage$"; then
-        incus image delete testimage
+    if hyperve image alias list --format=csv --columns=a | grep -q "^testimage$"; then
+        hyperve image delete testimage
     fi
 
     # shellcheck disable=2039,3043
-    local INCUS2_DIR INCUS2_ADDR
-    INCUS2_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
-    chmod +x "${INCUS2_DIR}"
-    spawn_incus "${INCUS2_DIR}" true
-    INCUS2_ADDR=$(cat "${INCUS2_DIR}/incus.addr")
+    local HYPERVE2_DIR HYPERVE2_ADDR
+    HYPERVE2_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
+    chmod +x "${HYPERVE2_DIR}"
+    spawn_hyperve "${HYPERVE2_DIR}" true
+    HYPERVE2_ADDR=$(cat "${HYPERVE2_DIR}/hyperve.addr")
 
-    (INCUS_DIR=${INCUS2_DIR} deps/import-busybox --alias testimage --public)
-    fp1="$(INCUS_DIR=${INCUS2_DIR} incus image info testimage | awk '/^Fingerprint/ {print $2}')"
+    (HYPERVE_DIR=${HYPERVE2_DIR} deps/import-busybox --alias testimage --public)
+    fp1="$(HYPERVE_DIR=${HYPERVE2_DIR} hyperve image info testimage | awk '/^Fingerprint/ {print $2}')"
 
-    token="$(INCUS_DIR=${INCUS2_DIR} incus config trust add foo -q)"
-    incus remote add l2 "${INCUS2_ADDR}" --accept-certificate --token "${token}"
-    incus init l2:testimage c1
+    token="$(HYPERVE_DIR=${HYPERVE2_DIR} hyperve config trust add foo -q)"
+    hyperve remote add l2 "${HYPERVE2_ADDR}" --accept-certificate --token "${token}"
+    hyperve init l2:testimage c1
 
     # Now the first image image is in the local store, since it was
     # downloaded to create c1.
-    alias="$(incus image info "${fp1}" | awk '{if ($1 == "Alias:") {print $2}}')"
+    alias="$(hyperve image info "${fp1}" | awk '{if ($1 == "Alias:") {print $2}}')"
     [ "${alias}" = "testimage" ]
 
     # Delete the first image from the remote store and replace it with a
     # new one with a different fingerprint (passing "--template create"
     # will do that).
-    (INCUS_DIR=${INCUS2_DIR} incus image delete testimage)
-    (INCUS_DIR=${INCUS2_DIR} deps/import-busybox --alias testimage --public --template create)
-    fp2="$(INCUS_DIR=${INCUS2_DIR} incus image info testimage | awk '/^Fingerprint/ {print $2}')"
+    (HYPERVE_DIR=${HYPERVE2_DIR} hyperve image delete testimage)
+    (HYPERVE_DIR=${HYPERVE2_DIR} deps/import-busybox --alias testimage --public --template create)
+    fp2="$(HYPERVE_DIR=${HYPERVE2_DIR} hyperve image info testimage | awk '/^Fingerprint/ {print $2}')"
     [ "${fp1}" != "${fp2}" ]
 
     # At this point starting a new container from "testimage" should not
     # result in the new image being downloaded.
-    incus init l2:testimage c2
-    if incus image info "${fp2}"; then
+    hyperve init l2:testimage c2
+    if hyperve image info "${fp2}"; then
         echo "The second image ${fp2} was downloaded and the cached one not used"
         return 1
     fi
 
-    incus delete c1
-    incus delete c2
-    incus remote remove l2
-    incus image delete "${fp1}"
+    hyperve delete c1
+    hyperve delete c2
+    hyperve remote remove l2
+    hyperve image delete "${fp1}"
 
-    kill_incus "$INCUS2_DIR"
+    kill_hyperve "$HYPERVE2_DIR"
 }

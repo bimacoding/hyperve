@@ -1,11 +1,11 @@
 (network-ovn-setup)=
-# How to set up OVN with Incus
+# How to set up OVN with HyperVE
 
-See the following sections for how to set up a basic OVN network, either as a standalone network or to host a small Incus cluster.
+See the following sections for how to set up a basic OVN network, either as a standalone network or to host a small HyperVE cluster.
 
 ## Set up a standalone OVN network
 
-Complete the following steps to create a standalone OVN network that is connected to a managed Incus parent bridge network (for example, `incusbr0`) for outbound connectivity.
+Complete the following steps to create a standalone OVN network that is connected to a managed HyperVE parent bridge network (for example, `hypervebr0`) for outbound connectivity.
 
 1. Install the OVN tools on the local server:
 
@@ -20,19 +20,19 @@ Complete the following steps to create a standalone OVN network that is connecte
 
 1. Create an OVN network:
 
-       incus network set <parent_network> ipv4.dhcp.ranges=<IP_range> ipv4.ovn.ranges=<IP_range>
-       incus network create ovntest --type=ovn network=<parent_network>
+       hyperve network set <parent_network> ipv4.dhcp.ranges=<IP_range> ipv4.ovn.ranges=<IP_range>
+       hyperve network create ovntest --type=ovn network=<parent_network>
 
 1. Create an instance that uses the `ovntest` network:
 
-       incus init images:debian/12 c1
-       incus config device override c1 eth0 network=ovntest
-       incus start c1
+       hyperve init images:debian/12 c1
+       hyperve config device override c1 eth0 network=ovntest
+       hyperve start c1
 
-1. Run [`incus list`](incus_list.md) to show the instance information:
+1. Run [`hyperve list`](hyperve_list.md) to show the instance information:
 
    ```{terminal}
-   :input: incus list
+   :input: hyperve list
    :scroll:
 
    ┌──────┬─────────┬──────────────────┬───────────────────────────────────────────────┬───────────┬───────────┐
@@ -42,13 +42,13 @@ Complete the following steps to create a standalone OVN network that is connecte
    └──────┴─────────┴──────────────────┴───────────────────────────────────────────────┴───────────┴───────────┘
    ```
 
-## Set up an Incus cluster on OVN
+## Set up an HyperVE cluster on OVN
 
-Complete the following steps to set up an Incus cluster that uses an OVN network.
+Complete the following steps to set up an HyperVE cluster that uses an OVN network.
 
-Just like Incus, the distributed database for OVN must be run on a cluster that consists of an odd number of members.
+Just like HyperVE, the distributed database for OVN must be run on a cluster that consists of an odd number of members.
 The following instructions use the minimum of three servers, which run both the distributed database for OVN and the OVN controller.
-In addition, you can add any number of servers to the Incus cluster that run only the OVN controller.
+In addition, you can add any number of servers to the HyperVE cluster that run only the OVN controller.
 
 1. Complete the following steps on the three machines that you want to run the distributed database for OVN:
 
@@ -119,16 +119,16 @@ In addition, you can add any number of servers to the Incus cluster that run onl
           external_ids:ovn-encap-type=geneve \
           external_ids:ovn-encap-ip=<local>
 
-1. Create an Incus cluster by running `incus admin init` on all machines.
+1. Create an HyperVE cluster by running `hyperve admin init` on all machines.
    On the first machine, create the cluster.
-   Then join the other machines with tokens by running [`incus cluster add <machine_name>`](incus_cluster_add.md) on the first machine and specifying the token when initializing Incus on the other machine.
+   Then join the other machines with tokens by running [`hyperve cluster add <machine_name>`](hyperve_cluster_add.md) on the first machine and specifying the token when initializing HyperVE on the other machine.
 1. On the first machine, create and configure the uplink network:
 
-       incus network create UPLINK --type=physical parent=<uplink_interface> --target=<machine_name_1>
-       incus network create UPLINK --type=physical parent=<uplink_interface> --target=<machine_name_2>
-       incus network create UPLINK --type=physical parent=<uplink_interface> --target=<machine_name_3>
-       incus network create UPLINK --type=physical parent=<uplink_interface> --target=<machine_name_4>
-       incus network create UPLINK --type=physical \
+       hyperve network create UPLINK --type=physical parent=<uplink_interface> --target=<machine_name_1>
+       hyperve network create UPLINK --type=physical parent=<uplink_interface> --target=<machine_name_2>
+       hyperve network create UPLINK --type=physical parent=<uplink_interface> --target=<machine_name_3>
+       hyperve network create UPLINK --type=physical parent=<uplink_interface> --target=<machine_name_4>
+       hyperve network create UPLINK --type=physical \
           ipv4.ovn.ranges=<IP_range> \
           ipv6.ovn.ranges=<IP_range> \
           ipv4.gateway=<gateway> \
@@ -153,63 +153,63 @@ In addition, you can add any number of servers to the Incus cluster that run onl
    IP ranges
    : Use suitable IP ranges based on the assigned IPs.
 
-1. Still on the first machine, configure Incus to be able to communicate with the OVN DB cluster.
-   To do so, find the value for `ovn-northd-nb-db` in `/etc/default/ovn-central` and provide it to Incus with the following command:
+1. Still on the first machine, configure HyperVE to be able to communicate with the OVN DB cluster.
+   To do so, find the value for `ovn-northd-nb-db` in `/etc/default/ovn-central` and provide it to HyperVE with the following command:
 
-       incus config set network.ovn.northbound_connection=<ovn-northd-nb-db>
+       hyperve config set network.ovn.northbound_connection=<ovn-northd-nb-db>
 
 1. Finally, create the actual OVN network (on the first machine):
 
-       incus network create my-ovn --type=ovn
+       hyperve network create my-ovn --type=ovn
 
 1. To test the OVN network, create some instances and check the network connectivity:
 
-       incus launch images:debian/12 c1 --network my-ovn
-       incus launch images:debian/12 c2 --network my-ovn
-       incus launch images:debian/12 c3 --network my-ovn
-       incus launch images:debian/12 c4 --network my-ovn
-       incus list
-       incus exec c4 -- bash
+       hyperve launch images:debian/12 c1 --network my-ovn
+       hyperve launch images:debian/12 c2 --network my-ovn
+       hyperve launch images:debian/12 c3 --network my-ovn
+       hyperve launch images:debian/12 c4 --network my-ovn
+       hyperve list
+       hyperve exec c4 -- bash
        ping <IP of c1>
        ping <nameserver>
        ping6 -n www.example.com
 
-## Send OVN logs to Incus
+## Send OVN logs to HyperVE
 
-Complete the following steps to have the OVN controller send its logs to Incus.
+Complete the following steps to have the OVN controller send its logs to HyperVE.
 
 1. Enable the syslog socket:
 
-       incus config set core.syslog_socket=true
+       hyperve config set core.syslog_socket=true
 
 1. Open `/etc/default/ovn-host` for editing.
 
 1. Paste the following configuration:
 
        OVN_CTL_OPTS=" \
-              --ovn-controller-log='-vsyslog:info --syslog-method=unix:/var/lib/incus/syslog.socket'"
+              --ovn-controller-log='-vsyslog:info --syslog-method=unix:/var/lib/hyperve/syslog.socket'"
 
 1. Restart the OVN controller:
 
        systemctl restart ovn-controller.service
 
-You can now use [`incus monitor`](incus_monitor.md) to see logged network ACL traffic from the OVN controller:
+You can now use [`hyperve monitor`](hyperve_monitor.md) to see logged network ACL traffic from the OVN controller:
 
-    incus monitor --type=network-acls
+    hyperve monitor --type=network-acls
 
 You can also send the logs to Loki.
 To do so, add the `network-acl` value to the {config:option}`server-logging:logging.NAME.types` configuration key, for example:
 
-    incus config set logging.NAME.types=network-acl
+    hyperve config set logging.NAME.types=network-acl
 
 ```{tip}
 You can include logs for OVN `northd`, OVN north-bound `ovsdb-server`, and OVN south-bound `ovsdb-server` as well.
 To do so, edit `/etc/default/ovn-central`:
 
     OVN_CTL_OPTS=" \
-       --ovn-northd-log='-vsyslog:info --syslog-method=unix:/var/lib/incus/syslog.socket' \
-       --ovn-nb-log='-vsyslog:info --syslog-method=unix:/var/lib/incus/syslog.socket' \
-       --ovn-sb-log='-vsyslog:info --syslog-method=unix:/var/lib/incus/syslog.socket'"
+       --ovn-northd-log='-vsyslog:info --syslog-method=unix:/var/lib/hyperve/syslog.socket' \
+       --ovn-nb-log='-vsyslog:info --syslog-method=unix:/var/lib/hyperve/syslog.socket' \
+       --ovn-sb-log='-vsyslog:info --syslog-method=unix:/var/lib/hyperve/syslog.socket'"
 
     sudo systemctl restart ovn-central.service
 ```

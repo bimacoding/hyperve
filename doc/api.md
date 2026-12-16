@@ -6,7 +6,7 @@
 Main API documentation <rest-api>
 rest-api-spec
 Main API extensions <api-extensions>
-Instance API documentation <dev-incus>
+Instance API documentation <dev-hyperve>
 Events API documentation <events>
 Metrics API documentation <reference/provided_metrics>
 ```

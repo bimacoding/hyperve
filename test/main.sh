@@ -1,18 +1,18 @@
 #!/bin/sh -eu
 [ -n "${GOPATH:-}" ] && export "PATH=${GOPATH}/bin:${PATH}"
 
-# Don't translate incus output for parsing in it in tests.
+# Don't translate hyperve output for parsing in it in tests.
 export LC_ALL="C"
 
 # Force UTC for consistency
 export TZ="UTC"
 
 export DEBUG=""
-if [ -n "${INCUS_VERBOSE:-}" ]; then
+if [ -n "${HYPERVE_VERBOSE:-}" ]; then
     DEBUG="--verbose"
 fi
 
-if [ -n "${INCUS_DEBUG:-}" ]; then
+if [ -n "${HYPERVE_DEBUG:-}" ]; then
     DEBUG="--debug"
 fi
 
@@ -20,12 +20,12 @@ if [ -n "${DEBUG:-}" ]; then
     set -x
 fi
 
-if [ -z "${INCUS_BACKEND:-}" ]; then
-    INCUS_BACKEND="dir"
+if [ -z "${HYPERVE_BACKEND:-}" ]; then
+    HYPERVE_BACKEND="dir"
 fi
 
 # shellcheck disable=SC2034
-INCUS_NETNS=""
+HYPERVE_NETNS=""
 
 import_subdir_files() {
     test "$1"
@@ -40,38 +40,38 @@ import_subdir_files() {
 import_subdir_files includes
 
 echo "==> Checking for dependencies"
-check_dependencies incusd incus curl dnsmasq jq git xgettext sqlite3 msgmerge msgfmt shuf setfacl socat dig
+check_dependencies hyperved hyperve curl dnsmasq jq git xgettext sqlite3 msgmerge msgfmt shuf setfacl socat dig
 
 if [ "${USER:-'root'}" != "root" ]; then
     echo "The testsuite must be run as root." >&2
     exit 1
 fi
 
-if [ -n "${INCUS_LOGS:-}" ] && [ ! -d "${INCUS_LOGS}" ]; then
-    echo "Your INCUS_LOGS path doesn't exist: ${INCUS_LOGS}"
+if [ -n "${HYPERVE_LOGS:-}" ] && [ ! -d "${HYPERVE_LOGS}" ]; then
+    echo "Your HYPERVE_LOGS path doesn't exist: ${HYPERVE_LOGS}"
     exit 1
 fi
 
 echo "==> Available storage backends: $(available_storage_backends | sort)"
-if [ "$INCUS_BACKEND" != "random" ] && ! storage_backend_available "$INCUS_BACKEND"; then
-    if [ "${INCUS_BACKEND}" = "ceph" ] && [ -z "${INCUS_CEPH_CLUSTER:-}" ]; then
-        echo "Ceph storage backend requires that \"INCUS_CEPH_CLUSTER\" be set."
+if [ "$HYPERVE_BACKEND" != "random" ] && ! storage_backend_available "$HYPERVE_BACKEND"; then
+    if [ "${HYPERVE_BACKEND}" = "ceph" ] && [ -z "${HYPERVE_CEPH_CLUSTER:-}" ]; then
+        echo "Ceph storage backend requires that \"HYPERVE_CEPH_CLUSTER\" be set."
         exit 1
-    elif [ "${INCUS_BACKEND}" = "linstor" ] && [ -z "${INCUS_LINSTOR_CLUSTER:-}" ]; then
-        echo "LINSTOR storage backend requires that \"INCUS_LINSTOR_CLUSTER\" be set."
+    elif [ "${HYPERVE_BACKEND}" = "linstor" ] && [ -z "${HYPERVE_LINSTOR_CLUSTER:-}" ]; then
+        echo "LINSTOR storage backend requires that \"HYPERVE_LINSTOR_CLUSTER\" be set."
         exit 1
-    elif [ "${INCUS_BACKEND}" = "truenas" ] && [ -z "${INCUS_TRUENAS_DATASET:-}" ]; then
-        echo "TrueNAS storage backend requires that \"INCUS_TRUENAS_DATASET\" be set."
+    elif [ "${HYPERVE_BACKEND}" = "truenas" ] && [ -z "${HYPERVE_TRUENAS_DATASET:-}" ]; then
+        echo "TrueNAS storage backend requires that \"HYPERVE_TRUENAS_DATASET\" be set."
         exit 1
     fi
-    echo "Storage backend \"$INCUS_BACKEND\" is not available"
+    echo "Storage backend \"$HYPERVE_BACKEND\" is not available"
     exit 1
 fi
-echo "==> Using storage backend ${INCUS_BACKEND}"
+echo "==> Using storage backend ${HYPERVE_BACKEND}"
 
 import_storage_backends
 
-if [ "${INCUS_BACKEND}" = "truenas" ] && { [ "$#" -eq 0 ] || [ "$1" = "all" ] || [ "$1" = "cluster" ]; }; then
+if [ "${HYPERVE_BACKEND}" = "truenas" ] && { [ "$#" -eq 0 ] || [ "$1" = "all" ] || [ "$1" = "cluster" ]; }; then
     # The cluster tests use net-ns which is incompatible with open-iscsi
     echo "TrueNAS storage backend does not support the cluster tests. Please specify a list of test suites, or 'standalone'"
     exit 1
@@ -83,14 +83,14 @@ cleanup() {
     DEBUG=
 
     # Allow for inspection
-    if [ -n "${INCUS_INSPECT:-}" ]; then
+    if [ -n "${HYPERVE_INSPECT:-}" ]; then
         if [ "${TEST_RESULT}" != "success" ]; then
             echo "==> TEST DONE: ${TEST_CURRENT_DESCRIPTION}"
         fi
         echo "==> Test result: ${TEST_RESULT}"
 
         # shellcheck disable=SC2086
-        printf "To poke around, use:\\n INCUS_DIR=%s INCUS_CONF=%s sudo -E %s/bin/incus COMMAND\\n" "${INCUS_DIR}" "${INCUS_CONF}" ${GOPATH:-}
+        printf "To poke around, use:\\n HYPERVE_DIR=%s HYPERVE_CONF=%s sudo -E %s/bin/hyperve COMMAND\\n" "${HYPERVE_DIR}" "${HYPERVE_CONF}" ${GOPATH:-}
         echo "Tests Completed (${TEST_RESULT}): hit enter to continue"
         read -r _
     fi
@@ -113,7 +113,7 @@ cleanup() {
 
         umount -l "${TEST_DIR}/dev"
         shutdown_openfga
-        cleanup_incus "$TEST_DIR"
+        cleanup_hyperve "$TEST_DIR"
     fi
 
     echo ""
@@ -139,23 +139,23 @@ import_subdir_files suites
 TEST_DIR=$(mktemp -d -p "$(pwd)" tmp.XXX)
 chmod +x "${TEST_DIR}"
 
-if [ -n "${INCUS_TMPFS:-}" ]; then
+if [ -n "${HYPERVE_TMPFS:-}" ]; then
     mount -t tmpfs tmpfs "${TEST_DIR}" -o mode=0751 -o size=6G
 fi
 
 mkdir -p "${TEST_DIR}/dev"
 mount -t tmpfs none "${TEST_DIR}"/dev
-export INCUS_DEVMONITOR_DIR="${TEST_DIR}/dev"
+export HYPERVE_DEVMONITOR_DIR="${TEST_DIR}/dev"
 
-INCUS_CONF=$(mktemp -d -p "${TEST_DIR}" XXX)
-export INCUS_CONF
+HYPERVE_CONF=$(mktemp -d -p "${TEST_DIR}" XXX)
+export HYPERVE_CONF
 
-INCUS_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
-export INCUS_DIR
-chmod +x "${INCUS_DIR}"
-spawn_incus "${INCUS_DIR}" true
-INCUS_ADDR=$(cat "${INCUS_DIR}/incus.addr")
-export INCUS_ADDR
+HYPERVE_DIR=$(mktemp -d -p "${TEST_DIR}" XXX)
+export HYPERVE_DIR
+chmod +x "${HYPERVE_DIR}"
+spawn_hyperve "${HYPERVE_DIR}" true
+HYPERVE_ADDR=$(cat "${HYPERVE_DIR}/hyperve.addr")
+export HYPERVE_ADDR
 
 run_test() {
     TEST_CURRENT=${1}
@@ -169,10 +169,10 @@ run_test() {
     local skip=false
 
     # Skip test if requested.
-    if [ -n "${INCUS_SKIP_TESTS:-}" ]; then
-        for testName in ${INCUS_SKIP_TESTS}; do
+    if [ -n "${HYPERVE_SKIP_TESTS:-}" ]; then
+        for testName in ${HYPERVE_SKIP_TESTS}; do
             if [ "test_${testName}" = "${TEST_CURRENT}" ]; then
-                echo "==> SKIP: ${TEST_CURRENT} as specified in INCUS_SKIP_TESTS"
+                echo "==> SKIP: ${TEST_CURRENT} as specified in HYPERVE_SKIP_TESTS"
                 skip=true
                 break
             fi
@@ -185,8 +185,8 @@ run_test() {
 
         # Check whether test was skipped due to unmet requirements, and if so check if the test is required and fail.
         if [ -n "${TEST_UNMET_REQUIREMENT}" ]; then
-            if [ -n "${INCUS_REQUIRED_TESTS:-}" ]; then
-                for testName in ${INCUS_REQUIRED_TESTS}; do
+            if [ -n "${HYPERVE_REQUIRED_TESTS:-}" ]; then
+                for testName in ${HYPERVE_REQUIRED_TESTS}; do
                     if [ "test_${testName}" = "${TEST_CURRENT}" ]; then
                         echo "==> REQUIRED: ${TEST_CURRENT} ${TEST_UNMET_REQUIREMENT}"
                         false
@@ -205,7 +205,7 @@ run_test() {
     echo "==> TEST DONE: ${TEST_CURRENT_DESCRIPTION} ($((END_TIME - START_TIME))s)"
 }
 
-# Essential features that make Incus work
+# Essential features that make HyperVE work
 run_standalone_core() {
     run_test test_certificate_edit "Certificate edit"
     run_test test_config_profiles "profiles and configuration"
@@ -226,11 +226,11 @@ run_standalone_core() {
     run_test test_image_prefer_cached "image prefer cached"
     run_test test_image_refresh "image refresh"
     run_test test_image_split "image split"
-    run_test test_incus_user "incus-user"
-    run_test test_init_auto "incus admin init auto"
-    run_test test_init_interactive "incus admin init interactive"
-    run_test test_init_preseed "incus admin init preseed"
-    run_test test_init_dump "incus admin init dump"
+    run_test test_hyperve_user "hyperve-user"
+    run_test test_init_auto "hyperve admin init auto"
+    run_test test_init_interactive "hyperve admin init interactive"
+    run_test test_init_preseed "hyperve admin init preseed"
+    run_test test_init_dump "hyperve admin init dump"
     run_test test_kernel_limits "kernel limits"
     run_test test_metrics "Metrics"
     run_test test_pki "PKI mode"
@@ -394,14 +394,14 @@ run_standalone_container() {
     run_test test_container_recover "container recover"
     run_test test_container_snapshot_config "container snapshot configuration"
     run_test test_container_syscall_interception "container syscall interception"
-    run_test test_dev_incus "/dev/incus"
+    run_test test_dev_hyperve "/dev/hyperve"
     run_test test_exec "exec"
     run_test test_exec_exit_code "exec exit code"
     run_test test_fdleak "fd leak"
     run_test test_filemanip "file manipulations"
     run_test test_idmap "id mapping"
     run_test test_interception "syscall interception"
-    run_test test_lxc_to_incus "LXC to Incus"
+    run_test test_lxc_to_hyperve "LXC to HyperVE"
     run_test test_port_forward "port forward"
     run_test test_property "container property"
 }

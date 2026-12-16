@@ -6,14 +6,14 @@ import (
 	"strconv"
 )
 
-// DevicesMap type is used to hold incus devices configurations. In contrast to
+// DevicesMap type is used to hold hyperve devices configurations. In contrast to
 // plain map[string]map[string]string it provides unmarshal methods for JSON and
 // YAML, which gracefully handle numbers and bools.
 //
 // swagger:model
 // swagger:type object
 //
-// Example: {"eth0": {"network": "incusbr0", "type": "nic"}}
+// Example: {"eth0": {"network": "hypervebr0", "type": "nic"}}
 type DevicesMap map[string]map[string]string
 
 // Backwards compatibility tests.

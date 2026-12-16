@@ -139,7 +139,7 @@ func TestClassifyUnknownCertificate(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			dir := t.TempDir()
-			t.Setenv("INCUS_DIR", dir)
+			t.Setenv("HYPERVE_DIR", dir)
 			if c.serverCA {
 				require.NoError(t, os.WriteFile(filepath.Join(dir, "server.ca"), []byte("ca"), 0o600))
 			}

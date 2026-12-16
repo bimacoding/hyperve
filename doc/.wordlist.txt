@@ -137,9 +137,9 @@ idmapped
 idmaps
 Incant
 incrementing
-Incus
-Incus'
-IncusOS
+HyperVE
+HyperVE'
+HyperVEOS
 InfiniBand
 InfluxDB
 init

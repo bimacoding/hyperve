@@ -13,7 +13,7 @@ import (
 	"strings"
 	"sync"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	internalInstance "github.com/lxc/incus/v7/internal/instance"
 	"github.com/lxc/incus/v7/internal/server/cluster"
 	"github.com/lxc/incus/v7/internal/server/cluster/request"
@@ -835,7 +835,7 @@ func (d *common) Update(config *api.NetworkACLPut, clientType request.ClientType
 			return err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			return client.UseProject(d.projectName).UpdateNetworkACL(d.info.Name, d.info.NetworkACLPut, "")
 		})
 		if err != nil {
@@ -927,7 +927,7 @@ func (d *common) GetLog(clientType request.ClientType) (string, error) {
 	logEntries := []string{}
 	scanner := bufio.NewScanner(logFile)
 	for scanner.Scan() {
-		logEntry := ovnParseLogEntry(scanner.Text(), fmt.Sprintf("incus_acl%d-", d.id))
+		logEntry := ovnParseLogEntry(scanner.Text(), fmt.Sprintf("hyperve_acl%d-", d.id))
 		if logEntry == "" {
 			continue
 		}
@@ -948,7 +948,7 @@ func (d *common) GetLog(clientType request.ClientType) (string, error) {
 		}
 
 		mu := sync.Mutex{}
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			// Get the entries.
 			entries, err := client.UseProject(d.projectName).GetNetworkACLLogfile(d.info.Name)
 			if err != nil {

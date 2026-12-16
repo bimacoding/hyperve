@@ -1,6 +1,6 @@
 # mini-oidc
 
-`mini-oidc` is an extremely basic OIDC provider which can be used with the `incus` command line.
+`mini-oidc` is an extremely basic OIDC provider which can be used with the `hyperve` command line.
 It doesn't use web authentication and instead just automatically approves any authentication request.
 
 Usage:
@@ -15,5 +15,5 @@ By default, it will authenticate everyone as `unknown`, but this can be overridd
 The `storage` sub-package is a based on https://github.com/zitadel/oidc/tree/main/example/server/storage.
 The following changes were made:
 
-- Added IncusDeviceClient
+- Added HyperVEDeviceClient
 - Added option to configure access token and refresh token expiry

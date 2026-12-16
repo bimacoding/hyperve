@@ -3,7 +3,7 @@
 (requirements-go)=
 ## Go
 
-Incus requires Go 1.26 or higher and is only tested with the Golang compiler.
+HyperVE requires Go 1.26 or higher and is only tested with the Golang compiler.
 
 We recommend having at least 2GiB of RAM to allow the build to complete.
 
@@ -11,7 +11,7 @@ We recommend having at least 2GiB of RAM to allow the build to complete.
 
 The minimum supported kernel version is 6.12.
 
-Incus requires a kernel with support for:
+HyperVE requires a kernel with support for:
 
 * Control Groups (`blkio`, `cpuset`, `devices`, `freezer`, `memory` and `pids`)
 * Namespaces (`cgroup`, `ipc`, `pid`, `mount`, `net`, `user` and `uts`)
@@ -29,17 +29,17 @@ As well as any other kernel feature required by the LXC version in use.
 
 ## LXC
 
-Incus requires LXC 6.0.0 or higher with the following build options:
+HyperVE requires LXC 6.0.0 or higher with the following build options:
 
-* `apparmor` (if using Incus' AppArmor support) (minimum version: 3.0.0)
+* `apparmor` (if using HyperVE' AppArmor support) (minimum version: 3.0.0)
 * `seccomp`
-* `selinux` (if using Incus' SELinux support)
+* `selinux` (if using HyperVE' SELinux support)
 
 LXCFS is strongly recommended to properly report resource consumption inside the container.
 
 ## OCI
 
-To run OCI containers, Incus currently relies on `skopeo` for registry interactions.
+To run OCI containers, HyperVE currently relies on `skopeo` for registry interactions.
 
 ## QEMU
 
@@ -54,7 +54,7 @@ Minimum versions for network related tooling:
 * `nftables`: 1.0.0
 * `dnsmasq`: 2.90
 
-When using Incus with OVN networks, the minimum versions of OVS and OVN are:
+When using HyperVE with OVN networks, the minimum versions of OVS and OVN are:
 
 * `openvswitch`: 3.3.0
 * `ovn`: 24.03.0
@@ -66,14 +66,14 @@ Minimum versions for storage drivers:
 * `zfs`: 2.1.0
 * `lvm`: 2.03.11
 * `linstor-drbd`: 9.0
-* `truenas-incus-ctl`: 0.7.7
+* `truenas-hyperve-ctl`: 0.7.7
 
 ## Additional libraries (and development headers)
 
-Incus uses `cowsql` for its database, to build and set it up, you can
+HyperVE uses `cowsql` for its database, to build and set it up, you can
 run `make deps`.
 
-Incus itself also uses a number of (usually packaged) C libraries:
+HyperVE itself also uses a number of (usually packaged) C libraries:
 
 * `libacl1`
 * `libcap2`

@@ -1,4 +1,4 @@
-# Contributing to Incus
+# Contributing to HyperVE
 
 ```{toctree}
 :maxdepth: 1

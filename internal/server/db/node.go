@@ -50,7 +50,7 @@ const ClusterRoleOVNChassis = ClusterRole("ovn-chassis")
 //
 // Note: the database role is currently stored directly in the raft
 // configuration which acts as single source of truth for it. This map should
-// only contain Incus-specific cluster roles.
+// only contain HyperVE-specific cluster roles.
 var ClusterRoles = map[int]ClusterRole{
 	1: ClusterRoleEventHub,
 	2: ClusterRoleOVNChassis,

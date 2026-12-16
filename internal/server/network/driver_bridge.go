@@ -18,7 +18,7 @@ import (
 
 	"github.com/mdlayher/netx/eui64"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/internal/server/apparmor"
 	"github.com/lxc/incus/v7/internal/server/cluster"
 	"github.com/lxc/incus/v7/internal/server/cluster/request"
@@ -534,7 +534,7 @@ func (n *bridge) Validate(config map[string]string, clientType request.ClientTyp
 		// ---
 		//  type: string
 		//  condition: -
-		//  default: `incus`
+		//  default: `hyperve`
 		//  shortdesc: Domain to advertise to DHCP clients and use for DNS resolution
 		"dns.domain": validate.IsAny,
 
@@ -553,7 +553,7 @@ func (n *bridge) Validate(config map[string]string, clientType request.ClientTyp
 		//  type: string
 		//  condition: -
 		//  default: `managed`
-		//  shortdesc: DNS registration mode: none for no DNS record, managed for Incus-generated static records or dynamic for client-generated records
+		//  shortdesc: DNS registration mode: none for no DNS record, managed for HyperVE-generated static records or dynamic for client-generated records
 		"dns.mode": validate.Optional(validate.IsOneOf("dynamic", "managed", "none")),
 
 		// gendoc:generate(entity=network_bridge, group=common, key=dns.search)
@@ -1140,15 +1140,15 @@ func (n *bridge) setup(oldConfig map[string]string) error {
 	// Create the bridge interface if doesn't exist.
 	if !n.isRunning() {
 		if n.config["bridge.driver"] == "openvswitch" {
-			// Handle IncusOS services.
-			if n.state.OS.IncusOS != nil {
-				ok, err := n.state.OS.IncusOS.IsServiceEnabled("ovn")
+			// Handle HyperVEOS services.
+			if n.state.OS.HyperVEOS != nil {
+				ok, err := n.state.OS.HyperVEOS.IsServiceEnabled("ovn")
 				if err != nil {
 					return err
 				}
 
 				if !ok {
-					return errors.New("IncusOS service \"ovn\" isn't currently enabled")
+					return errors.New("HyperVEOS service \"ovn\" isn't currently enabled")
 				}
 			}
 
@@ -1988,7 +1988,7 @@ func (n *bridge) setup(oldConfig map[string]string) error {
 		// Setup the dnsmasq domain.
 		dnsDomain := n.config["dns.domain"]
 		if dnsDomain == "" {
-			dnsDomain = "incus"
+			dnsDomain = "hyperve"
 		}
 
 		if n.config["dns.mode"] != "none" && dnsDomain != "none" {
@@ -2954,8 +2954,8 @@ func (n *bridge) ForwardCreate(forward api.NetworkForwardsPost, clientType reque
 	}
 
 	// Check if hairpin mode needs to be enabled on active NIC bridge ports.
-	// IncusOS doesn't load br_netfilter as it breaks routed proxy traffic, so skip the hairpin handling there.
-	if n.config["bridge.driver"] != "openvswitch" && n.state.OS.IncusOS == nil {
+	// HyperVEOS doesn't load br_netfilter as it breaks routed proxy traffic, so skip the hairpin handling there.
+	if n.config["bridge.driver"] != "openvswitch" && n.state.OS.HyperVEOS == nil {
 		brNetfilterEnabled := false
 		for _, ipVersion := range []uint{4, 6} {
 			if BridgeNetfilterEnabled(ipVersion) == nil {
@@ -3355,8 +3355,8 @@ func (n *bridge) forwardSetupFirewall() error {
 		fwForwards = append(fwForwards, n.forwardConvertToFirewallForwards(listenAddressNet.IP, net.ParseIP(forward.Config["target_address"]), portMaps)...)
 	}
 
-	// IncusOS doesn't load br_netfilter as it breaks routed proxy traffic, so skip the warning there.
-	if len(forwards) > 0 && n.state.OS.IncusOS == nil {
+	// HyperVEOS doesn't load br_netfilter as it breaks routed proxy traffic, so skip the warning there.
+	if len(forwards) > 0 && n.state.OS.HyperVEOS == nil {
 		// Check if br_netfilter is enabled to, and warn if not.
 		brNetfilterWarning := false
 		for ipVersion := range ipVersions {
@@ -3571,7 +3571,7 @@ func (n *bridge) Leases(projectName string, clientType request.ClientType) ([]ap
 			return nil, err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			memberLeases, err := client.GetNetworkLeases(n.name)
 			if err != nil {
 				return err

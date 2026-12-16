@@ -1,8 +1,8 @@
-// Package incus implements a client for the Incus API
+// Package hyperve implements a client for the HyperVE API
 //
 // # Overview
 //
-// This package lets you connect to Incus daemons or SimpleStream image
+// This package lets you connect to HyperVE daemons or SimpleStream image
 // servers over a Unix socket or HTTPs. You can then interact with those
 // remote servers, creating instances, images, moving them around, ...
 //
@@ -16,10 +16,10 @@
 //
 // # Example - instance creation
 //
-// This creates a container on a local Incus daemon and then starts it.
+// This creates a container on a local HyperVE daemon and then starts it.
 //
-//	// Connect to Incus over the Unix socket
-//	c, err := incus.ConnectIncusUnix("", nil)
+//	// Connect to HyperVE over the Unix socket
+//	c, err := hyperve.ConnectHyperVEUnix("", nil)
 //	if err != nil {
 //	  return err
 //	}
@@ -37,7 +37,7 @@
 //	  Type: "container"
 //	}
 //
-//	// Get Incus to create the instance (background operation)
+//	// Get HyperVE to create the instance (background operation)
 //	op, err := c.CreateInstance(req)
 //	if err != nil {
 //	  return err
@@ -49,7 +49,7 @@
 //	  return err
 //	}
 //
-//	// Get Incus to start the instance (background operation)
+//	// Get HyperVE to start the instance (background operation)
 //	reqState := api.InstanceStatePut{
 //	  Action: "start",
 //	  Timeout: -1,
@@ -70,8 +70,8 @@
 //
 // This executes an interactive bash terminal
 //
-//	// Connect to Incus over the Unix socket
-//	c, err := incus.ConnectIncusUnix("", nil)
+//	// Connect to HyperVE over the Unix socket
+//	c, err := hyperve.ConnectHyperVEUnix("", nil)
 //	if err != nil {
 //	  return err
 //	}
@@ -86,7 +86,7 @@
 //	}
 //
 //	// Setup the exec arguments (fds)
-//	args := incus.InstanceExecArgs{
+//	args := hyperve.InstanceExecArgs{
 //	  Stdin: os.Stdin,
 //	  Stdout: os.Stdout,
 //	  Stderr: os.Stderr,
@@ -117,16 +117,16 @@
 //
 // # Example - image copy
 //
-// This copies an image from a simplestreams server to a local Incus daemon
+// This copies an image from a simplestreams server to a local HyperVE daemon
 //
-//	// Connect to Incus over the Unix socket
-//	c, err := incus.ConnectIncusUnix("", nil)
+//	// Connect to HyperVE over the Unix socket
+//	c, err := hyperve.ConnectHyperVEUnix("", nil)
 //	if err != nil {
 //	  return err
 //	}
 //
 //	// Connect to the remote SimpleStreams server
-//	d, err = incus.ConnectSimpleStreams("https://images.linuxcontainers.org", nil)
+//	d, err = hyperve.ConnectSimpleStreams("https://images.linuxcontainers.org", nil)
 //	if err != nil {
 //	  return err
 //	}
@@ -143,7 +143,7 @@
 //	  return err
 //	}
 //
-//	// Ask Incus to copy the image from the remote server
+//	// Ask HyperVE to copy the image from the remote server
 //	op, err := d.CopyImage(*image, c, nil)
 //	if err != nil {
 //	  return err
@@ -154,4 +154,4 @@
 //	if err != nil {
 //	  return err
 //	}
-package incus
+package hyperve

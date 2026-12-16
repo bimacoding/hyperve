@@ -129,9 +129,9 @@ type Operation struct {
 // OperationCreate creates a new operation and returns it. If it cannot be
 // created, it returns an error.
 func OperationCreate(s *state.State, projectName string, opClass OperationClass, opType operationtype.Type, opResources map[string][]api.URL, opMetadata any, onRun func(*Operation) error, onCancel func(*Operation) error, onConnect func(*Operation, *http.Request, http.ResponseWriter) error, r *http.Request) (*Operation, error) {
-	// Don't allow new operations when Incus is shutting down.
+	// Don't allow new operations when HyperVE is shutting down.
 	if s != nil && errors.Is(s.ShutdownCtx.Err(), context.Canceled) {
-		return nil, errors.New("Incus is shutting down")
+		return nil, errors.New("HyperVE is shutting down")
 	}
 
 	// Main attributes

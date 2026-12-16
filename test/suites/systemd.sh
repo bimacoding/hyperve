@@ -1,5 +1,5 @@
 assert_systemd_credentials_entries() {
-    entries=$(incus exec foo -- ls -A1 /dev/.incus-systemd-credentials | wc -l)
+    entries=$(hyperve exec foo -- ls -A1 /dev/.hyperve-systemd-credentials | wc -l)
     if [ "$entries" != "$1" ]; then
         printf "Expected %s entries in systemd credentials directory; got %s\n" "$1" "$entries"
         false
@@ -7,7 +7,7 @@ assert_systemd_credentials_entries() {
 }
 
 assert_systemd_credentials_value() {
-    value=$(incus exec foo cat "/dev/.incus-systemd-credentials/$1")
+    value=$(hyperve exec foo cat "/dev/.hyperve-systemd-credentials/$1")
     if [ "$value" != "$2" ]; then
         printf "Expected %s for systemd credential %s; got %s\n" "$2" "$1" "$value"
         false
@@ -16,10 +16,10 @@ assert_systemd_credentials_value() {
 
 test_systemd() {
     ensure_import_testimage
-    ensure_has_localhost_remote "${INCUS_ADDR}"
+    ensure_has_localhost_remote "${HYPERVE_ADDR}"
 
-    incus launch testimage foo
-    stat=$(incus exec foo -- stat -c%a /dev/.incus-systemd-credentials)
+    hyperve launch testimage foo
+    stat=$(hyperve exec foo -- stat -c%a /dev/.hyperve-systemd-credentials)
     if [ "$stat" != "100" ]; then
         echo "Wrong permissions on systemd credentials directory"
         false
@@ -28,36 +28,36 @@ test_systemd() {
     assert_systemd_credentials_entries 0
 
     # Regular credential
-    incus config set foo systemd.credential.foo bar
+    hyperve config set foo systemd.credential.foo bar
     assert_systemd_credentials_entries 1
     assert_systemd_credentials_value foo bar
 
     # Base64 credential
-    incus config set foo systemd.credential-binary.xxx eXl5
+    hyperve config set foo systemd.credential-binary.xxx eXl5
     assert_systemd_credentials_entries 2
     assert_systemd_credentials_value foo bar
     assert_systemd_credentials_value xxx yyy
 
     # Mutually exclusive credential and credential-binary keys
-    ! incus config set foo systemd.credential-binary.foo=YmF6========= || false
-    incus config unset foo systemd.credential.foo
+    ! hyperve config set foo systemd.credential-binary.foo=YmF6========= || false
+    hyperve config unset foo systemd.credential.foo
 
     # Base64 credential with superfluous padding
-    incus config set foo systemd.credential-binary.foo=YmF6=========
+    hyperve config set foo systemd.credential-binary.foo=YmF6=========
     assert_systemd_credentials_entries 2
     assert_systemd_credentials_value foo baz
     assert_systemd_credentials_value xxx yyy
 
     # Consistency after reboot
-    incus restart foo --force
+    hyperve restart foo --force
     assert_systemd_credentials_entries 2
     assert_systemd_credentials_value foo baz
     assert_systemd_credentials_value xxx yyy
 
     # Credential deletion
-    incus config unset foo systemd.credential-binary.foo
+    hyperve config unset foo systemd.credential-binary.foo
     assert_systemd_credentials_entries 1
     assert_systemd_credentials_value xxx yyy
 
-    incus rm -f foo
+    hyperve rm -f foo
 }

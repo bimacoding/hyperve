@@ -564,7 +564,7 @@ func (d *lxc) findIdmap() (*idmap.Set, int64, error) {
 		return idMapSize, nil
 	}
 
-	rawMaps, err := idmap.NewSetFromIncusIDMap(d.expandedConfig["raw.idmap"])
+	rawMaps, err := idmap.NewSetFromHyperVEIDMap(d.expandedConfig["raw.idmap"])
 	if err != nil {
 		return nil, 0, err
 	}
@@ -941,7 +941,7 @@ func (d *lxc) initLXC(config bool) (*liblxc.Container, error) {
 	}
 
 	// For lxcfs
-	templateConfDir := os.Getenv("INCUS_LXC_TEMPLATE_CONFIG")
+	templateConfDir := os.Getenv("HYPERVE_LXC_TEMPLATE_CONFIG")
 	if templateConfDir == "" {
 		templateConfDir = "/usr/share/lxc/config"
 	}
@@ -1054,9 +1054,9 @@ func (d *lxc) initLXC(config bool) (*liblxc.Container, error) {
 		return nil, err
 	}
 
-	// Setup devIncus
+	// Setup devHyperVE
 	if util.IsTrueOrEmpty(d.expandedConfig["security.guestapi"]) {
-		err = lxcSetConfigItem(cc, "lxc.mount.entry", fmt.Sprintf("%s dev/incus none bind,create=dir 0 0", internalUtil.VarPath("guestapi")))
+		err = lxcSetConfigItem(cc, "lxc.mount.entry", fmt.Sprintf("%s dev/hyperve none bind,create=dir 0 0", internalUtil.VarPath("guestapi")))
 		if err != nil {
 			return nil, err
 		}
@@ -1147,7 +1147,7 @@ func (d *lxc) initLXC(config bool) (*liblxc.Container, error) {
 	// Setup environment
 	for k, v := range d.expandedConfig {
 		// gendoc:generate(entity=instance, group=miscellaneous, key=environment.*)
-		// The specified key/value environment variables are exported to the instance and set for `incus exec`.
+		// The specified key/value environment variables are exported to the instance and set for `hyperve exec`.
 
 		// ---
 		//  type: string
@@ -1163,7 +1163,7 @@ func (d *lxc) initLXC(config bool) (*liblxc.Container, error) {
 		}
 	}
 
-	err = lxcSetConfigItem(cc, "lxc.environment.runtime", "CREDENTIALS_DIRECTORY=/dev/.incus-systemd-credentials")
+	err = lxcSetConfigItem(cc, "lxc.environment.runtime", "CREDENTIALS_DIRECTORY=/dev/.hyperve-systemd-credentials")
 	if err != nil {
 		return nil, err
 	}
@@ -1178,14 +1178,14 @@ func (d *lxc) initLXC(config bool) (*liblxc.Container, error) {
 		return nil, err
 	}
 
-	err = lxcSetConfigItem(cc, "lxc.mount.entry", fmt.Sprintf("%s dev/.incus-systemd-credentials none bind,ro,create=dir 0 0", filepath.Join(d.Path(), "credentials")))
+	err = lxcSetConfigItem(cc, "lxc.mount.entry", fmt.Sprintf("%s dev/.hyperve-systemd-credentials none bind,ro,create=dir 0 0", filepath.Join(d.Path(), "credentials")))
 	if err != nil {
 		return nil, err
 	}
 
 	// Setup NVIDIA runtime
 	if util.IsTrue(d.expandedConfig["nvidia.runtime"]) {
-		hookDir := os.Getenv("INCUS_LXC_HOOK")
+		hookDir := os.Getenv("HYPERVE_LXC_HOOK")
 		if hookDir == "" {
 			hookDir = "/usr/share/lxc/hooks"
 		}
@@ -1426,7 +1426,7 @@ func (d *lxc) initLXC(config bool) (*liblxc.Container, error) {
 	}
 
 	// Setup shmounts
-	err = lxcSetConfigItem(cc, "lxc.mount.auto", fmt.Sprintf("shmounts:%s:/dev/.incus-mounts", d.ShmountsPath()))
+	err = lxcSetConfigItem(cc, "lxc.mount.auto", fmt.Sprintf("shmounts:%s:/dev/.hyperve-mounts", d.ShmountsPath()))
 	if err != nil {
 		return nil, err
 	}
@@ -1500,13 +1500,13 @@ func (d *lxc) IdmappedStorage(fspath string, fstype string) idmap.StorageType {
 	return mode
 }
 
-func (d *lxc) devIncusEventSend(eventType string, eventMessage map[string]any) error {
+func (d *lxc) devHyperVEEventSend(eventType string, eventMessage map[string]any) error {
 	event := jmap.Map{}
 	event["type"] = eventType
 	event["timestamp"] = time.Now()
 	event["metadata"] = eventMessage
 
-	return d.state.DevIncusEvents.Send(d.ID(), eventType, eventMessage)
+	return d.state.DevHyperVEEvents.Send(d.ID(), eventType, eventMessage)
 }
 
 // RegisterDevices calls the Register() function on all of the instance's devices.
@@ -2958,7 +2958,7 @@ ff02::2 ip6-allrouters
 		}
 
 		// Over-mount the system LXCFS (if found).
-		for _, entry := range []string{"/var/lib/lxcfs", "/var/lib/incus-lxcfs"} {
+		for _, entry := range []string{"/var/lib/lxcfs", "/var/lib/hyperve-lxcfs"} {
 			if !util.PathExists(entry) {
 				continue
 			}
@@ -3243,7 +3243,7 @@ func (d *lxc) start(stateful bool, op *operationlock.InstanceOperation) error {
 		"PATH":      os.Getenv("PATH"),
 	}
 
-	for _, keepEnv := range []string{"LD_LIBRARY_PATH", "INCUS_DIR", "INCUS_SOCKET"} {
+	for _, keepEnv := range []string{"LD_LIBRARY_PATH", "HYPERVE_DIR", "HYPERVE_SOCKET"} {
 		if os.Getenv(keepEnv) != "" {
 			envDict[keepEnv] = os.Getenv(keepEnv)
 		}
@@ -3775,7 +3775,7 @@ func (d *lxc) stopDHCPClient() {
 
 	// Guard against PID reuse and a planted PID file, the helper names the instance's network path.
 	cmdline, err := os.ReadFile(fmt.Sprintf("/proc/%d/cmdline", dhcpPID))
-	if err != nil || !strings.Contains(string(cmdline), networkPath) || (!strings.HasPrefix(string(cmdline), "[incus dhcp]") && !strings.Contains(string(cmdline), "forknet\x00dhcp")) {
+	if err != nil || !strings.Contains(string(cmdline), networkPath) || (!strings.HasPrefix(string(cmdline), "[hyperve dhcp]") && !strings.Contains(string(cmdline), "forknet\x00dhcp")) {
 		return
 	}
 
@@ -5514,7 +5514,7 @@ func (d *lxc) Update(args db.InstanceArgs, userRequested bool) error {
 				}
 			} else if key == "security.guestapi" {
 				if util.IsTrueOrEmpty(value) {
-					err = d.insertMount(internalUtil.VarPath("guestapi"), "/dev/incus", "none", unix.MS_BIND, idmap.StorageTypeNone)
+					err = d.insertMount(internalUtil.VarPath("guestapi"), "/dev/hyperve", "none", unix.MS_BIND, idmap.StorageTypeNone)
 					if err != nil {
 						return err
 					}
@@ -5528,14 +5528,14 @@ func (d *lxc) Update(args db.InstanceArgs, userRequested bool) error {
 
 						defer logger.WarnOnError(files.Close, "Failed to close SFTP connection")
 
-						_, err = files.Lstat("/dev/incus")
+						_, err = files.Lstat("/dev/hyperve")
 						if err == nil {
-							err = d.removeMount("/dev/incus")
+							err = d.removeMount("/dev/hyperve")
 							if err != nil {
 								return err
 							}
 
-							err = files.Remove("/dev/incus")
+							err = files.Remove("/dev/hyperve")
 							if err != nil {
 								return err
 							}
@@ -5886,7 +5886,7 @@ func (d *lxc) Update(args db.InstanceArgs, userRequested bool) error {
 		return fmt.Errorf("Failed to write backup file: %w", err)
 	}
 
-	// Send devIncus notifications
+	// Send devHyperVE notifications
 	if isRunning {
 		// Config changes (only for user.* keys
 		for _, key := range changedConfig {
@@ -5900,7 +5900,7 @@ func (d *lxc) Update(args db.InstanceArgs, userRequested bool) error {
 				"value":     d.expandedConfig[key],
 			}
 
-			err = d.devIncusEventSend("config", msg)
+			err = d.devHyperVEEventSend("config", msg)
 			if err != nil {
 				return err
 			}
@@ -5914,7 +5914,7 @@ func (d *lxc) Update(args db.InstanceArgs, userRequested bool) error {
 				"config": m,
 			}
 
-			err = d.devIncusEventSend("device", msg)
+			err = d.devHyperVEEventSend("device", msg)
 			if err != nil {
 				return err
 			}
@@ -5927,7 +5927,7 @@ func (d *lxc) Update(args db.InstanceArgs, userRequested bool) error {
 				"config": m,
 			}
 
-			err = d.devIncusEventSend("device", msg)
+			err = d.devHyperVEEventSend("device", msg)
 			if err != nil {
 				return err
 			}
@@ -5940,7 +5940,7 @@ func (d *lxc) Update(args db.InstanceArgs, userRequested bool) error {
 				"config": m,
 			}
 
-			err = d.devIncusEventSend("device", msg)
+			err = d.devHyperVEEventSend("device", msg)
 			if err != nil {
 				return err
 			}
@@ -6118,7 +6118,7 @@ func (d *lxc) Export(metaWriter io.Writer, rootfsWriter io.Writer, properties ma
 	}
 
 	// Write the new metadata.yaml.
-	tempDir, err := os.MkdirTemp("", "incus_metadata_")
+	tempDir, err := os.MkdirTemp("", "hyperve_metadata_")
 	if err != nil {
 		_ = metaTarWriter.Close()
 		if rootfsTarWriter != nil {
@@ -6664,7 +6664,7 @@ func (d *lxc) MigrateSend(args instance.MigrateSendArgs) error {
 				return fmt.Errorf("Formats other than criu rsync not understood (%q)", respHeader.Criu)
 			}
 
-			checkpointDir, err := os.MkdirTemp("", "incus_checkpoint_")
+			checkpointDir, err := os.MkdirTemp("", "hyperve_checkpoint_")
 			if err != nil {
 				return err
 			}
@@ -7479,7 +7479,7 @@ func (d *lxc) MigrateReceive(args instance.MigrateReceiveArgs) error {
 				close(stateTransferDone)
 			}()
 
-			imagesDir, err := os.MkdirTemp("", "incus_restore_")
+			imagesDir, err := os.MkdirTemp("", "hyperve_restore_")
 			if err != nil {
 				return err
 			}
@@ -9056,12 +9056,12 @@ func (d *lxc) insertMountGo(source, target, fstype string, flags int, mntnsPID i
 	var tmpMount string
 	var err error
 	if internalUtil.IsDir(source) {
-		tmpMount, err = os.MkdirTemp(d.ShmountsPath(), "incus_mount_")
+		tmpMount, err = os.MkdirTemp(d.ShmountsPath(), "hyperve_mount_")
 		if err != nil {
 			return fmt.Errorf("Failed to create shmounts path: %s", err)
 		}
 	} else {
-		f, err := os.CreateTemp(d.ShmountsPath(), "incus_mount_")
+		f, err := os.CreateTemp(d.ShmountsPath(), "hyperve_mount_")
 		if err != nil {
 			return fmt.Errorf("Failed to create shmounts path: %s", err)
 		}
@@ -9097,7 +9097,7 @@ func (d *lxc) insertMountGo(source, target, fstype string, flags int, mntnsPID i
 		unix.MS_NODIRATIME))
 
 	// Move the mount inside the container
-	mntsrc := filepath.Join("/dev/.incus-mounts", filepath.Base(tmpMount))
+	mntsrc := filepath.Join("/dev/.hyperve-mounts", filepath.Base(tmpMount))
 	pidStr := fmt.Sprintf("%d", pid)
 
 	pidFdNr, pidFd, err := seccomp.MakePidFd(pid)
@@ -10091,7 +10091,7 @@ func (d *lxc) loadRawLXCConfig(cc *liblxc.Container) error {
 	}
 
 	// Write to temp config file.
-	f, err := os.CreateTemp("", "incus_config_")
+	f, err := os.CreateTemp("", "hyperve_config_")
 	if err != nil {
 		return err
 	}

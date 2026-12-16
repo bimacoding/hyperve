@@ -14,7 +14,7 @@ func ValidName(name string) error {
 		return err
 	}
 
-	// Don't allow ACL names to start with special port selector characters to allow Incus to define special port
+	// Don't allow ACL names to start with special port selector characters to allow HyperVE to define special port
 	// selectors without risking conflict with user defined ACL names.
 	if util.StringHasPrefix(name, "@", "%", "#") {
 		return fmt.Errorf("Name cannot start with reserved character %q", name[0])

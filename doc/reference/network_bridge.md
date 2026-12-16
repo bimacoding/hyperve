@@ -1,18 +1,18 @@
 (network-bridge)=
 # Bridge network
 
-As one of the possible network configuration types under Incus, Incus supports creating and managing network bridges.
+As one of the possible network configuration types under HyperVE, HyperVE supports creating and managing network bridges.
 <!-- Include start bridge intro -->
 A network bridge creates a virtual L2 Ethernet switch that instance NICs can connect to, making it possible for them to communicate with each other and the host.
-Incus bridges can leverage underlying native Linux bridges and Open vSwitch.
+HyperVE bridges can leverage underlying native Linux bridges and Open vSwitch.
 <!-- Include end bridge intro -->
 
 The `bridge` network type allows to create an L2 bridge that connects the instances that use it together into a single network L2 segment.
-Bridges created by Incus are managed, which means that in addition to creating the bridge interface itself, Incus also sets up a local `dnsmasq` process to provide DHCP, IPv6 route announcements and DNS services to the network.
+Bridges created by HyperVE are managed, which means that in addition to creating the bridge interface itself, HyperVE also sets up a local `dnsmasq` process to provide DHCP, IPv6 route announcements and DNS services to the network.
 By default, it also performs NAT for the bridge.
 Note that when NAT is enabled (`ipv4.nat`/`ipv6.nat`), traffic between managed bridge networks on the same server isn't NATed as it's routed directly between the bridges, preserving the original source address.
 
-See {ref}`network-bridge-firewall` for instructions on how to configure your firewall to work with Incus bridge networks.
+See {ref}`network-bridge-firewall` for instructions on how to configure your firewall to work with HyperVE bridge networks.
 
 <!-- Include start MAC identifier note -->
 

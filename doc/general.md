@@ -1,13 +1,13 @@
 # General
 
-See the following sections for information on how to get started with Incus:
+See the following sections for information on how to get started with HyperVE:
 
 ```{toctree}
 :maxdepth: 1
 
 Containers and VMs </explanation/containers_and_vms>
-Install Incus </installing>
-Initialize Incus </howto/initialize>
+Install HyperVE </installing>
+Initialize HyperVE </howto/initialize>
 Get support </support>
 Frequently asked </faq>
 ```

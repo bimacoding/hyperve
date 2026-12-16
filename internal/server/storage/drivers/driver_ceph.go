@@ -38,15 +38,15 @@ func (d *ceph) load() error {
 		return nil
 	}
 
-	// Handle IncusOS services.
-	if d.state.OS.IncusOS != nil {
-		ok, err := d.state.OS.IncusOS.IsServiceEnabled("ceph")
+	// Handle HyperVEOS services.
+	if d.state.OS.HyperVEOS != nil {
+		ok, err := d.state.OS.HyperVEOS.IsServiceEnabled("ceph")
 		if err != nil {
 			return err
 		}
 
 		if !ok {
-			return errors.New("IncusOS service \"ceph\" isn't currently enabled")
+			return errors.New("HyperVEOS service \"ceph\" isn't currently enabled")
 		}
 	}
 
@@ -107,7 +107,7 @@ func (d *ceph) Info() Info {
 
 // getPlaceholderVolume returns the volume used to indicate if the pool is in use.
 func (d *ceph) getPlaceholderVolume() Volume {
-	return NewVolume(d, d.name, VolumeType("incus"), ContentTypeFS, d.config["ceph.osd.pool_name"], nil, nil)
+	return NewVolume(d, d.name, VolumeType("hyperve"), ContentTypeFS, d.config["ceph.osd.pool_name"], nil, nil)
 }
 
 // FillConfig populates the storage pool's configuration file with the default values.
@@ -212,7 +212,7 @@ func (d *ceph) Create() error {
 			// ceph.osd.force_reuse is deprecated and should not be used. OSD pools are a logical
 			// construct there is no good reason not to create one for dedicated use by the daemon.
 			if util.IsFalseOrEmpty(d.config["ceph.osd.force_reuse"]) {
-				return fmt.Errorf("Pool '%s' in cluster '%s' seems to be in use by another Incus instance. Use 'ceph.osd.force_reuse=true' to force", d.config["ceph.osd.pool_name"], d.config["ceph.cluster_name"])
+				return fmt.Errorf("Pool '%s' in cluster '%s' seems to be in use by another HyperVE instance. Use 'ceph.osd.force_reuse=true' to force", d.config["ceph.osd.pool_name"], d.config["ceph.cluster_name"])
 			}
 
 			d.config["volatile.pool.pristine"] = "false"
@@ -278,7 +278,7 @@ func (d *ceph) Delete(op *operations.Operation) error {
 		if poolExists {
 			// Confirm that the pool only contains our placeholder marker before destroying it.
 			// This protects against accidentally wiping a pool that is being shared with
-			// (or has since been reused by) another Incus instance.
+			// (or has since been reused by) another HyperVE instance.
 			images, err := d.rbdListPoolVolumes()
 			if err != nil {
 				return fmt.Errorf("Failed listing images in ceph %q osd pool while attempting to delete it: %w", d.config["ceph.osd.pool_name"], err)

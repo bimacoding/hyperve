@@ -16,8 +16,8 @@ import (
 
 func getConfigDir() (string, error) {
 	// Honor an explicit override.
-	if os.Getenv("INCUS_CONF") != "" {
-		return os.Getenv("INCUS_CONF"), nil
+	if os.Getenv("HYPERVE_CONF") != "" {
+		return os.Getenv("HYPERVE_CONF"), nil
 	}
 
 	// Use the platform-specific user configuration directory.
@@ -37,14 +37,14 @@ func getConfigDir() (string, error) {
 		baseDir = filepath.Join(usr.HomeDir, ".config")
 	}
 
-	return filepath.Join(baseDir, "incus"), nil
+	return filepath.Join(baseDir, "hyperve"), nil
 }
 
-// migrateConfigDir moves the configuration from the legacy ~/.config/incus
+// migrateConfigDir moves the configuration from the legacy ~/.config/hyperve
 // location to the platform-specific directory on first use.
 func migrateConfigDir(configDir string) {
 	// Nothing to migrate if the target already exists or an override is set.
-	if util.PathExists(configDir) || os.Getenv("INCUS_CONF") != "" {
+	if util.PathExists(configDir) || os.Getenv("HYPERVE_CONF") != "" {
 		return
 	}
 
@@ -53,7 +53,7 @@ func migrateConfigDir(configDir string) {
 		return
 	}
 
-	legacyDir := filepath.Join(home, ".config", "incus")
+	legacyDir := filepath.Join(home, ".config", "hyperve")
 	if legacyDir == configDir || !util.PathExists(legacyDir) {
 		return
 	}
@@ -166,7 +166,7 @@ func LoadConfig(path string) (*Config, error) {
 	// Fill in defaults.
 	for k, r := range c.Remotes {
 		if r.Protocol == "" {
-			r.Protocol = "incus"
+			r.Protocol = "hyperve"
 			c.Remotes[k] = r
 		}
 	}
@@ -180,7 +180,7 @@ func LoadConfig(path string) (*Config, error) {
 
 	// If the environment specifies a remote this takes priority over what
 	// is defined in the configuration
-	envDefaultRemote := os.Getenv("INCUS_REMOTE")
+	envDefaultRemote := os.Getenv("HYPERVE_REMOTE")
 	if len(envDefaultRemote) > 0 {
 		c.DefaultRemote = envDefaultRemote
 	}
@@ -205,7 +205,7 @@ func (c *Config) SaveConfig(path string) error {
 	}
 
 	// Don't persist a default remote that came from the environment.
-	envDefaultRemote := os.Getenv("INCUS_REMOTE")
+	envDefaultRemote := os.Getenv("HYPERVE_REMOTE")
 	if envDefaultRemote != "" && conf.DefaultRemote == envDefaultRemote && c.fileDefaultRemote != "" {
 		_, ok := c.Remotes[c.fileDefaultRemote]
 		if ok {

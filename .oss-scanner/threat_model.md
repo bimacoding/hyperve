@@ -1,26 +1,26 @@
-# Incus threat model
+# HyperVE threat model
 
-Anthropic's OSS Scanner reads this file before it scans Incus. The project's own
+Anthropic's OSS Scanner reads this file before it scans HyperVE. The project's own
 security documentation lives in `doc/explanation/security.md` and `SECURITY.md`.
 
-## What Incus does and where untrusted input enters
+## What HyperVE does and where untrusted input enters
 
-Incus is a system container and virtual machine manager. The `incusd` daemon runs as
+HyperVE is a system container and virtual machine manager. The `hyperved` daemon runs as
 root on the host, exposes a REST API over a local Unix socket and optionally over
 HTTPS, and drives LXC containers and QEMU virtual machines. Clusters of hosts share
-a distributed database (cowsql). The `incus` command line tool is a client of that
-API, and `incus-agent` runs inside virtual machines to serve exec, file transfer and
+a distributed database (cowsql). The `hyperve` command line tool is a client of that
+API, and `hyperve-agent` runs inside virtual machines to serve exec, file transfer and
 metrics requests from the host.
 
 Attacker-controlled:
 
 - **Everything inside an unprivileged container or a virtual machine, including root.**
-  Guest data reaches the host through the `/dev/incus` guest API
-  (`cmd/incusd/dev_incus.go`, served over a Unix socket in containers and vsock in VMs),
-  the agent protocol between `incusd` and `incus-agent` (`cmd/incus-agent`, the QEMU
+  Guest data reaches the host through the `/dev/hyperve` guest API
+  (`cmd/hyperved/dev_hyperve.go`, served over a Unix socket in containers and vsock in VMs),
+  the agent protocol between `hyperved` and `hyperve-agent` (`cmd/hyperve-agent`, the QEMU
   driver in `internal/server/instance/drivers`), exec and console sessions, file push
   and pull (SFTP), DHCP and DNS traffic to `dnsmasq` on managed bridges, and the
-  network traffic that Incus filters with `nftables`, OVS or OVN.
+  network traffic that HyperVE filters with `nftables`, OVS or OVN.
 - **Clients holding a restricted TLS certificate or an OIDC identity.** The API lets
   such clients manage instances inside the projects they are confined to. Project
   restrictions (`restricted.*` keys in `internal/server/project`) are the boundary that
@@ -28,28 +28,28 @@ Attacker-controlled:
   may attach, `security.*` instance keys they may change, networks they may use, and
   so on. Authorization is in `internal/server/auth` (TLS, OpenFGA and scriptlets).
 - **Images, backups and migration streams.** Image servers (`images:`, OCI registries),
-  backup tarballs imported through the API and migration data from another Incus server
+  backup tarballs imported through the API and migration data from another HyperVE server
   are untrusted archives. Unpacking happens in `shared/archive` and
-  `internal/server/instance`, `internal/server/storage` and `cmd/incusd/backup*.go`.
+  `internal/server/instance`, `internal/server/storage` and `cmd/hyperved/backup*.go`.
 - **Peers on the network.** Routed and bridged NICs, `dnsmasq`, the built-in DNS
   server, BGP sessions, OVN and the HTTPS API itself all face the network.
 
-Trusted: the host root user and members of the `incus-admin` group (anyone who can
+Trusted: the host root user and members of the `hyperve-admin` group (anyone who can
 reach the local Unix socket has full control, by design), the other members of a
 cluster and anyone holding a cluster join token, the storage backends (ZFS, Btrfs,
 LVM, Ceph, LINSTOR), the kernel, QEMU and liblxc, and server configuration set by an
 administrator. That configuration includes project configuration, the host's user
-database (who is in the `incus` group and what their home directory is), the image
+database (who is in the `hyperve` group and what their home directory is), the image
 servers a project is allowed to use, and the networks an administrator chose to peer.
 
 ## Components that matter most / least
 
 Most:
 
-- The API server in `cmd/incusd` and the authorization and project confinement code it
+- The API server in `cmd/hyperved` and the authorization and project confinement code it
   calls. A restricted client must not escape its project, read another project's data,
   attach a host path or device that `restricted.*` forbids, or reach host root.
-- Code that consumes guest input: `cmd/incusd/dev_incus.go`, the agent client in the QEMU
+- Code that consumes guest input: `cmd/hyperved/dev_hyperve.go`, the agent client in the QEMU
   driver, the SFTP and file transfer paths, `internal/server/device` (device hotplug and
   guest-facing proxy devices) and the instance drivers.
 - Archive and image handling: `shared/archive`, image import and unpacking, backup import
@@ -60,28 +60,28 @@ Most:
   spoof or bypass a configured ACL.
 - UID/GID shifting and idmap handling (`shared/idmap`), which keep unprivileged
   containers unprivileged.
-- `cmd/incus-user`, a daemon that gives members of the `incus` group their own restricted
+- `cmd/hyperve-user`, a daemon that gives members of the `hyperve` group their own restricted
   project. It must not let such users reach anything beyond that project.
 
-Least: `doc/`, `test/`, `cmd/generate-*`, `cmd/lxc-to-incus`, `grafana/`, the
-documentation tooling and the `incus` CLI itself, which runs with the privileges of the
+Least: `doc/`, `test/`, `cmd/generate-*`, `cmd/lxc-to-hyperve`, `grafana/`, the
+documentation tooling and the `hyperve` CLI itself, which runs with the privileges of the
 user invoking it.
 
 ## How to exercise it
 
-- `/src` is the checkout, built with `make`. The binaries (`incusd`, `incus`,
-  `incus-agent`, `incus-migrate`, ...) are installed in `/go/bin`, which is on `PATH`.
+- `/src` is the checkout, built with `make`. The binaries (`hyperved`, `hyperve`,
+  `hyperve-agent`, `hyperve-migrate`, ...) are installed in `/go/bin`, which is on `PATH`.
   Go's module and build caches are warm, so `go build ./...` and `go test ./...` work
   offline.
 - `go test ./...` is the baseline. The image build runs it and logs failures without
   aborting, so check that output rather than assuming the suite passed. The
-  `cmd/lxc-to-incus` tests create a real LXC container and fail where that is not
+  `cmd/lxc-to-hyperve` tests create a real LXC container and fail where that is not
   possible, and `internal/server/sys` checks for `CAP_MAC_ADMIN`, which the image build
   lacks but the scanner's privileged container has. Those are environment limitations,
   not findings.
-- `incusd` can be started for API-level reproducers with
-  `INCUS_DIR=/tmp/incus incusd --group root` and queried with `incus` (the `local:`
-  remote talks to `$INCUS_DIR/unix.socket`). Use the `dir` storage driver. The container
+- `hyperved` can be started for API-level reproducers with
+  `HYPERVE_DIR=/tmp/hyperve hyperved --group root` and queried with `hyperve` (the `local:`
+  remote talks to `$HYPERVE_DIR/unix.socket`). Use the `dir` storage driver. The container
   has no KVM and no permission to create user namespaces or cgroups, so do not expect
   instances to start; reproducers that need a running instance should say so.
 - The shell test suite in `test/` needs a full host with root, kernel features and
@@ -95,11 +95,11 @@ Severity follows the attacker's starting position:
   unauthenticated access to the remote API; a restricted client gaining host root or
   full control of other projects.
 - **High**: a restricted client bypassing a `restricted.*` project limit or an
-  authorization check; guest-triggered code execution in `incusd` or `incus-agent`
+  authorization check; guest-triggered code execution in `hyperved` or `hyperve-agent`
   running as root; path traversal or symlink attacks through file transfer, image, backup
   or migration handling that write or read outside the intended location; TLS or OIDC
   authentication bypass.
-- **Medium**: a guest or a restricted client crashing or hanging `incusd`, exhausting
+- **Medium**: a guest or a restricted client crashing or hanging `hyperved`, exhausting
   host resources beyond the instance's limits, or reading metadata that belongs to
   another project; network filtering or ACL bypass that only affects the instance's own
   segment.
@@ -115,23 +115,23 @@ a finding.
 
 Not vulnerabilities:
 
-- Anything available to host root, `incus-admin` members or anyone else with access to
+- Anything available to host root, `hyperve-admin` members or anyone else with access to
   the local Unix socket. They already have full control.
-- Escapes from privileged containers (`security.privileged=true`). Incus does not
+- Escapes from privileged containers (`security.privileged=true`). HyperVE does not
   consider privileged containers root safe; see `SECURITY.md`.
 - Consequences of an administrator disabling a security feature, such as
   `security.nesting`, `security.syscalls.intercept.*`, `raw.lxc`, `raw.qemu` or
   disk devices with `shift=true` or host paths, unless a restricted project is supposed
   to prevent that setting and does not.
-- Bugs in the kernel, QEMU, liblxc, OVN or other dependencies without an Incus-specific
-  path. Report dependency-caused findings separately and explain how Incus reaches them.
+- Bugs in the kernel, QEMU, liblxc, OVN or other dependencies without an HyperVE-specific
+  path. Report dependency-caused findings separately and explain how HyperVE reaches them.
 
 ## Intended behavior that is not a vulnerability
 
 These have all been reported before and were closed as working as designed. Don't report
 them again, and don't report variations that rest on the same assumption.
 
-- **`restricted.devices.<type>` gates the Incus device type and nothing else.**
+- **`restricted.devices.<type>` gates the HyperVE device type and nothing else.**
   `restricted.devices.usb=block` forbids devices of `type=usb`; it makes no promise about
   USB hardware. Reaching the same hardware through another device type that the project
   allows (a `/dev/bus/usb` node through `unix-hotplug` or `unix-char`, a USB controller
@@ -141,7 +141,7 @@ them again, and don't report variations that rest on the same assumption.
   `restricted.devices.disk=allow` without `restricted.devices.disk.paths`,
   `restricted.devices.unix-char`, `unix-block` and `unix-hotplug`,
   `restricted.devices.proxy=allow` (a proxy device can connect to any address or Unix
-  socket the host can reach, including the Incus socket), `restricted.devices.nic=allow`,
+  socket the host can reach, including the HyperVE socket), `restricted.devices.nic=allow`,
   `restricted.containers.privilege=allow`, `restricted.containers.lowlevel=allow` and
   `restricted.virtual-machines.lowlevel=allow`. Only report what a project can do with
   the key at its default or at a value documented as safe (`block`, `managed`,
@@ -165,15 +165,15 @@ them again, and don't report variations that rest on the same assumption.
   limits which servers a project may name, not where those servers send the client.
   A server able to redirect a download could serve a bad image directly.
 - **Users inside an instance can interfere with file operations on paths they own.**
-  `incus file push`, `pull` and `mount`, templates and other operator-triggered file
+  `hyperve file push`, `pull` and `mount`, templates and other operator-triggered file
   operations run as root inside the instance. An unprivileged user in the guest racing
   them on a path that user controls can gain privileges or damage files inside that
   instance, or inside a custom volume shared between instances. That is only a
   vulnerability when it reaches the host or data the instance has no access to.
-- **`incus-user` trusts the host's account database.** Group membership, UIDs and
+- **`hyperve-user` trusts the host's account database.** Group membership, UIDs and
   home directories come from the administrator. An account with an unusual home
   directory (`/`, empty, someone else's) is an administrator's choice.
-- **The `incus` command line tool trusts its own user.** Arguments, remote names,
+- **The `hyperve` command line tool trusts its own user.** Arguments, remote names,
   aliases, local configuration files and environment variables come from the person
   running it. What a remote server sends back to the client is untrusted; what the
   user types is not.

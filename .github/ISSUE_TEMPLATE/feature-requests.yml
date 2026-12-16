@@ -20,6 +20,6 @@ body:
 - type: textarea
   attributes:
     label: What do you think would need to be added
-    description: A concise description of what you think should be added to Incus.
+    description: A concise description of what you think should be added to HyperVE.
   validations:
     required: false

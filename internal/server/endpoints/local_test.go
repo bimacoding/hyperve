@@ -87,12 +87,12 @@ func TestEndpoints_LocalAlreadyRunning(t *testing.T) {
 	defer cleanup2()
 
 	err := endpoints2.Up(config2)
-	assert.EqualError(t, err, "Local endpoint: Incus is already running")
+	assert.EqualError(t, err, "Local endpoint: HyperVE is already running")
 }
 
 // Create a UnixListener using a random and unique file name.
 func newUnixListener(t *testing.T) *net.UnixListener {
-	file, err := os.CreateTemp("", "incus-endpoints-test")
+	file, err := os.CreateTemp("", "hyperve-endpoints-test")
 	require.NoError(t, err)
 
 	path := file.Name()

@@ -25,12 +25,12 @@ import (
 	"github.com/lxc/incus/v7/shared/util"
 )
 
-// Return a new unstarted Endpoints instance, a Config with stub rest/devIncus
+// Return a new unstarted Endpoints instance, a Config with stub rest/devHyperVE
 // servers, and a cleanup function that can be used to clear all state
 // associated with the endpoints (e.g. the temporary var dir and any
 // goroutine that was spawned by the tomb).
 func newEndpoints(t *testing.T) (*endpoints.Endpoints, *endpoints.Config, func()) {
-	dir, err := os.MkdirTemp("", "incus-endpoints-test-")
+	dir, err := os.MkdirTemp("", "hyperve-endpoints-test-")
 	require.NoError(t, err)
 	require.NoError(t, os.Mkdir(filepath.Join(dir, "guestapi"), 0o755))
 
@@ -38,7 +38,7 @@ func newEndpoints(t *testing.T) (*endpoints.Endpoints, *endpoints.Config, func()
 		Dir:            dir,
 		UnixSocket:     filepath.Join(dir, "unix.socket"),
 		RestServer:     newServer(),
-		DevIncusServer: newServer(),
+		DevHyperVEServer: newServer(),
 		Cert:           tlstest.TestingKeyPair(t),
 		VsockServer:    newServer(),
 	}
@@ -82,7 +82,7 @@ func httpGetOverTLSSocket(addr string, cert *localtls.CertInfo) error {
 }
 
 // Returns a minimal stub for the REST API server, just realistic
-// enough to make incus.ConnectIncusUnix succeed.
+// enough to make hyperve.ConnectHyperVEUnix succeed.
 func newServer() *http.Server {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/1.0/", func(w http.ResponseWriter, r *http.Request) {

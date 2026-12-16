@@ -32,9 +32,9 @@ shutdown_openfga() {
         return
     fi
 
-    incus config unset authorization.openfga.api.url
-    incus config unset authorization.openfga.api.token
-    incus config unset authorization.openfga.store.id
+    hyperve config unset authorization.openfga.api.url
+    hyperve config unset authorization.openfga.api.token
+    hyperve config unset authorization.openfga.store.id
 
     pid="$(cat "${TEST_DIR}/openfga/pid")"
     kill "${pid}"

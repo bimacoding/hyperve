@@ -45,7 +45,7 @@ func NewSyslogLogger(s *state.State, name string) (*SyslogLogger, error) {
 		address:  address,
 		facility: parseFacility(facility),
 		network:  network,
-		tag:      "incus",
+		tag:      "hyperve",
 	}, nil
 }
 

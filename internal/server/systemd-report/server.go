@@ -80,7 +80,7 @@ type Server struct {
 // Start binds the public systemd-report socket without replacing an active service.
 func Start(path string, snapshot SnapshotFunc) (*Server, error) {
 	if snapshot == nil {
-		return nil, errors.New("Missing Incus systemd-report snapshot source")
+		return nil, errors.New("Missing HyperVE systemd-report snapshot source")
 	}
 
 	err := checkSystemdReportDirectory(filepath.Dir(path))
@@ -117,7 +117,7 @@ func checkSystemdReportDirectory(dir string) error {
 
 	dirOwner, ok := dirInfo.Sys().(*syscall.Stat_t)
 	if !ok || dirOwner.Uid != uint32(os.Geteuid()) {
-		return fmt.Errorf("Systemd-report socket directory %q is not owned by Incus", dir)
+		return fmt.Errorf("Systemd-report socket directory %q is not owned by HyperVE", dir)
 	}
 
 	return nil
@@ -132,7 +132,7 @@ func listenSystemdReportSocket(path string) (*net.UnixListener, os.FileInfo, err
 
 		info, ok := file.Sys().(*syscall.Stat_t)
 		if !ok || info.Uid != uint32(os.Geteuid()) {
-			return nil, nil, fmt.Errorf("Systemd-report socket %q is not owned by Incus", path)
+			return nil, nil, fmt.Errorf("Systemd-report socket %q is not owned by HyperVE", path)
 		}
 
 		conn, err := net.DialTimeout("unix", path, time.Second)
@@ -190,7 +190,7 @@ func listenSystemdReportSocket(path string) (*net.UnixListener, os.FileInfo, err
 func closeClient(conn net.Conn) {
 	err := conn.Close()
 	if err != nil {
-		logger.Debug("Failed closing Incus systemd-report connection", logger.Ctx{"err": err})
+		logger.Debug("Failed closing HyperVE systemd-report connection", logger.Ctx{"err": err})
 	}
 }
 
@@ -203,7 +203,7 @@ func (s *Server) serve() {
 			s.mu.Unlock()
 
 			if !closing {
-				logger.Error("Cannot accept Incus systemd-report connection", logger.Ctx{"err": err})
+				logger.Error("Cannot accept HyperVE systemd-report connection", logger.Ctx{"err": err})
 			}
 
 			return
@@ -349,7 +349,7 @@ func (s *Server) dispatch(ctx context.Context, conn net.Conn, data []byte) error
 
 		snapshot, err := s.snapshot(ctx)
 		if err != nil {
-			logger.Error("Cannot publish Incus health metrics", logger.Ctx{"err": err})
+			logger.Error("Cannot publish HyperVE health metrics", logger.Ctx{"err": err})
 			return err
 		}
 
@@ -364,10 +364,10 @@ func (s *Server) dispatch(ctx context.Context, conn net.Conn, data []byte) error
 		return nil
 	case "org.varlink.service.GetInfo":
 		return writeReply(conn, reply{Parameters: map[string]any{
-			"vendor":     "Incus",
-			"product":    "Incus metrics",
+			"vendor":     "HyperVE",
+			"product":    "HyperVE metrics",
 			"version":    version.Version,
-			"url":        "https://linuxcontainers.org/incus/",
+			"url":        "https://github.com/bimacoding/incus/",
 			"interfaces": []string{"org.varlink.service", "io.systemd.Metrics"},
 		}})
 	case "org.varlink.service.GetInterfaceDescription":

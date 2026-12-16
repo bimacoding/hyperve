@@ -6,25 +6,25 @@
     "configurations": [
 
         {
-            // if the incusd is running, this will attach to it.
-            "name": "Attach to Incusd",
+            // if the hyperved is running, this will attach to it.
+            "name": "Attach to HyperVEd",
             "type": "go",
             "request": "attach",
             "mode": "local",
-            "processId": "incusd",
+            "processId": "hyperved",
             "asRoot":true,
             "console": "integratedTerminal"
         },
         {
             
-            // after running `make` to install incusd, assuming that your go/bin is in your home directory, this should launch incusd if its not a service.
+            // after running `make` to install hyperved, assuming that your go/bin is in your home directory, this should launch hyperved if its not a service.
             // if it is an active service, you actually need to restart the service, and then attach to it.
-            "name": "Launch Incusd",
+            "name": "Launch HyperVEd",
             "type":"go",
             "request": "launch",
             "mode": "exec",
             "asRoot": true,
-            "program": "${userHome}/go/bin/incusd",
+            "program": "${userHome}/go/bin/hyperved",
             "env": {
                 "PATH": "${env:PATH}:${userHome}/go/bin/",
                 "LD_LIBRARY_PATH": "${userHome}/go/deps/raft/.libs/:${userHome}/go/deps/cowsql/.libs/"
@@ -36,12 +36,12 @@
             "console": "integratedTerminal",
         },
         {
-            "name": "Launch Incusd --debug",
+            "name": "Launch HyperVEd --debug",
             "type":"go",
             "request": "launch",
             "mode": "exec",
             "asRoot": true,
-            "program": "${userHome}/go/bin/incusd",
+            "program": "${userHome}/go/bin/hyperved",
             "env": {
                 "PATH": "${env:PATH}:${userHome}/go/bin/",
                 "LD_LIBRARY_PATH": "${userHome}/go/deps/raft/.libs/:${userHome}/go/deps/cowsql/.libs/"

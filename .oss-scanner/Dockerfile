@@ -1,5 +1,5 @@
 # Build environment for Anthropic's OSS Scanner (https://github.com/anthropics/oss-scanner).
-# The scanner builds this image online and then audits Incus inside it offline,
+# The scanner builds this image online and then audits HyperVE inside it offline,
 # so this file must fetch everything the build and the tests need.
 FROM golang:1-trixie
 
@@ -7,7 +7,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     CGO_ENABLED=1 \
     GOTOOLCHAIN=local
 
-# Build dependencies, plus the tools that incusd and its tests call at runtime.
+# Build dependencies, plus the tools that hyperved and its tests call at runtime.
 RUN apt-get update && apt-get install -y --no-install-recommends \
       acl attr bind9-dnsutils ca-certificates curl gettext git iproute2 \
       libacl1-dev libcap-dev libcowsql-dev libdbus-1-dev libseccomp-dev \
@@ -15,7 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       pkg-config rsync squashfs-tools tar xz-utils zstd \
     && rm -rf /var/lib/apt/lists/*
 
-# The scanner supplies the Incus checkout as the build context.
+# The scanner supplies the HyperVE checkout as the build context.
 COPY . /src
 WORKDIR /src
 

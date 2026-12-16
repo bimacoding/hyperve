@@ -1,4 +1,4 @@
-package incus
+package hyperve
 
 import (
 	"context"
@@ -169,7 +169,7 @@ func (r *ProtocolOCI) GetImageFile(fingerprint string, req ImageFileRequest) (*I
 	}
 
 	// Get some temporary storage.
-	ociPath, err := os.MkdirTemp(r.tempPath, "incus-oci-")
+	ociPath, err := os.MkdirTemp(r.tempPath, "hyperve-oci-")
 	if err != nil {
 		return nil, err
 	}
@@ -390,7 +390,7 @@ func (r *ProtocolOCI) runSkopeo(action string, image string, args ...string) (st
 			return "", err
 		}
 
-		authFile, err := os.CreateTemp(r.tempPath, "incus_client_auth_")
+		authFile, err := os.CreateTemp(r.tempPath, "hyperve_client_auth_")
 		if err != nil {
 			return "", err
 		}

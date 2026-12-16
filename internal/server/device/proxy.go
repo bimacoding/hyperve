@@ -565,9 +565,9 @@ func (d *proxy) setupNAT() error {
 		return fmt.Errorf("Connect IP %q must be one of the instance's static IPv%d addresses", connectAddr.Address, ipVersion)
 	}
 
-	// IncusOS doesn't load br_netfilter as it breaks routed proxy traffic, so skip the related
+	// HyperVEOS doesn't load br_netfilter as it breaks routed proxy traffic, so skip the related
 	// hairpin handling and warning there.
-	if d.state.OS.IncusOS == nil {
+	if d.state.OS.HyperVEOS == nil {
 		err = network.BridgeNetfilterEnabled(ipVersion)
 		if err != nil {
 			msg := fmt.Sprintf("IPv%d bridge netfilter not enabled. Instances using the bridge will not be able to connect to the proxy listen IP", ipVersion)

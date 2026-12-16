@@ -76,13 +76,13 @@ const OVNIPv6AddressModeDHCPStateful OVNIPv6AddressMode = "dhcpv6_stateful"
 // OVNIPv6AddressModeDHCPStateless IPv6 DHCPv6 stateless mode.
 const OVNIPv6AddressModeDHCPStateless OVNIPv6AddressMode = "dhcpv6_stateless"
 
-// OVN External ID names used by Incus.
+// OVN External ID names used by HyperVE.
 const (
-	ovnExtIDIncusSwitch     = "incus_switch"
-	ovnExtIDIncusSwitchPort = "incus_switch_port"
-	ovnExtIDIncusProjectID  = "incus_project_id"
-	ovnExtIDIncusPortGroup  = "incus_port_group"
-	ovnExtIDIncusLocation   = "incus_location"
+	ovnExtIDHyperVESwitch     = "hyperve_switch"
+	ovnExtIDHyperVESwitchPort = "hyperve_switch_port"
+	ovnExtIDHyperVEProjectID  = "hyperve_project_id"
+	ovnExtIDHyperVEPortGroup  = "hyperve_port_group"
+	ovnExtIDHyperVELocation   = "hyperve_location"
 )
 
 // OVNIPv6RAOpts IPv6 router advertisements options that can be applied to a router.
@@ -1224,7 +1224,7 @@ func (o *NB) DeleteLogicalSwitch(ctx context.Context, switchName OVNSwitch) erro
 	// Delete all associated port groups.
 	portGroups := []ovnNB.PortGroup{}
 	err = o.client.WhereCache(func(pg *ovnNB.PortGroup) bool {
-		return pg.ExternalIDs != nil && pg.ExternalIDs[ovnExtIDIncusSwitch] == string(switchName)
+		return pg.ExternalIDs != nil && pg.ExternalIDs[ovnExtIDHyperVESwitch] == string(switchName)
 	}).List(ctx, &portGroups)
 	if err != nil {
 		return err
@@ -1242,7 +1242,7 @@ func (o *NB) DeleteLogicalSwitch(ctx context.Context, switchName OVNSwitch) erro
 	// Delete all associated DHCP options.
 	dhcpOptions := []ovnNB.DHCPOptions{}
 	err = o.client.WhereCache(func(do *ovnNB.DHCPOptions) bool {
-		return do.ExternalIDs != nil && do.ExternalIDs[ovnExtIDIncusSwitch] == string(switchName)
+		return do.ExternalIDs != nil && do.ExternalIDs[ovnExtIDHyperVESwitch] == string(switchName)
 	}).List(ctx, &dhcpOptions)
 	if err != nil {
 		return err
@@ -1260,7 +1260,7 @@ func (o *NB) DeleteLogicalSwitch(ctx context.Context, switchName OVNSwitch) erro
 	// Delete all associated DNS records.
 	dnsRecords := []ovnNB.DNS{}
 	err = o.client.WhereCache(func(dr *ovnNB.DNS) bool {
-		return dr.ExternalIDs != nil && dr.ExternalIDs[ovnExtIDIncusSwitch] == string(switchName)
+		return dr.ExternalIDs != nil && dr.ExternalIDs[ovnExtIDHyperVESwitch] == string(switchName)
 	}).List(ctx, &dnsRecords)
 	if err != nil {
 		return err
@@ -1517,7 +1517,7 @@ func (o *NB) UpdateLogicalSwitchDHCPv4Options(ctx context.Context, switchName OV
 		dhcpOption.Options = map[string]string{}
 	}
 
-	dhcpOption.ExternalIDs[ovnExtIDIncusSwitch] = string(switchName)
+	dhcpOption.ExternalIDs[ovnExtIDHyperVESwitch] = string(switchName)
 	dhcpOption.Cidr = subnet.String()
 
 	dhcpOption.Options["server_id"] = opts.ServerID.String()
@@ -1633,7 +1633,7 @@ func (o *NB) UpdateLogicalSwitchDHCPv6Options(ctx context.Context, switchName OV
 		dhcpOption.Options = map[string]string{}
 	}
 
-	dhcpOption.ExternalIDs[ovnExtIDIncusSwitch] = string(switchName)
+	dhcpOption.ExternalIDs[ovnExtIDHyperVESwitch] = string(switchName)
 	dhcpOption.Cidr = subnet.String()
 	dhcpOption.Options["server_id"] = opts.ServerID.String()
 
@@ -1704,7 +1704,7 @@ func (o *NB) GetLogicalSwitchDHCPOptions(ctx context.Context, switchName OVNSwit
 	// Get the matching DHCP options.
 	dhcpOptions := []ovnNB.DHCPOptions{}
 	err := o.client.WhereCache(func(do *ovnNB.DHCPOptions) bool {
-		return do.ExternalIDs != nil && do.ExternalIDs[ovnExtIDIncusSwitch] == string(switchName)
+		return do.ExternalIDs != nil && do.ExternalIDs[ovnExtIDHyperVESwitch] == string(switchName)
 	}).List(ctx, &dhcpOptions)
 	if err != nil {
 		return nil, err
@@ -1789,7 +1789,7 @@ func (o *NB) UpdateLogicalSwitchACLRules(ctx context.Context, switchName OVNSwit
 
 	// Add new rules.
 	externalIDs := map[string]string{
-		ovnExtIDIncusSwitch: string(switchName),
+		ovnExtIDHyperVESwitch: string(switchName),
 	}
 
 	createOps, err := o.aclRuleAddOperations(ctx, "logical_switch", string(switchName), externalIDs, nil, aclRules...)
@@ -1818,7 +1818,7 @@ func (o *NB) logicalSwitchPortQoSRules(ctx context.Context, portName OVNSwitchPo
 	var qosRules []ovnNB.QoS
 
 	err := o.client.WhereCache(func(qosRule *ovnNB.QoS) bool {
-		return qosRule.ExternalIDs != nil && qosRule.ExternalIDs[ovnExtIDIncusSwitchPort] == string(portName)
+		return qosRule.ExternalIDs != nil && qosRule.ExternalIDs[ovnExtIDHyperVESwitchPort] == string(portName)
 	}).List(ctx, &qosRules)
 	if err != nil {
 		return nil, err
@@ -1837,7 +1837,7 @@ func (o *NB) logicalSwitchPortACLRules(ctx context.Context, portName OVNSwitchPo
 	acls := []ovnNB.ACL{}
 
 	err := o.client.WhereCache(func(acl *ovnNB.ACL) bool {
-		return acl.ExternalIDs != nil && acl.ExternalIDs[ovnExtIDIncusSwitchPort] == string(portName)
+		return acl.ExternalIDs != nil && acl.ExternalIDs[ovnExtIDHyperVESwitchPort] == string(portName)
 	}).List(ctx, &acls)
 	if err != nil {
 		return nil, err
@@ -1913,7 +1913,7 @@ func (o *NB) GetLogicalSwitchIPs(ctx context.Context, switchName OVNSwitch) (map
 	lsps := []ovnNB.LogicalSwitchPort{}
 
 	err := o.client.WhereCache(func(lsp *ovnNB.LogicalSwitchPort) bool {
-		return lsp.ExternalIDs != nil && lsp.ExternalIDs[ovnExtIDIncusSwitch] == string(switchName)
+		return lsp.ExternalIDs != nil && lsp.ExternalIDs[ovnExtIDHyperVESwitch] == string(switchName)
 	}).List(ctx, &lsps)
 	if err != nil {
 		return nil, err
@@ -2047,7 +2047,7 @@ func (o *NB) CreateLogicalSwitchPort(ctx context.Context, switchName OVNSwitch, 
 		}
 
 		if opts.Location != "" {
-			logicalSwitchPort.ExternalIDs[ovnExtIDIncusLocation] = opts.Location
+			logicalSwitchPort.ExternalIDs[ovnExtIDHyperVELocation] = opts.Location
 		}
 
 		if opts.Enabled != nil {
@@ -2055,7 +2055,7 @@ func (o *NB) CreateLogicalSwitchPort(ctx context.Context, switchName OVNSwitch, 
 		}
 	}
 
-	logicalSwitchPort.ExternalIDs[ovnExtIDIncusSwitch] = string(switchName)
+	logicalSwitchPort.ExternalIDs[ovnExtIDHyperVESwitch] = string(switchName)
 
 	// Apply the changes.
 	operations := []ovsdb.Operation{}
@@ -2184,7 +2184,7 @@ func (o *NB) GetLogicalSwitchPortLocation(ctx context.Context, portName OVNSwitc
 		return "", ErrNotFound
 	}
 
-	val, ok := lsp.ExternalIDs[ovnExtIDIncusLocation]
+	val, ok := lsp.ExternalIDs[ovnExtIDHyperVELocation]
 	if !ok {
 		return "", ErrNotFound
 	}
@@ -2209,7 +2209,7 @@ func (o *NB) UpdateLogicalSwitchPortLocation(ctx context.Context, portName OVNSw
 		lsp.ExternalIDs = map[string]string{}
 	}
 
-	lsp.ExternalIDs[ovnExtIDIncusLocation] = location
+	lsp.ExternalIDs[ovnExtIDHyperVELocation] = location
 
 	// Update the record.
 	operations, err := o.client.Where(&lsp).Update(&lsp)
@@ -2397,7 +2397,7 @@ func (o *NB) UpdateLogicalSwitchPortDNS(ctx context.Context, switchName OVNSwitc
 	dnsRecords := []ovnNB.DNS{}
 
 	err = o.client.WhereCache(func(dnsRecord *ovnNB.DNS) bool {
-		return dnsRecord.ExternalIDs != nil && dnsRecord.ExternalIDs[ovnExtIDIncusSwitchPort] == string(portName)
+		return dnsRecord.ExternalIDs != nil && dnsRecord.ExternalIDs[ovnExtIDHyperVESwitchPort] == string(portName)
 	}).List(ctx, &dnsRecords)
 	if err != nil {
 		return "", err
@@ -2417,8 +2417,8 @@ func (o *NB) UpdateLogicalSwitchPortDNS(ctx context.Context, switchName OVNSwitc
 		dnsRecord.ExternalIDs = map[string]string{}
 	}
 
-	dnsRecord.ExternalIDs[ovnExtIDIncusSwitch] = string(switchName)
-	dnsRecord.ExternalIDs[ovnExtIDIncusSwitchPort] = string(portName)
+	dnsRecord.ExternalIDs[ovnExtIDHyperVESwitch] = string(switchName)
+	dnsRecord.ExternalIDs[ovnExtIDHyperVESwitchPort] = string(portName)
 
 	// Add the records.
 	if dnsRecord.Records == nil {
@@ -2499,7 +2499,7 @@ func (o *NB) GetLogicalSwitchPortDNS(ctx context.Context, portName OVNSwitchPort
 	dnsRecords := []ovnNB.DNS{}
 
 	err := o.client.WhereCache(func(dnsRecord *ovnNB.DNS) bool {
-		return dnsRecord.ExternalIDs != nil && dnsRecord.ExternalIDs[ovnExtIDIncusSwitchPort] == string(portName)
+		return dnsRecord.ExternalIDs != nil && dnsRecord.ExternalIDs[ovnExtIDHyperVESwitchPort] == string(portName)
 	}).List(ctx, &dnsRecords)
 	if err != nil {
 		return "", "", nil, err
@@ -3153,7 +3153,7 @@ func (o *NB) CreatePortGroup(ctx context.Context, projectID int64, portGroupName
 		Name:  string(portGroupName),
 		Ports: members,
 		ExternalIDs: map[string]string{
-			ovnExtIDIncusProjectID: fmt.Sprintf("%d", projectID),
+			ovnExtIDHyperVEProjectID: fmt.Sprintf("%d", projectID),
 		},
 	}
 
@@ -3164,11 +3164,11 @@ func (o *NB) CreatePortGroup(ctx context.Context, projectID int64, portGroupName
 				parts = append(parts, string(v))
 			}
 
-			pg.ExternalIDs[ovnExtIDIncusPortGroup] = string(strings.Join(parts, ","))
+			pg.ExternalIDs[ovnExtIDHyperVEPortGroup] = string(strings.Join(parts, ","))
 		}
 
 		if associatedSwitch != "" {
-			pg.ExternalIDs[ovnExtIDIncusSwitch] = string(associatedSwitch)
+			pg.ExternalIDs[ovnExtIDHyperVESwitch] = string(associatedSwitch)
 		}
 	}
 
@@ -3247,7 +3247,7 @@ func (o *NB) GetPortGroupsByProject(ctx context.Context, projectID int64) ([]OVN
 	portGroups := []ovnNB.PortGroup{}
 
 	err := o.client.WhereCache(func(pg *ovnNB.PortGroup) bool {
-		return pg.ExternalIDs != nil && pg.ExternalIDs[ovnExtIDIncusProjectID] == fmt.Sprintf("%d", projectID)
+		return pg.ExternalIDs != nil && pg.ExternalIDs[ovnExtIDHyperVEProjectID] == fmt.Sprintf("%d", projectID)
 	}).List(ctx, &portGroups)
 	if err != nil {
 		return nil, err
@@ -3371,7 +3371,7 @@ func (o *NB) UpdatePortGroupACLRules(ctx context.Context, portGroupName OVNPortG
 
 	// Add new rules.
 	externalIDs := map[string]string{
-		ovnExtIDIncusPortGroup: string(portGroupName),
+		ovnExtIDHyperVEPortGroup: string(portGroupName),
 	}
 
 	createOps, err := o.aclRuleAddOperations(ctx, "port_group", string(portGroupName), externalIDs, matchReplace, aclRules...)
@@ -3414,8 +3414,8 @@ func (o *NB) SetLogicalSwitchQoSRules(ctx context.Context, switchName OVNSwitch,
 
 	// Add new rules.
 	externalIDs := map[string]string{
-		ovnExtIDIncusSwitch:     string(switchName),
-		ovnExtIDIncusSwitchPort: string(switchPortName),
+		ovnExtIDHyperVESwitch:     string(switchName),
+		ovnExtIDHyperVESwitchPort: string(switchPortName),
 	}
 
 	createOps, err := o.qosRuleAddOperations(ctx, "logical_switch", string(switchName), externalIDs, nil, qosRules...)
@@ -3698,8 +3698,8 @@ func (o *NB) UpdatePortGroupPortACLRules(ctx context.Context, portGroupName OVNP
 
 	// Add new rules.
 	externalIDs := map[string]string{
-		ovnExtIDIncusPortGroup:  string(portGroupName),
-		ovnExtIDIncusSwitchPort: string(portName),
+		ovnExtIDHyperVEPortGroup:  string(portGroupName),
+		ovnExtIDHyperVESwitchPort: string(portName),
 	}
 
 	createOps, err := o.aclRuleAddOperations(ctx, "port_group", string(portGroupName), externalIDs, nil, aclRules...)
@@ -4016,7 +4016,7 @@ func (o *NB) CreateLoadBalancer(ctx context.Context, loadBalancerName OVNLoadBal
 						continue
 					}
 
-					if OVNSwitch(lsp.ExternalIDs[ovnExtIDIncusSwitch]) != switchName {
+					if OVNSwitch(lsp.ExternalIDs[ovnExtIDHyperVESwitch]) != switchName {
 						continue
 					}
 

@@ -164,7 +164,7 @@ func TestQemuConfigTemplates(t *testing.T) {
 			bus = "dev-qemu_serial.0"
 			chardev = "qemu_serial-chardev"
 			driver = "virtserialport"
-			name = "org.linuxcontainers.incus"
+			name = "org.linuxcontainers.hyperve"
 
 			[device "qemu_serial_legacy"]
 			bus = "dev-qemu_serial.0"
@@ -210,7 +210,7 @@ func TestQemuConfigTemplates(t *testing.T) {
 			bus = "dev-qemu_serial.0"
 			chardev = "qemu_serial-chardev"
 			driver = "virtserialport"
-			name = "org.linuxcontainers.incus"
+			name = "org.linuxcontainers.hyperve"
 
 			[device "qemu_serial_legacy"]
 			bus = "dev-qemu_serial.0"
@@ -1016,17 +1016,17 @@ func TestQemuConfigTemplates(t *testing.T) {
 				readonly: false,
 			},
 			`# stub drive (9p)
-			[fsdev "incus_stub"]
+			[fsdev "hyperve_stub"]
 			fsdriver = "local"
 			path = "/var/9p"
 			readonly = "off"
 			security_model = "passthrough"
 
-			[device "dev-incus_stub-9p"]
+			[device "dev-hyperve_stub-9p"]
 			addr = "00.5"
 			bus = "qemu_pcie0"
 			driver = "virtio-9p-pci"
-			fsdev = "incus_stub"
+			fsdev = "hyperve_stub"
 			mount_tag = "mtag"
 			multifunction = "on"`,
 		}, {
@@ -1038,14 +1038,14 @@ func TestQemuConfigTemplates(t *testing.T) {
 				protocol: "virtio-fs",
 			},
 			`# vfs drive (virtio-fs)
-			[chardev "incus_vfs"]
+			[chardev "hyperve_vfs"]
 			backend = "socket"
 			path = "/dev/virtio"
 
-			[device "dev-incus_vfs-virtio-fs"]
+			[device "dev-hyperve_vfs-virtio-fs"]
 			addr = "10.2"
 			bus = "qemu_pcie1"
-			chardev = "incus_vfs"
+			chardev = "hyperve_vfs"
 			driver = "vhost-user-fs-pci"
 			tag = "vtag"`,
 		}, {
@@ -1057,12 +1057,12 @@ func TestQemuConfigTemplates(t *testing.T) {
 				protocol: "virtio-fs",
 			},
 			`# vfs drive (virtio-fs)
-			[chardev "incus_vfs"]
+			[chardev "hyperve_vfs"]
 			backend = "socket"
 			path = "/dev/vio"
 
-			[device "dev-incus_vfs-virtio-fs"]
-			chardev = "incus_vfs"
+			[device "dev-hyperve_vfs-virtio-fs"]
+			chardev = "hyperve_vfs"
 			driver = "vhost-user-fs-ccw"
 			multifunction = "on"
 			tag = "vtag"`,
@@ -1076,15 +1076,15 @@ func TestQemuConfigTemplates(t *testing.T) {
 				readonly: true,
 			},
 			`# stub2 drive (9p)
-			[fsdev "incus_stub2"]
+			[fsdev "hyperve_stub2"]
 			fsdriver = "local"
 			path = "/var/9p"
 			readonly = "on"
 			security_model = "passthrough"
 
-			[device "dev-incus_stub2-9p"]
+			[device "dev-hyperve_stub2-9p"]
 			driver = "virtio-9p-ccw"
-			fsdev = "incus_stub2"
+			fsdev = "hyperve_stub2"
 			mount_tag = "mtag2"`,
 		}, {
 			qemuDriveDirOpts{
@@ -1111,7 +1111,7 @@ func TestQemuConfigTemplates(t *testing.T) {
 				firmware:    true,
 			},
 			`# PCI card ("physical-pci-name" device)
-			[device "dev-incus_physical-pci-name"]
+			[device "dev-hyperve_physical-pci-name"]
 			addr = "00.0"
 			bus = "qemu_pcie1"
 			driver = "vfio-pci"
@@ -1124,7 +1124,7 @@ func TestQemuConfigTemplates(t *testing.T) {
 				firmware:    true,
 			},
 			`# PCI card ("physical-ccw-name" device)
-			[device "dev-incus_physical-ccw-name"]
+			[device "dev-hyperve_physical-ccw-name"]
 			driver = "vfio-ccw"
 			host = "host-slot-ccw"
 			multifunction = "on"`,
@@ -1145,7 +1145,7 @@ func TestQemuConfigTemplates(t *testing.T) {
 				pciSlotName: "gpu-slot",
 			},
 			`# GPU card ("gpu-name" device)
-			[device "dev-incus_gpu-name"]
+			[device "dev-hyperve_gpu-name"]
 			addr = "00.0"
 			bus = "qemu_pcie1"
 			driver = "vfio-pci"
@@ -1158,7 +1158,7 @@ func TestQemuConfigTemplates(t *testing.T) {
 				vga:         true,
 			},
 			`# GPU card ("gpu-name" device)
-			[device "dev-incus_gpu-name"]
+			[device "dev-hyperve_gpu-name"]
 			driver = "vfio-ccw"
 			host = "gpu-slot"
 			multifunction = "on"
@@ -1170,7 +1170,7 @@ func TestQemuConfigTemplates(t *testing.T) {
 				vgpu:    "vgpu-dev",
 			},
 			`# GPU card ("vgpu-name" device)
-			[device "dev-incus_vgpu-name"]
+			[device "dev-hyperve_vgpu-name"]
 			addr = "00.0"
 			bus = "qemu_pcie1"
 			driver = "vfio-pci"
@@ -1184,7 +1184,7 @@ func TestQemuConfigTemplates(t *testing.T) {
 				clique:      "3",
 			},
 			`# GPU card ("gpu-name" device)
-			[device "dev-incus_gpu-name"]
+			[device "dev-hyperve_gpu-name"]
 			addr = "00.0"
 			bus = "qemu_pcie1"
 			driver = "vfio-pci"
@@ -1280,7 +1280,7 @@ func TestQemuConfigTemplates(t *testing.T) {
 			chardev = "qemu_tpm-chardev_myTpm"
 			type = "emulator"
 
-			[device "dev-incus_myTpm"]
+			[device "dev-hyperve_myTpm"]
 			driver = "tpm-crb"
 			tpmdev = "qemu_tpm-tpmdev_myTpm"`,
 		}}

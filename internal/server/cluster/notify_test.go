@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/internal/server/cluster"
 	"github.com/lxc/incus/v7/internal/server/db"
 	"github.com/lxc/incus/v7/internal/server/node"
@@ -53,7 +53,7 @@ func TestNewNotifier(t *testing.T) {
 	require.NoError(t, err)
 
 	peers := make(chan string, 2)
-	hook := func(client incus.InstanceServer) error {
+	hook := func(client hyperve.InstanceServer) error {
 		server, _, err := client.GetServer()
 		require.NoError(t, err)
 		peers <- server.Config["cluster.https_address"]
@@ -143,7 +143,7 @@ func TestNewNotify_NotifyAlive(t *testing.T) {
 	assert.NoError(t, err)
 
 	i := 0
-	hook := func(client incus.InstanceServer) error {
+	hook := func(client hyperve.InstanceServer) error {
 		i++
 		return nil
 	}
@@ -239,7 +239,7 @@ func (h *notifyFixtures) Down(i int) {
 }
 
 // Returns a minimal stub for the REST API server, just realistic
-// enough to make incus.ConnectIncus succeed.
+// enough to make hyperve.ConnectHyperVE succeed.
 func newRestServer(cert *localtls.CertInfo) *httptest.Server {
 	mux := http.NewServeMux()
 

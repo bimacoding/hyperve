@@ -1,7 +1,7 @@
 (expl-instances)=
 # About instances
 
-Incus supports the following types of instances:
+HyperVE supports the following types of instances:
 
 Systems Containers
 : System containers run full Linux distributions using a shared kernel.
@@ -20,13 +20,13 @@ Application containers
   Rather than provide a pristine Linux environment on top of which software needs to be installed,
   they instead come with a pre-installed and mostly pre-configured piece of software.
 
-  Incus can consume application container images from any OCI-compatible image registry (e.g. the Docker Hub).
+  HyperVE can consume application container images from any OCI-compatible image registry (e.g. the Docker Hub).
 
   Application containers are implemented through the use of `liblxc` (LXC) with help from `umoci` and `skopeo`.
 
 Virtual machines
 : {abbr}`VMs (Virtual machines)` are a full virtualized system.
-  Virtual machines are also natively supported by Incus and provide an alternative to system containers.
+  Virtual machines are also natively supported by HyperVE and provide an alternative to system containers.
 
   Not everything can run properly in containers. Anything that requires
   a different kernel or its own kernel modules should be run in a virtual
@@ -34,7 +34,7 @@ Virtual machines
 
   Similarly, some kind of device pass-through, such as full PCI devices will only work properly with virtual machines.
 
-  To keep the user experience consistent, a built-in agent is provided by Incus to allow for interactive command execution and file transfers.
+  To keep the user experience consistent, a built-in agent is provided by HyperVE to allow for interactive command execution and file transfers.
 
   Virtual machines are implemented through the use of QEMU.
 

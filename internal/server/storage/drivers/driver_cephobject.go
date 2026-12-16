@@ -22,7 +22,7 @@ var (
 )
 
 // cephobjectRadosgwAdminUser admin user in radosgw.
-const cephobjectRadosgwAdminUser = "incus-admin"
+const cephobjectRadosgwAdminUser = "hyperve-admin"
 
 type cephobject struct {
 	common
@@ -35,15 +35,15 @@ func (d *cephobject) load() error {
 		return nil
 	}
 
-	// Handle IncusOS services.
-	if d.state.OS.IncusOS != nil {
-		ok, err := d.state.OS.IncusOS.IsServiceEnabled("ceph")
+	// Handle HyperVEOS services.
+	if d.state.OS.HyperVEOS != nil {
+		ok, err := d.state.OS.HyperVEOS.IsServiceEnabled("ceph")
 		if err != nil {
 			return err
 		}
 
 		if !ok {
-			return errors.New("IncusOS service \"ceph\" isn't currently enabled")
+			return errors.New("HyperVEOS service \"ceph\" isn't currently enabled")
 		}
 	}
 
@@ -154,7 +154,7 @@ func (d *cephobject) Validate(config map[string]string) error {
 		//  type: string
 		//  scope: global
 		//  default: `true`
-		//  shortdesc: Whether the `radosgw` `incus-admin` user existed at creation time
+		//  shortdesc: Whether the `radosgw` `hyperve-admin` user existed at creation time
 		"volatile.pool.pristine": validate.Optional(validate.IsBool),
 	}
 

@@ -33,15 +33,15 @@ The cloud variants use the `/cloud` suffix, for example, `images:debian/12/cloud
 
 ## `cloud-init` and virtual machines
 
-For `cloud-init` to work inside of a virtual machine, you need to either have a functional `incus-agent` in the VM or need to provide the `cloud-init` data through a special extra disk.
+For `cloud-init` to work inside of a virtual machine, you need to either have a functional `hyperve-agent` in the VM or need to provide the `cloud-init` data through a special extra disk.
 All images coming from the `images:` remote will have the agent already setup and so are good to go from the start.
 
-For instances that do not have the `incus-agent`, you can pass in the extra `cloud-init` disk with:
+For instances that do not have the `hyperve-agent`, you can pass in the extra `cloud-init` disk with:
 
-    incus config device add INSTANCE cloud-init disk source=cloud-init:config
+    hyperve config device add INSTANCE cloud-init disk source=cloud-init:config
 
 ```{note}
-When relying on the `incus-agent` to apply the `cloud-init` configuration, the instance needs to have a set of file templates in place for:
+When relying on the `hyperve-agent` to apply the `cloud-init` configuration, the instance needs to have a set of file templates in place for:
 
 * `/var/lib/cloud/seed/nocloud-net/meta-data`
 * `/var/lib/cloud/seed/nocloud-net/network-config`
@@ -50,14 +50,14 @@ When relying on the `incus-agent` to apply the `cloud-init` configuration, the i
 
 When making a new image, it's easiest to replicate those from one of our own `cloud-init` enabled images.
 
-Those file templates get applied by the `incus-agent` on first boot. The
+Those file templates get applied by the `hyperve-agent` on first boot. The
 agent then triggers a reboot, causing `cloud-init` to run cleanly and
 apply the configuration to the virtual machine.
 ```
 
 ## Configuration options
 
-Incus supports two different sets of configuration options for configuring `cloud-init`: `cloud-init.*` and `user.*`.
+HyperVE supports two different sets of configuration options for configuring `cloud-init`: `cloud-init.*` and `user.*`.
 Which of these sets you must use depends on the `cloud-init` support in the image that you use.
 As a rule of thumb, newer images support the `cloud-init.*` configuration options, while older images support `user.*`.
 However, there might be exceptions to that rule.
@@ -76,7 +76,7 @@ Both `vendor-data` and `user-data` are used to provide cloud configuration data 
 
 The main idea is that `vendor-data` is used for the general default configuration, while `user-data` is used for instance-specific configuration.
 This means that you should specify `vendor-data` in a profile and `user-data` in the instance configuration.
-Incus does not enforce this method, but allows using both `vendor-data` and `user-data` in profiles and in the instance configuration.
+HyperVE does not enforce this method, but allows using both `vendor-data` and `user-data` in profiles and in the instance configuration.
 
 If both `vendor-data` and `user-data` are supplied for an instance, `cloud-init` merges the two configurations.
 However, if you use the same keys in both configurations, merging might not be possible.
@@ -89,7 +89,7 @@ To configure `cloud-init` for an instance, add the corresponding configuration o
 
 When configuring `cloud-init` directly for an instance, keep in mind that `cloud-init` runs only on the first start of the instance.
 That means that you must configure `cloud-init` before you start the instance.
-To do so, create the instance with [`incus init`](incus_create.md) instead of [`incus launch`](incus_launch.md), and then start it after completing the configuration.
+To do so, create the instance with [`hyperve init`](hyperve_create.md) instead of [`hyperve launch`](hyperve_launch.md), and then start it after completing the configuration.
 
 ### YAML format for `cloud-init` configuration
 

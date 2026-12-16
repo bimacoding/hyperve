@@ -27,7 +27,7 @@ import (
 	"github.com/lxc/incus/v7/shared/validate"
 )
 
-const lvmVgPoolMarker = "incus_pool" // Indicator tag used to mark volume groups as in use.
+const lvmVgPoolMarker = "hyperve_pool" // Indicator tag used to mark volume groups as in use.
 
 var lvmActivation sync.Mutex
 
@@ -204,15 +204,15 @@ func (d *lvm) Create() error {
 
 	sourceType := d.getSourceType(d.config["source"])
 
-	// Require the LVM service when on IncusOS.
-	if d.state.OS.IncusOS != nil {
-		ok, err := d.state.OS.IncusOS.IsServiceEnabled("lvm")
+	// Require the LVM service when on HyperVEOS.
+	if d.state.OS.HyperVEOS != nil {
+		ok, err := d.state.OS.HyperVEOS.IsServiceEnabled("lvm")
 		if err != nil {
 			return err
 		}
 
 		if !ok {
-			return errors.New("IncusOS service \"lvm\" isn't currently enabled")
+			return errors.New("HyperVEOS service \"lvm\" isn't currently enabled")
 		}
 	}
 
@@ -222,9 +222,9 @@ func (d *lvm) Create() error {
 			return errors.New("lvmcluster requires a shared physical device or a pre-existing shared VG to be used as source")
 		}
 
-		// Check for IncusOS.
-		if d.state.OS.IncusOS != nil {
-			return errors.New("Loop backed pools aren't supported on IncusOS")
+		// Check for HyperVEOS.
+		if d.state.OS.HyperVEOS != nil {
+			return errors.New("Loop backed pools aren't supported on HyperVEOS")
 		}
 
 		usingLoopFile = true
@@ -403,9 +403,9 @@ func (d *lvm) Create() error {
 		}
 
 		// Skip the in use checks if the force reuse option is enabled. This allows a storage pool to be
-		// backed by an existing non-empty volume group. Note: This option should be used with care, as Incus
-		// can then not guarantee that volume name conflicts won't occur with non-Incus created volumes in
-		// the same volume group. This could also potentially lead to Incus deleting a non-Incus volume should
+		// backed by an existing non-empty volume group. Note: This option should be used with care, as HyperVE
+		// can then not guarantee that volume name conflicts won't occur with non-HyperVE created volumes in
+		// the same volume group. This could also potentially lead to HyperVE deleting a non-HyperVE volume should
 		// name conflicts occur.
 		if util.IsFalseOrEmpty(d.config["lvm.vg.force_reuse"]) {
 			if !empty {
@@ -414,7 +414,7 @@ func (d *lvm) Create() error {
 
 			// Check the tags on the volume group to check it is not already being used.
 			if slices.Contains(vgTags, lvmVgPoolMarker) {
-				return fmt.Errorf("Volume group %q is already used by Incus", d.config["lvm.vg_name"])
+				return fmt.Errorf("Volume group %q is already used by HyperVE", d.config["lvm.vg_name"])
 			}
 		}
 	} else {
@@ -506,13 +506,13 @@ func (d *lvm) Create() error {
 		}
 	}
 
-	// Mark the volume group with the lvmVgPoolMarker tag to indicate it is now in use by Incus.
+	// Mark the volume group with the lvmVgPoolMarker tag to indicate it is now in use by HyperVE.
 	_, err = subprocess.TryRunCommand("vgchange", "--addtag", lvmVgPoolMarker, d.config["lvm.vg_name"])
 	if err != nil {
 		return err
 	}
 
-	d.logger.Debug("Incus marker tag added to volume group", logger.Ctx{"vg_name": d.config["lvm.vg_name"]})
+	d.logger.Debug("HyperVE marker tag added to volume group", logger.Ctx{"vg_name": d.config["lvm.vg_name"]})
 
 	reverter.Success()
 	return nil
@@ -644,14 +644,14 @@ func (d *lvm) Delete(op *operations.Operation) error {
 				return err
 			}
 		} else {
-			// Otherwise just remove the lvmVgPoolMarker tag to indicate Incus no longer uses this VG.
+			// Otherwise just remove the lvmVgPoolMarker tag to indicate HyperVE no longer uses this VG.
 			if slices.Contains(vgTags, lvmVgPoolMarker) {
 				_, err = subprocess.TryRunCommand("vgchange", "--deltag", lvmVgPoolMarker, d.config["lvm.vg_name"])
 				if err != nil {
 					return fmt.Errorf("Failed to remove marker tag on volume group for the lvm storage pool: %w", err)
 				}
 
-				d.logger.Debug("Incus marker tag removed from volume group", logger.Ctx{"vg_name": d.config["lvm.vg_name"]})
+				d.logger.Debug("HyperVE marker tag removed from volume group", logger.Ctx{"vg_name": d.config["lvm.vg_name"]})
 			}
 		}
 	}
@@ -747,7 +747,7 @@ func (d *lvm) Validate(config map[string]string) error {
 		// ---
 		//  type: string
 		//  scope: local
-		//  default: `IncusThinPool`
+		//  default: `HyperVEThinPool`
 		//  shortdesc: Thin pool where volumes are created. Not usable with `lvmcluster`.
 		rules["lvm.thinpool_name"] = validate.IsAny
 

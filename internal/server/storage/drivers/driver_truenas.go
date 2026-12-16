@@ -31,8 +31,8 @@ var tnDefaultSettings = map[string]string{
 	"exec":      "on",
 	"acltype":   "posix",
 	"aclmode":   "discard",
-	"comments":  "Managed by Incus.TrueNAS", // these are set in createDataset
-	"managedby": "incus.truenas",
+	"comments":  "Managed by HyperVE.TrueNAS", // these are set in createDataset
+	"managedby": "hyperve.truenas",
 }
 
 type truenas struct {
@@ -60,15 +60,15 @@ func (d *truenas) load() error {
 		return nil
 	}
 
-	// Handle IncusOS services.
-	if d.state.OS.IncusOS != nil {
-		ok, err := d.state.OS.IncusOS.IsServiceEnabled("iscsi")
+	// Handle HyperVEOS services.
+	if d.state.OS.HyperVEOS != nil {
+		ok, err := d.state.OS.HyperVEOS.IsServiceEnabled("iscsi")
 		if err != nil {
 			return err
 		}
 
 		if !ok {
-			return errors.New("IncusOS service \"iscsi\" isn't currently enabled")
+			return errors.New("HyperVEOS service \"iscsi\" isn't currently enabled")
 		}
 	}
 

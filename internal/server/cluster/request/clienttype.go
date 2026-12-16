@@ -2,15 +2,15 @@ package request
 
 // UserAgentNotifier used to distinguish between a regular client request and an internal cluster request when
 // notifying other nodes of a cluster change.
-const UserAgentNotifier = "incus-cluster-notifier"
+const UserAgentNotifier = "hyperve-cluster-notifier"
 
 // UserAgentClient used to distinguish between a regular client request and an internal cluster request when
 // performing a regular API interaction as an internal client.
-const UserAgentClient = "incus-cluster-client"
+const UserAgentClient = "hyperve-cluster-client"
 
 // UserAgentJoiner used to distinguish between a regular client request and an internal cluster request when
 // joining a node to a cluster.
-const UserAgentJoiner = "incus-cluster-joiner"
+const UserAgentJoiner = "hyperve-cluster-joiner"
 
 // ClientType indicates which sort of client type is being used.
 type ClientType string

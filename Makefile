@@ -1,11 +1,11 @@
 GO ?= go
-DOMAIN=incus
+DOMAIN=hyperve
 POFILES=$(wildcard po/*.po)
 MOFILES=$(patsubst %.po,%.mo,$(POFILES))
 LINGUAS=$(basename $(POFILES))
 POTFILE=po/$(DOMAIN).pot
 VERSION=$(or ${CUSTOM_VERSION},$(shell grep "var Version" internal/version/flex.go | cut -d'"' -f2))
-ARCHIVE=incus-$(VERSION).tar
+ARCHIVE=hyperve-$(VERSION).tar
 HASH := \#
 TAG_SQLITE3=$(shell printf "$(HASH)include <cowsql.h>\nvoid main(){cowsql_node_id n = 1;}" | $(CC) ${CGO_CFLAGS} -o /dev/null -xc - >/dev/null 2>&1 && echo "libsqlite3")
 GOPATH ?= $(shell $(GO) env GOPATH)
@@ -23,13 +23,13 @@ else
 	COWSQL_PATH=$(GOPATH)/deps/cowsql
 endif
 
-# section(Build): Build Incus
+# section(Build): Build HyperVE
 
 .PHONY: default
 default: build
 
 .PHONY: build
-# doc: Build all Incus binaries (same as make and make default)
+# doc: Build all HyperVE binaries (same as make and make default)
 build:
 ifeq "$(TAG_SQLITE3)" ""
 	@echo "Missing cowsql, run \"make deps\" to setup."
@@ -37,21 +37,21 @@ ifeq "$(TAG_SQLITE3)" ""
 endif
 
 	CC="$(CC)" CGO_LDFLAGS_ALLOW="$(CGO_LDFLAGS_ALLOW)" $(GO) install -v -tags "$(TAG_SQLITE3)" $(DEBUG) ./...
-	CGO_ENABLED=0 $(GO) install -v -tags netgo ./cmd/incus-migrate
-	CGO_ENABLED=0 $(GO) install -v -tags agent,netgo ./cmd/incus-agent
-	@echo "Incus built successfully"
+	CGO_ENABLED=0 $(GO) install -v -tags netgo ./cmd/hyperve-migrate
+	CGO_ENABLED=0 $(GO) install -v -tags agent,netgo ./cmd/hyperve-agent
+	@echo "HyperVE built successfully"
 
 .PHONY: client
-# doc: Build the Incus client
+# doc: Build the HyperVE client
 client:
-	$(GO) install -v -tags "$(TAG_SQLITE3)" $(DEBUG) ./cmd/incus
-	@echo "Incus client built successfully"
+	$(GO) install -v -tags "$(TAG_SQLITE3)" $(DEBUG) ./cmd/hyperve
+	@echo "HyperVE client built successfully"
 
 .PHONY: client-static
-# doc: Build a static Incus client with the translation catalogs embedded
+# doc: Build a static HyperVE client with the translation catalogs embedded
 client-static: catalogs
-	CGO_ENABLED=0 $(GO) install -v -tags netgo ./cmd/incus
-	@echo "Incus static client built successfully"
+	CGO_ENABLED=0 $(GO) install -v -tags netgo ./cmd/hyperve
+	@echo "HyperVE static client built successfully"
 
 .PHONY: catalogs
 # doc: Generate the translation catalogs embedded in builds without gettext
@@ -59,20 +59,20 @@ catalogs:
 	cd cmd/generate-catalogs && CGO_ENABLED=0 $(GO) build -o $(GOPATH)/bin/generate-catalogs
 	$(GOPATH)/bin/generate-catalogs po po/catalogs
 
-.PHONY: incus-agent
-# doc: Build the Incus agent
-incus-agent:
-	CGO_ENABLED=0 $(GO) install -v -tags agent,netgo ./cmd/incus-agent
-	@echo "Incus agent built successfully"
+.PHONY: hyperve-agent
+# doc: Build the HyperVE agent
+hyperve-agent:
+	CGO_ENABLED=0 $(GO) install -v -tags agent,netgo ./cmd/hyperve-agent
+	@echo "HyperVE agent built successfully"
 
-.PHONY: incus-migrate
-# doc: Build the Incus migration tool
-incus-migrate:
-	CGO_ENABLED=0 $(GO) install -v -tags netgo ./cmd/incus-migrate
-	@echo "Incus migration tool built successfully"
+.PHONY: hyperve-migrate
+# doc: Build the HyperVE migration tool
+hyperve-migrate:
+	CGO_ENABLED=0 $(GO) install -v -tags netgo ./cmd/hyperve-migrate
+	@echo "HyperVE migration tool built successfully"
 
 .PHONY: debug
-# doc: Build Incus in debug mode
+# doc: Build HyperVE in debug mode
 debug:
 ifeq "$(TAG_SQLITE3)" ""
 	@echo "Missing custom libsqlite3, run \"make deps\" to setup."
@@ -80,12 +80,12 @@ ifeq "$(TAG_SQLITE3)" ""
 endif
 
 	CC="$(CC)" CGO_LDFLAGS_ALLOW="$(CGO_LDFLAGS_ALLOW)" $(GO) install -v -tags "$(TAG_SQLITE3) logdebug" $(DEBUG) ./...
-	CGO_ENABLED=0 $(GO) install -v -tags "netgo,logdebug" ./cmd/incus-migrate
-	CGO_ENABLED=0 $(GO) install -v -tags "agent,netgo,logdebug" ./cmd/incus-agent
-	@echo "Incus built successfully"
+	CGO_ENABLED=0 $(GO) install -v -tags "netgo,logdebug" ./cmd/hyperve-migrate
+	CGO_ENABLED=0 $(GO) install -v -tags "agent,netgo,logdebug" ./cmd/hyperve-agent
+	@echo "HyperVE built successfully"
 
 .PHONY: nocache
-# doc: Build Incus ignoring the local Go cache
+# doc: Build HyperVE ignoring the local Go cache
 nocache:
 ifeq "$(TAG_SQLITE3)" ""
 	@echo "Missing custom libsqlite3, run \"make deps\" to setup."
@@ -93,12 +93,12 @@ ifeq "$(TAG_SQLITE3)" ""
 endif
 
 	CC="$(CC)" CGO_LDFLAGS_ALLOW="$(CGO_LDFLAGS_ALLOW)" $(GO) install -a -v -tags "$(TAG_SQLITE3)" $(DEBUG) ./...
-	CGO_ENABLED=0 $(GO) install -a -v -tags netgo ./cmd/incus-migrate
-	CGO_ENABLED=0 $(GO) install -a -v -tags agent,netgo ./cmd/incus-agent
-	@echo "Incus built successfully"
+	CGO_ENABLED=0 $(GO) install -a -v -tags netgo ./cmd/hyperve-migrate
+	CGO_ENABLED=0 $(GO) install -a -v -tags agent,netgo ./cmd/hyperve-agent
+	@echo "HyperVE built successfully"
 
 .PHONY: race
-# doc: Build Incus in race condition detection mode
+# doc: Build HyperVE in race condition detection mode
 race:
 ifeq "$(TAG_SQLITE3)" ""
 	@echo "Missing custom libsqlite3, run \"make deps\" to setup."
@@ -106,14 +106,14 @@ ifeq "$(TAG_SQLITE3)" ""
 endif
 
 	CC="$(CC)" CGO_LDFLAGS_ALLOW="$(CGO_LDFLAGS_ALLOW)" $(GO) install -race -v -tags "$(TAG_SQLITE3)" $(DEBUG) ./...
-	CGO_ENABLED=0 $(GO) install -v -tags netgo ./cmd/incus-migrate
-	CGO_ENABLED=0 $(GO) install -v -tags agent,netgo ./cmd/incus-agent
-	@echo "Incus built successfully"
+	CGO_ENABLED=0 $(GO) install -v -tags netgo ./cmd/hyperve-migrate
+	CGO_ENABLED=0 $(GO) install -v -tags agent,netgo ./cmd/hyperve-agent
+	@echo "HyperVE built successfully"
 
-# section(Dependencies): Manage Incus dependencies
+# section(Dependencies): Manage HyperVE dependencies
 
 .PHONY: deps
-# doc: Build Incus dependencies
+# doc: Build HyperVE dependencies
 deps:
 	@if [ ! -e "$(RAFT_PATH)" ]; then \
 		git clone --depth=1 "https://github.com/bimacoding/raft" "$(RAFT_PATH)"; \
@@ -149,7 +149,7 @@ deps:
 .PHONY: update-gomod
 # doc: Update Go dependencies
 update-gomod:
-ifneq "$(INCUS_OFFLINE)" ""
+ifneq "$(HYPERVE_OFFLINE)" ""
 	@echo "The update-gomod target cannot be run in offline mode."
 	exit 1
 endif
@@ -161,7 +161,7 @@ endif
 
 	@echo "Dependencies updated"
 
-# section(Schemas): Update Incus data schemas
+# section(Schemas): Update HyperVE data schemas
 
 .PHONY: update-ovsdb
 # doc: Update OVSDB schema
@@ -203,10 +203,10 @@ update-schema:
 .PHONY: update-api
 # doc: Update API schema
 update-api:
-ifeq "$(INCUS_OFFLINE)" ""
+ifeq "$(HYPERVE_OFFLINE)" ""
 	(cd / ; $(GO) install -v -x github.com/go-swagger/go-swagger/cmd/swagger@master)
 endif
-	swagger generate spec -o doc/rest-api.yaml -w ./cmd/incusd -m
+	swagger generate spec -o doc/rest-api.yaml -w ./cmd/hyperved -m
 
 .PHONY: update-metadata
 # doc: Update configuration metadata
@@ -224,7 +224,7 @@ ifeq ($(shell command -v fga),)
 endif
 	@printf 'package auth\n\n// Code generated by Makefile; DO NOT EDIT.\n\nvar authModel = `%s`\n' '$(shell fga model transform --file=./internal/server/auth/driver_openfga_model.openfga | jq -c)' > ./internal/server/auth/driver_openfga_model.go
 
-# section(Documentation): Build Incus documentation
+# section(Documentation): Build HyperVE documentation
 
 .PHONY: doc
 # doc: Setup the build environment and build the documentation
@@ -290,7 +290,7 @@ doc-woke: woke-install
 .PHONY: check
 # doc: Run the test suite
 check: default
-ifeq "$(INCUS_OFFLINE)" ""
+ifeq "$(HYPERVE_OFFLINE)" ""
 	(cd / ; $(GO) install -v -x github.com/rogpeppe/godeps@latest)
 	(cd / ; $(GO) install -v -x github.com/tsenart/deadcode@latest)
 	(cd / ; $(GO) install -v -x golang.org/x/lint/golint@latest)
@@ -377,7 +377,7 @@ update-po:
 # doc: Update POT file
 update-pot:
 	cd cmd/generate-pot && CGO_ENABLED=0 $(GO) build -o $(GOPATH)/bin/generate-pot
-	$(GOPATH)/bin/generate-pot -o po/$(DOMAIN).pot --package-name=$(DOMAIN) --msgid-bugs-address=lxc-devel@lists.linuxcontainers.org cmd/incus cmd/incus/color cmd/incus/usage shared/cliconfig
+	$(GOPATH)/bin/generate-pot -o po/$(DOMAIN).pot --package-name=$(DOMAIN) --msgid-bugs-address=lxc-devel@lists.linuxcontainers.org cmd/hyperve cmd/hyperve/color cmd/hyperve/usage shared/cliconfig
 
 .PHONY: build-mo
 # doc! Build MO files
@@ -393,24 +393,24 @@ dist: doc
 
 	# Create build dir
 	$(eval TMP := $(shell mktemp -d))
-	git archive --prefix=incus-$(VERSION)/ HEAD | tar -x -C $(TMP)
-	git show-ref HEAD | cut -d' ' -f1 > $(TMP)/incus-$(VERSION)/.gitref
+	git archive --prefix=hyperve-$(VERSION)/ HEAD | tar -x -C $(TMP)
+	git show-ref HEAD | cut -d' ' -f1 > $(TMP)/hyperve-$(VERSION)/.gitref
 
 	# Download dependencies
-	(cd $(TMP)/incus-$(VERSION) ; $(GO) mod vendor)
+	(cd $(TMP)/hyperve-$(VERSION) ; $(GO) mod vendor)
 
 	# Download the cowsql libraries
-	git clone --depth=1 https://github.com/cowsql/cowsql $(TMP)/incus-$(VERSION)/vendor/cowsql
-	(cd $(TMP)/incus-$(VERSION)/vendor/cowsql ; git show-ref HEAD | cut -d' ' -f1 > .gitref)
+	git clone --depth=1 https://github.com/cowsql/cowsql $(TMP)/hyperve-$(VERSION)/vendor/cowsql
+	(cd $(TMP)/hyperve-$(VERSION)/vendor/cowsql ; git show-ref HEAD | cut -d' ' -f1 > .gitref)
 
-	git clone --depth=1 https://github.com/cowsql/raft $(TMP)/incus-$(VERSION)/vendor/raft
-	(cd $(TMP)/incus-$(VERSION)/vendor/raft ; git show-ref HEAD | cut -d' ' -f1 > .gitref)
+	git clone --depth=1 https://github.com/cowsql/raft $(TMP)/hyperve-$(VERSION)/vendor/raft
+	(cd $(TMP)/hyperve-$(VERSION)/vendor/raft ; git show-ref HEAD | cut -d' ' -f1 > .gitref)
 
 	# Copy doc output
-	cp -r doc/html $(TMP)/incus-$(VERSION)/doc/html/
+	cp -r doc/html $(TMP)/hyperve-$(VERSION)/doc/html/
 
 	# Assemble tarball
-	tar --exclude-vcs -C $(TMP) -Jcf $(ARCHIVE).xz incus-$(VERSION)/
+	tar --exclude-vcs -C $(TMP) -Jcf $(ARCHIVE).xz hyperve-$(VERSION)/
 
 	# Cleanup
 	rm -Rf $(TMP)

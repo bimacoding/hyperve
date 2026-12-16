@@ -10,14 +10,14 @@ import (
 
 func TestMap_GetString_Valid(t *testing.T) {
 	// GIVEN
-	m := Map{"name": "incus"}
+	m := Map{"name": "hyperve"}
 
 	// WHEN
 	got, err := m.GetString("name")
 
 	// THEN
 	assert.NoError(t, err)
-	assert.Equal(t, "incus", got)
+	assert.Equal(t, "hyperve", got)
 }
 
 func TestMap_GetString_EmptyString(t *testing.T) {
@@ -75,14 +75,14 @@ func TestMap_GetString_WrongTypeBool(t *testing.T) {
 
 func TestMap_GetMap_Valid(t *testing.T) {
 	// GIVEN
-	m := Map{"inner": map[string]any{"name": "incus"}}
+	m := Map{"inner": map[string]any{"name": "hyperve"}}
 
 	// WHEN
 	got, err := m.GetMap("inner")
 
 	// THEN
 	assert.NoError(t, err)
-	assert.Equal(t, Map{"name": "incus"}, got)
+	assert.Equal(t, Map{"name": "hyperve"}, got)
 }
 
 func TestMap_GetMap_EmptyMap(t *testing.T) {
@@ -112,7 +112,7 @@ func TestMap_GetMap_MissingKey(t *testing.T) {
 
 func TestMap_GetMap_WrongTypeString(t *testing.T) {
 	// GIVEN
-	m := Map{"inner": "incus"}
+	m := Map{"inner": "hyperve"}
 
 	// WHEN
 	got, err := m.GetMap("inner")

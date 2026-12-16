@@ -85,10 +85,10 @@ var APIExtensions = []string{
 	"storage_api_volume_rename",
 	"network_sriov",
 	"console",
-	"restrict_dev_incus",
+	"restrict_dev_hyperve",
 	"migration_pre_copy",
 	"infiniband",
-	"dev_incus_events",
+	"dev_hyperve_events",
 	"proxy",
 	"network_dhcp_gateway",
 	"file_get_symlink",
@@ -102,7 +102,7 @@ var APIExtensions = []string{
 	"nvidia_runtime",
 	"container_mount_propagation",
 	"container_backup",
-	"dev_incus_images",
+	"dev_hyperve_images",
 	"container_local_cross_pool_handling",
 	"proxy_unix",
 	"proxy_udp",
@@ -628,7 +628,7 @@ func APIExtensionsCount() int {
 	// to believe that we have an API extensions count greater than we
 	// actually have. It's used by integration tests to exercise the
 	// cluster upgrade process.
-	artificialBump := os.Getenv("INCUS_ARTIFICIALLY_BUMP_API_EXTENSIONS")
+	artificialBump := os.Getenv("HYPERVE_ARTIFICIALLY_BUMP_API_EXTENSIONS")
 	if artificialBump != "" {
 		n, err := strconv.Atoi(artificialBump)
 		if err == nil {

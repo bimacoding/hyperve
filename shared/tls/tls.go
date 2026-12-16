@@ -180,8 +180,8 @@ func IsConnectionError(err error) bool {
 func InitTLSConfig() *tls.Config {
 	config := &tls.Config{}
 
-	// Restrict to TLS 1.3 unless INCUS_INSECURE_TLS is set.
-	if util.IsFalseOrEmpty(os.Getenv("INCUS_INSECURE_TLS")) {
+	// Restrict to TLS 1.3 unless HYPERVE_INSECURE_TLS is set.
+	if util.IsFalseOrEmpty(os.Getenv("HYPERVE_INSECURE_TLS")) {
 		config.MinVersion = tls.VersionTLS13
 	} else {
 		config.MinVersion = tls.VersionTLS12

@@ -1,11 +1,11 @@
-# Incus
+# HyperVE
 
-Incus is a modern, secure and powerful system container and virtual machine manager.
+HyperVE is a modern, secure and powerful system container and virtual machine manager.
 
 % Include content from [../README.md](../README.md)
 ```{include} ../README.md
-    :start-after: <!-- Include start Incus intro -->
-    :end-before: <!-- Include end Incus intro -->
+    :start-after: <!-- Include start HyperVE intro -->
+    :end-before: <!-- Include end HyperVE intro -->
 ```
 
 ## Security
@@ -28,7 +28,7 @@ See [Security](security.md) for detailed information.
 
 ## Project and community
 
-Incus is free software and developed under the [Apache 2 license](https://www.apache.org/licenses/LICENSE-2.0).
+HyperVE is free software and developed under the [Apache 2 license](https://www.apache.org/licenses/LICENSE-2.0).
 It’s an open source project that warmly welcomes community projects, contributions, suggestions, fixes and constructive feedback.
 
 - [Code of Conduct](https://github.com/lxc/incus/blob/main/CODE_OF_CONDUCT.md)

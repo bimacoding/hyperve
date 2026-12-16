@@ -32,12 +32,12 @@ type MountInfo struct {
 	Qcow2       bool                                 // Whether the disk is qcow2 formatted (from the volume config, not its content).
 }
 
-// Type represents an Incus storage pool type.
+// Type represents an HyperVE storage pool type.
 type Type interface {
 	Validate(config map[string]string) error
 }
 
-// Pool represents an Incus storage pool.
+// Pool represents an HyperVE storage pool.
 type Pool interface {
 	Type
 

@@ -59,7 +59,7 @@ type qmpCommand struct {
 	// Optional id for transaction identification associated with the command
 	// execution
 	//
-	// According QMP spec it should be any json value type. For incus `uint32`
+	// According QMP spec it should be any json value type. For hyperve `uint32`
 	// (skip zero) is good enough to identify transaction.
 	ID uint32 `json:"id,omitempty"`
 }

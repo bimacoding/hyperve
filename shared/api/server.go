@@ -82,7 +82,7 @@ type ServerEnvironment struct {
 	Project string `json:"project" yaml:"project"`
 
 	// Server implementation name
-	// Example: incus
+	// Example: hyperve
 	Server string `json:"server" yaml:"server"`
 
 	// Whether the server is part of a cluster

@@ -15,7 +15,7 @@ import (
 	cowsqlapi "github.com/cowsql/go-cowsql/cluster/api"
 	cowsqldb "github.com/cowsql/go-cowsql/cluster/db"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/internal/server/state"
 	"github.com/lxc/incus/v7/shared/logger"
 	"github.com/lxc/incus/v7/shared/subprocess"
@@ -26,19 +26,19 @@ import (
 // performing SQL queries against the cowsql server running on this node.
 const databaseEndpoint = "/internal/database"
 
-// PreUpdateCheck checks for the INCUS_CLUSTER_UPDATE env var and returns the resulting executable path.
+// PreUpdateCheck checks for the HYPERVE_CLUSTER_UPDATE env var and returns the resulting executable path.
 func PreUpdateCheck(s *state.State) (func() error, error) {
-	// If on IncusOS, start by trying an automatic update.
-	if s.OS.IncusOS != nil {
-		err := s.OS.IncusOS.TriggerSystemUpdateCheck()
+	// If on HyperVEOS, start by trying an automatic update.
+	if s.OS.HyperVEOS != nil {
+		err := s.OS.HyperVEOS.TriggerSystemUpdateCheck()
 		if err != nil {
 			return nil, err
 		}
 	}
 
-	updateExecutable := os.Getenv("INCUS_CLUSTER_UPDATE")
+	updateExecutable := os.Getenv("HYPERVE_CLUSTER_UPDATE")
 	if updateExecutable == "" {
-		logger.Debug("No INCUS_CLUSTER_UPDATE variable set, skipping auto-update")
+		logger.Debug("No HYPERVE_CLUSTER_UPDATE variable set, skipping auto-update")
 		return nil, nil
 	}
 
@@ -73,7 +73,7 @@ func NotifyUpgradeCompleted(s *state.State, networkCert *localtls.CertInfo, serv
 		return err
 	}
 
-	return notifier(func(client incus.InstanceServer) error {
+	return notifier(func(client hyperve.InstanceServer) error {
 		info, err := client.GetConnectionInfo()
 		if err != nil {
 			return fmt.Errorf("failed to get connection info: %w", err)

@@ -1,29 +1,29 @@
 (cluster-form)=
 # How to form a cluster
 
-When forming an Incus cluster, you start with a bootstrap server.
-This bootstrap server can be an existing Incus server or a newly installed one.
+When forming an HyperVE cluster, you start with a bootstrap server.
+This bootstrap server can be an existing HyperVE server or a newly installed one.
 
 After initializing the bootstrap server, you can join additional servers to the cluster.
 See {ref}`clustering-members` for more information.
 
-You can form the Incus cluster interactively by providing configuration information during the initialization process or by using preseed files that contain the full configuration.
+You can form the HyperVE cluster interactively by providing configuration information during the initialization process or by using preseed files that contain the full configuration.
 
 Make sure that your servers meet the {ref}`clustering-requirements` before forming the cluster.
 
 ## Configure the cluster interactively
 
-To form your cluster, you must first run `incus admin init` on the bootstrap server. After that, run it on the other servers that you want to join to the cluster.
+To form your cluster, you must first run `hyperve admin init` on the bootstrap server. After that, run it on the other servers that you want to join to the cluster.
 
-When forming a cluster interactively, you answer the questions that `incus admin init` prompts you with to configure the cluster.
+When forming a cluster interactively, you answer the questions that `hyperve admin init` prompts you with to configure the cluster.
 
 ### Initialize the bootstrap server
 
-To initialize the bootstrap server, run `incus admin init` and answer the questions according to your desired configuration.
+To initialize the bootstrap server, run `hyperve admin init` and answer the questions according to your desired configuration.
 
 You can accept the default values for most questions, but make sure to answer the following questions accordingly:
 
-- `Would you like to use Incus clustering?`
+- `Would you like to use HyperVE clustering?`
 
   Select **yes**.
 - `What IP address or DNS name should be used to reach this server?`
@@ -34,12 +34,12 @@ You can accept the default values for most questions, but make sure to answer th
   Select **no**.
 
 <details>
-<summary>Expand to see a full example for <code>incus admin init</code> on the bootstrap server</summary>
+<summary>Expand to see a full example for <code>hyperve admin init</code> on the bootstrap server</summary>
 
 ```{terminal}
-:input: incus admin init
+:input: hyperve admin init
 
-Would you like to use Incus clustering? (yes/no) [default=no]: yes
+Would you like to use HyperVE clustering? (yes/no) [default=no]: yes
 What IP address or DNS name should be used to reach this server? [default=192.0.2.101]:
 Are you joining an existing cluster? (yes/no) [default=no]: no
 What member name should be used to identify this server in the cluster? [default=server1]:
@@ -49,43 +49,43 @@ Create a new ZFS pool? (yes/no) [default=yes]:
 Would you like to use an existing empty block device (e.g. a disk or partition)? (yes/no) [default=no]:
 Size in GiB of the new loop device (1GiB minimum) [default=9GiB]:
 Do you want to configure a new remote storage pool? (yes/no) [default=no]:
-Would you like to configure Incus to use an existing bridge or host interface? (yes/no) [default=no]:
+Would you like to configure HyperVE to use an existing bridge or host interface? (yes/no) [default=no]:
 Would you like stale cached images to be updated automatically? (yes/no) [default=yes]:
-Would you like a YAML "incus admin init" preseed to be printed? (yes/no) [default=no]:
+Would you like a YAML "hyperve admin init" preseed to be printed? (yes/no) [default=no]:
 ```
 
 </details>
 
 After the initialization process finishes, your first cluster member should be up and available on your network.
-You can check this with [`incus cluster list`](incus_cluster_list.md).
+You can check this with [`hyperve cluster list`](hyperve_cluster_list.md).
 
 ### Convert an existing server into bootstrap server
 
-If you are intending to convert an existing Incus server with instances into the bootstrap server for a new cluster, there is a slightly different procedure.
+If you are intending to convert an existing HyperVE server with instances into the bootstrap server for a new cluster, there is a slightly different procedure.
 
-Firstly, ensure the `core.https_address` (or `cluster.https_address`) is configured to a specific IP or DNS address using `incus config set core.https_address=[IP_OR_DNS]:8443`. The default wildcard value cannot be used in clustered mode.
+Firstly, ensure the `core.https_address` (or `cluster.https_address`) is configured to a specific IP or DNS address using `hyperve config set core.https_address=[IP_OR_DNS]:8443`. The default wildcard value cannot be used in clustered mode.
 
-Then you can run `incus cluster enable memberName` and continue with the steps below to join in additional cluster members.
+Then you can run `hyperve cluster enable memberName` and continue with the steps below to join in additional cluster members.
 
 ### Join additional servers
 
 You can now join further servers to the cluster.
 
 ```{note}
-The servers that you add should be newly installed Incus servers.
+The servers that you add should be newly installed HyperVE servers.
 If you are using existing servers, make sure to clear their contents before joining them, because any existing data on them will be lost.
 ```
 
-To join a server to the cluster, run `incus admin init` on the cluster.
+To join a server to the cluster, run `hyperve admin init` on the cluster.
 Joining an existing cluster requires root privileges, so make sure to run the command as root or with `sudo`.
 
 Basically, the initialization process consists of the following steps:
 
 1. Request to join an existing cluster.
 
-   Answer the first questions that `incus admin init` asks accordingly:
+   Answer the first questions that `hyperve admin init` asks accordingly:
 
-   - `Would you like to use Incus clustering?`
+   - `Would you like to use HyperVE clustering?`
 
      Select **yes**.
    - `What IP address or DNS name should be used to reach this server?`
@@ -105,13 +105,13 @@ Basically, the initialization process consists of the following steps:
    If you configured your cluster to use {ref}`authentication tokens <authentication-token>`, you must generate a join token for each new member.
    To do so, run the following command on an existing cluster member (for example, the bootstrap server):
 
-       incus cluster add <new_member_name>
+       hyperve cluster add <new_member_name>
 
    This command returns a single-use join token that is valid for a configurable time (see {config:option}`server-cluster:cluster.join_token_expiry`).
-   Enter this token when `incus admin init` prompts you for the join token.
+   Enter this token when `hyperve admin init` prompts you for the join token.
 
    The join token contains the addresses of the existing online members, as well as a single-use secret and the fingerprint of the cluster certificate.
-   This reduces the amount of questions that you must answer during `incus admin init`, because the join token can be used to answer these questions automatically.
+   This reduces the amount of questions that you must answer during `hyperve admin init`, because the join token can be used to answer these questions automatically.
    ````
 
    `````
@@ -122,16 +122,16 @@ Basically, the initialization process consists of the following steps:
    You can accept the default values or specify custom values for each server.
 
 <details>
-<summary>Expand to see full examples for <code>incus admin init</code> on additional servers</summary>
+<summary>Expand to see full examples for <code>hyperve admin init</code> on additional servers</summary>
 
 `````{tabs}
 
 ````{group-tab} Authentication tokens
 
 ```{terminal}
-:input: sudo incus admin init
+:input: sudo hyperve admin init
 
-Would you like to use Incus clustering? (yes/no) [default=no]: yes
+Would you like to use HyperVE clustering? (yes/no) [default=no]: yes
 What IP address or DNS name should be used to reach this server? [default=192.0.2.102]:
 Are you joining an existing cluster? (yes/no) [default=no]: yes
 Do you have a join token? (yes/no/[token]) [default=no]: yes
@@ -140,7 +140,7 @@ All existing data is lost when joining a cluster, continue? (yes/no) [default=no
 Choose "size" property for storage pool "local":
 Choose "source" property for storage pool "local":
 Choose "zfs.pool_name" property for storage pool "local":
-Would you like a YAML "incus admin init" preseed to be printed? (yes/no) [default=no]:
+Would you like a YAML "hyperve admin init" preseed to be printed? (yes/no) [default=no]:
 ```
 
 ````
@@ -149,17 +149,17 @@ Would you like a YAML "incus admin init" preseed to be printed? (yes/no) [defaul
 </details>
 
 After the initialization process finishes, your server is added as a new cluster member.
-You can check this with [`incus cluster list`](incus_cluster_list.md).
+You can check this with [`hyperve cluster list`](hyperve_cluster_list.md).
 
 ## Configure the cluster through preseed files
 
-To form your cluster, you must first run `incus admin init` on the bootstrap server.
+To form your cluster, you must first run `hyperve admin init` on the bootstrap server.
 After that, run it on the other servers that you want to join to the cluster.
 
-Instead of answering the `incus admin init` questions interactively, you can provide the required information through preseed files.
-You can feed a file to `incus admin init` with the following command:
+Instead of answering the `hyperve admin init` questions interactively, you can provide the required information through preseed files.
+You can feed a file to `hyperve admin init` with the following command:
 
-    cat <preseed-file> | incus admin init --preseed
+    cat <preseed-file> | hyperve admin init --preseed
 
 You need a different preseed file for every server.
 
@@ -190,7 +190,7 @@ storage_pools:
 - name: my-pool
   driver: zfs
 networks:
-- name: incusbr0
+- name: hypervebr0
   type: bridge
 profiles:
 - name: default
@@ -202,7 +202,7 @@ profiles:
     eth0:
       name: eth0
       nictype: bridged
-      parent: incusbr0
+      parent: hypervebr0
       type: nic
 cluster:
   server_name: server1

@@ -209,7 +209,7 @@
 						"pool": {
 							"longdesc": "",
 							"required": "no",
-							"shortdesc": "The storage pool to which the disk device belongs (only applicable for storage volumes managed by Incus)",
+							"shortdesc": "The storage pool to which the disk device belongs (only applicable for storage volumes managed by HyperVE)",
 							"type": "string"
 						}
 					},
@@ -3161,7 +3161,7 @@
 							"condition": "virtual machine",
 							"liveupdate": "no",
 							"longdesc": "",
-							"shortdesc": "QMP commands to run before Incus QEMU initialization",
+							"shortdesc": "QMP commands to run before HyperVE QEMU initialization",
 							"type": "blob"
 						}
 					},
@@ -3179,7 +3179,7 @@
 							"condition": "virtual machine",
 							"liveupdate": "no",
 							"longdesc": "",
-							"shortdesc": "QMP commands to run after Incus QEMU initialization and before the VM has started",
+							"shortdesc": "QMP commands to run after HyperVE QEMU initialization and before the VM has started",
 							"type": "blob"
 						}
 					},
@@ -3227,7 +3227,7 @@
 					{
 						"limits.cpu.nodes": {
 							"liveupdate": "yes (containers only)",
-							"longdesc": "A comma-separated list of NUMA node IDs or ranges to place the instance CPUs on.\nAlternatively, the value `balanced` may be used to have Incus pick the least busy NUMA node on startup.\n\nSee {ref}`instance-options-limits-cpu-container` for more information.",
+							"longdesc": "A comma-separated list of NUMA node IDs or ranges to place the instance CPUs on.\nAlternatively, the value `balanced` may be used to have HyperVE pick the least busy NUMA node on startup.\n\nSee {ref}`instance-options-limits-cpu-container` for more information.",
 							"shortdesc": "Which NUMA nodes to place the instance CPUs on",
 							"type": "string"
 						}
@@ -3429,7 +3429,7 @@
 							"defaultdesc": "`true`",
 							"liveupdate": "yes",
 							"longdesc": "",
-							"shortdesc": "Whether the `incus-agent` is queried for state information and metrics",
+							"shortdesc": "Whether the `hyperve-agent` is queried for state information and metrics",
 							"type": "bool"
 						}
 					},
@@ -3493,8 +3493,8 @@
 						"security.guestapi": {
 							"defaultdesc": "`true`",
 							"liveupdate": "yes",
-							"longdesc": "See {ref}`dev-incus` for more information.",
-							"shortdesc": "Whether `/dev/incus` is present in the instance",
+							"longdesc": "See {ref}`dev-hyperve` for more information.",
+							"shortdesc": "Whether `/dev/hyperve` is present in the instance",
 							"type": "bool"
 						}
 					},
@@ -3550,7 +3550,7 @@
 						"security.nesting": {
 							"defaultdesc": "`false` (containers), `true` (VMs)",
 							"liveupdate": "yes (containers only)",
-							"longdesc": "For containers, this controls whether Incus (nested) can be run inside of the instance.\nFor virtual machines, setting this to `false` disables nested virtualization (turns off the `svm` and `vmx` CPU flags).\nExplicitly setting this to `true` on a virtual machine also makes it use non-shared memory (allowing transparent huge pages) unless a device requires shared memory, see {ref}`performance-tuning-vm-memory`.",
+							"longdesc": "For containers, this controls whether HyperVE (nested) can be run inside of the instance.\nFor virtual machines, setting this to `false` disables nested virtualization (turns off the `svm` and `vmx` CPU flags).\nExplicitly setting this to `true` on a virtual machine also makes it use non-shared memory (allowing transparent huge pages) unless a device requires shared memory, see {ref}`performance-tuning-vm-memory`.",
 							"shortdesc": "Whether to allow nesting inside of the instance",
 							"type": "bool"
 						}
@@ -3822,7 +3822,7 @@
 					{
 						"security.tags": {
 							"liveupdate": "yes",
-							"longdesc": "Tags are made of lowercase letters, digits, dots, dashes and underscores and are at most 64 characters long.\nThey are exposed to the authorization backend but don't affect Incus' own authorization decisions.",
+							"longdesc": "Tags are made of lowercase letters, digits, dots, dashes and underscores and are at most 64 characters long.\nThey are exposed to the authorization backend but don't affect HyperVE' own authorization decisions.",
 							"shortdesc": "Comma-separated list of security tags for the authorization backend",
 							"type": "string"
 						}
@@ -4565,7 +4565,7 @@
 					{
 						"dns.domain": {
 							"condition": "-",
-							"default": "`incus`",
+							"default": "`hyperve`",
 							"longdesc": "Set to `none` to not advertise a domain and resolve instance names without one.",
 							"shortdesc": "Domain to advertise to DHCP clients and use for DNS resolution",
 							"type": "string"
@@ -4585,7 +4585,7 @@
 							"condition": "-",
 							"default": "`managed`",
 							"longdesc": "",
-							"shortdesc": "DNS registration mode: none for no DNS record, managed for Incus-generated static records or dynamic for client-generated records",
+							"shortdesc": "DNS registration mode: none for no DNS record, managed for HyperVE-generated static records or dynamic for client-generated records",
 							"type": "string"
 						}
 					},
@@ -5082,7 +5082,7 @@
 					},
 					{
 						"ovn.transit.pattern": {
-							"defaultdesc": "`ts-incus-{{ integrationName }}-{{ projectName }}-{{ networkName }}`",
+							"defaultdesc": "`ts-hyperve-{{ integrationName }}-{{ projectName }}-{{ networkName }}`",
 							"longdesc": "Specify a Pongo2 template string that represents the transit switch name.\nThis template gets access to the project name (`projectName`),\nintegration name (`integrationName`), network name (`networkName`)\nand peer name (`peerName`).\n",
 							"shortdesc": "Template for the transit switch name",
 							"type": "string"
@@ -5244,7 +5244,7 @@
 					},
 					{
 						"dns.domain": {
-							"default": "`incus`",
+							"default": "`hyperve`",
 							"longdesc": "Set to `none` to not advertise a domain and register instance names without one.",
 							"shortdesc": "Domain to advertise to DHCP clients and use for DNS resolution",
 							"type": "string"
@@ -6220,7 +6220,7 @@
 						"restricted.containers.nesting": {
 							"defaultdesc": "`block`",
 							"longdesc": "Possible values are `allow` or `block`.\nWhen set to `allow`, {config:option}`instance-security:security.nesting` can be set to `true` for an instance.",
-							"shortdesc": "Whether to prevent running nested Incus",
+							"shortdesc": "Whether to prevent running nested HyperVE",
 							"type": "string"
 						}
 					},
@@ -7148,7 +7148,7 @@
 					},
 					{
 						"loki.api.url": {
-							"longdesc": "Specify the protocol, name or IP and port. For example `https://loki.example.com:3100`. Incus will automatically add the `/loki/api/v1/push` suffix so there's no need to add it here.",
+							"longdesc": "Specify the protocol, name or IP and port. For example `https://loki.example.com:3100`. HyperVE will automatically add the `/loki/api/v1/push` suffix so there's no need to add it here.",
 							"scope": "global",
 							"shortdesc": "URL to the Loki server",
 							"type": "string"
@@ -7373,7 +7373,7 @@
 					},
 					{
 						"storage.linstor.satellite.name": {
-							"longdesc": "Set this option to the name of the local LINSTOR satellite node, should it be different from the Incus server name.",
+							"longdesc": "Set this option to the name of the local LINSTOR satellite node, should it be different from the HyperVE server name.",
 							"scope": "global",
 							"shortdesc": "LINSTOR satellite node name override",
 							"type": "string"
@@ -7820,7 +7820,7 @@
 							"default": "`true`",
 							"longdesc": "",
 							"scope": "global",
-							"shortdesc": "Whether the `radosgw` `incus-admin` user existed at creation time",
+							"shortdesc": "Whether the `radosgw` `hyperve-admin` user existed at creation time",
 							"type": "string"
 						}
 					}
@@ -7900,7 +7900,7 @@
 					},
 					{
 						"linstor.resource_group.name": {
-							"default": "`incus`",
+							"default": "`hyperve`",
 							"longdesc": "",
 							"scope": "global",
 							"shortdesc": "Name of the LINSTOR resource group that will be used for the storage pool",
@@ -7927,7 +7927,7 @@
 					},
 					{
 						"linstor.volume.prefix": {
-							"default": "`incus-volume-`",
+							"default": "`hyperve-volume-`",
 							"longdesc": "",
 							"scope": "global",
 							"shortdesc": "The prefix to use for the internal names of LINSTOR-managed volumes. Cannot be updated after the storage pool is created",
@@ -7936,7 +7936,7 @@
 					},
 					{
 						"source": {
-							"default": "`incus`",
+							"default": "`hyperve`",
 							"longdesc": "",
 							"scope": "global",
 							"shortdesc": "LINSTOR storage pool name. Alias for `linstor.resource_group.name`. Use either either one or the other or make sure they have the same value.",
@@ -7978,7 +7978,7 @@
 					},
 					{
 						"lvm.thinpool_name": {
-							"default": "`IncusThinPool`",
+							"default": "`HyperVEThinPool`",
 							"longdesc": "",
 							"scope": "local",
 							"shortdesc": "Thin pool where volumes are created. Not usable with `lvmcluster`.",

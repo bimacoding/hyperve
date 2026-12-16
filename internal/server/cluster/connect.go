@@ -13,7 +13,7 @@ import (
 
 	cowsqlcluster "github.com/cowsql/go-cowsql/cluster"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	clusterRequest "github.com/lxc/incus/v7/internal/server/cluster/request"
 	"github.com/lxc/incus/v7/internal/server/db"
 	"github.com/lxc/incus/v7/internal/server/request"
@@ -30,13 +30,13 @@ func init() {
 	storagePools.ConnectIfInstanceIsRemote = ConnectIfInstanceIsRemote
 }
 
-// Connect is a convenience around incus.ConnectIncus that configures the client
+// Connect is a convenience around hyperve.ConnectHyperVE that configures the client
 // with the correct parameters for node-to-node communication.
 //
 // If 'notify' switch is true, then the user agent will be set to the special
 // to the UserAgentNotifier value, which can be used in some cases to distinguish
 // between a regular client request and an internal cluster request.
-func Connect(address string, networkCert *localtls.CertInfo, serverCert *localtls.CertInfo, r *http.Request, notify bool) (incus.InstanceServer, error) {
+func Connect(address string, networkCert *localtls.CertInfo, serverCert *localtls.CertInfo, r *http.Request, notify bool) (hyperve.InstanceServer, error) {
 	// Wait for a connection to the events API first for non-notify connections.
 	if !notify {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Duration(10)*time.Second)
@@ -47,7 +47,7 @@ func Connect(address string, networkCert *localtls.CertInfo, serverCert *localtl
 		}
 	}
 
-	args := &incus.ConnectionArgs{
+	args := &hyperve.ConnectionArgs{
 		IdenticalCertificate: true,
 		TLSServerCert:        string(networkCert.PublicKey()),
 		TLSClientCert:        string(serverCert.PublicKey()),
@@ -75,7 +75,7 @@ func Connect(address string, networkCert *localtls.CertInfo, serverCert *localtl
 
 	// Connect to the target server.
 	serverURL := fmt.Sprintf("https://%s", address)
-	return incus.ConnectIncus(serverURL, args)
+	return hyperve.ConnectHyperVE(serverURL, args)
 }
 
 // setRequestorHeaders sets the requestor details of the request being handled on an outgoing cluster request.
@@ -132,7 +132,7 @@ func setRequestorHeaders(r *http.Request, req *http.Request) {
 // ConnectIfInstanceIsRemote figures out the address of the cluster member which is running the instance with the
 // given name in the specified project. If it's not the local member will connect to it and return the connected
 // client (configured with the specified project), otherwise it will just return nil.
-func ConnectIfInstanceIsRemote(s *state.State, projectName string, instName string, r *http.Request) (incus.InstanceServer, error) {
+func ConnectIfInstanceIsRemote(s *state.State, projectName string, instName string, r *http.Request) (hyperve.InstanceServer, error) {
 	// No need to connect if not clustered.
 	if !s.ServerClustered {
 		return nil, nil
@@ -165,7 +165,7 @@ func ConnectIfInstanceIsRemote(s *state.State, projectName string, instName stri
 // ConnectIfVolumeIsRemote figures out the address of the cluster member on which the volume with the given name is
 // defined. If it's not the local cluster member it will connect to it and return the connected client, otherwise
 // it just returns nil. If there is more than one cluster member with a matching volume name, an error is returned.
-func ConnectIfVolumeIsRemote(s *state.State, poolName string, projectName string, volumeName string, volumeType int, networkCert *localtls.CertInfo, serverCert *localtls.CertInfo, r *http.Request) (incus.InstanceServer, error) {
+func ConnectIfVolumeIsRemote(s *state.State, poolName string, projectName string, volumeName string, volumeType int, networkCert *localtls.CertInfo, serverCert *localtls.CertInfo, r *http.Request) (hyperve.InstanceServer, error) {
 	localNodeID := s.DB.Cluster.GetNodeID()
 	var err error
 	var nodes []db.NodeInfo
@@ -269,7 +269,7 @@ func ConnectIfVolumeIsRemote(s *state.State, poolName string, projectName string
 // is defined. If it's not the local cluster member it will connect to it and return the connected client,
 // otherwise it just returns nil. If there is more than one cluster member with a matching bucket name, an error
 // is returned.
-func ConnectIfBucketIsRemote(s *state.State, poolName string, projectName string, bucketName string, networkCert *localtls.CertInfo, serverCert *localtls.CertInfo, r *http.Request) (incus.InstanceServer, error) {
+func ConnectIfBucketIsRemote(s *state.State, poolName string, projectName string, bucketName string, networkCert *localtls.CertInfo, serverCert *localtls.CertInfo, r *http.Request) (hyperve.InstanceServer, error) {
 	// No need to connect if not clustered.
 	if !s.ServerClustered {
 		return nil, nil
@@ -321,7 +321,7 @@ func ConnectIfBucketIsRemote(s *state.State, poolName string, projectName string
 // already exists with a different name or type, then no error is returned.
 func SetupTrust(serverCert *localtls.CertInfo, serverName string, targetAddress string, targetCert string, targetToken string) error {
 	// Connect to the target cluster node.
-	args := &incus.ConnectionArgs{
+	args := &hyperve.ConnectionArgs{
 		TLSServerCert: targetCert,
 		UserAgent:     version.UserAgent,
 		SkipGetEvents: true,
@@ -335,7 +335,7 @@ func SetupTrust(serverCert *localtls.CertInfo, serverName string, targetAddress 
 
 	args.Proxy = proxy
 
-	target, err := incus.ConnectIncus(fmt.Sprintf("https://%s", targetAddress), args)
+	target, err := hyperve.ConnectHyperVE(fmt.Sprintf("https://%s", targetAddress), args)
 	if err != nil {
 		return fmt.Errorf("Failed to connect to target cluster node %q: %w", targetAddress, err)
 	}
@@ -365,7 +365,7 @@ func SetupTrust(serverCert *localtls.CertInfo, serverName string, targetAddress 
 // error is returned. And if the existing certificate is the correct type and name then nothing more is done.
 func UpdateTrust(serverCert *localtls.CertInfo, serverName string, targetAddress string, targetCert string) error {
 	// Connect to the target cluster node.
-	args := &incus.ConnectionArgs{
+	args := &hyperve.ConnectionArgs{
 		TLSClientCert: string(serverCert.PublicKey()),
 		TLSClientKey:  string(serverCert.PrivateKey()),
 		TLSServerCert: targetCert,
@@ -381,7 +381,7 @@ func UpdateTrust(serverCert *localtls.CertInfo, serverName string, targetAddress
 
 	args.Proxy = proxy
 
-	target, err := incus.ConnectIncus(fmt.Sprintf("https://%s", targetAddress), args)
+	target, err := hyperve.ConnectHyperVE(fmt.Sprintf("https://%s", targetAddress), args)
 	if err != nil {
 		return fmt.Errorf("Failed to connect to target cluster node %q: %w", targetAddress, err)
 	}
@@ -426,5 +426,5 @@ func HasConnectivity(networkCert *localtls.CertInfo, serverCert *localtls.CertIn
 		return err == nil
 	}
 
-	return cowsqlcluster.HasConnectivity(networkCert, serverCert, address, !util.IsFalseOrEmpty(os.Getenv("INCUS_INSECURE_TLS")))
+	return cowsqlcluster.HasConnectivity(networkCert, serverCert, address, !util.IsFalseOrEmpty(os.Getenv("HYPERVE_INSECURE_TLS")))
 }

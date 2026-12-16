@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+SHARE=agent
+VOLUME="/Volumes/$SHARE"
+PREFIX=/var/run/hyperve_agent
+
+mkdir -p "$PREFIX"
+
+# Mount the agent share.
+if [ ! -e "$VOLUME" ]; then
+    mount_9p "$SHARE" || fail "Couldn't mount 9p"
+fi
+
+# Transfer the agent binary.
+rm -f "$PREFIX/hyperve-agent"
+cp -a "$VOLUME/hyperve-agent.macos.$(uname -m)" "$PREFIX/hyperve-agent"
+chown root:wheel "$PREFIX/hyperve-agent"
+
+# Unmount the temporary mount.
+umount "$VOLUME"
+
+# Re-exec the agent.
+exec "$PREFIX/hyperve-agent" "$@"

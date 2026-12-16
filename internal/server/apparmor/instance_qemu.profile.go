@@ -42,7 +42,7 @@ profile "{{ .name }}" flags=(attach_disconnected,mediate_deleted) {
   /sys/class/                               r,
   /sys/devices/**                           r,
   /sys/module/vhost/**                      r,
-  /tmp/incus_sev_*                          r,
+  /tmp/hyperve_sev_*                          r,
 {{- range $index, $element := .edk2Paths }}
   {{ $element }}/**                         kr,
 {{- end }}
@@ -60,7 +60,7 @@ profile "{{ .name }}" flags=(attach_disconnected,mediate_deleted) {
   /dev/dri/**                               rw,
 
   deny capability sys_admin,
-  deny /var/lib/incus/.cache/               wklx,
+  deny /var/lib/hyperve/.cache/               wklx,
   /usr/share/drirc.d/                       r,
   /usr/share/drirc.d/**                     r,
   /usr/share/glvnd/egl_vendor.d/            r,
@@ -93,7 +93,7 @@ profile "{{ .name }}" flags=(attach_disconnected,mediate_deleted) {
 {{- if .customVolumesPath }}
   {{ .customVolumesPath }}/** rwk,
 {{- end }}
-  /tmp/incus_screenshot_{{ .id }} rwk,
+  /tmp/hyperve_screenshot_{{ .id }} rwk,
 
   # Needed for the fork sub-commands
   {{ .exePath }} mr,

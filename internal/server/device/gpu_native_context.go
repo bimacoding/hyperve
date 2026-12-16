@@ -183,7 +183,7 @@ func (d *gpuNativeContext) startVM() (*deviceConfig.RunConfig, error) {
 	// QEMU runs as an unprivileged user and virglrenderer only opens the render node
 	// once the guest starts using the GPU, well after privileges were dropped. Grant
 	// that user access through a POSIX ACL on the node. The entry is left in place on
-	// stop: it only covers the Incus unprivileged user and AppArmor keeps VMs without
+	// stop: it only covers the HyperVE unprivileged user and AppArmor keeps VMs without
 	// a native context GPU away from the node.
 	if d.state.OS.UnprivUser != "" {
 		err = linux.GrantPosixACLUser(rendernode, d.state.OS.UnprivUID, 0o6)

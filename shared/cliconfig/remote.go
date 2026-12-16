@@ -16,7 +16,7 @@ import (
 
 	"github.com/zitadel/oidc/v3/pkg/oidc"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/shared/api"
 	"github.com/lxc/incus/v7/shared/subprocess"
 	"github.com/lxc/incus/v7/shared/util"
@@ -125,11 +125,11 @@ func (c *Config) ParseRemote(raw string) (string, string, error) {
 	return result[0], result[1], nil
 }
 
-func (c *Config) getInstanceServer(args *incus.ConnectionArgs, remote Remote, addr string) (incus.InstanceServer, error) {
+func (c *Config) getInstanceServer(args *hyperve.ConnectionArgs, remote Remote, addr string) (hyperve.InstanceServer, error) {
 	// Unix socket
 	remoteAddr, hasUnixPrefix := strings.CutPrefix(addr, "unix:")
 	if hasUnixPrefix {
-		d, err := incus.ConnectIncusUnix(strings.TrimPrefix(remoteAddr, "//"), args)
+		d, err := hyperve.ConnectHyperVEUnix(strings.TrimPrefix(remoteAddr, "//"), args)
 		if err != nil {
 			netErr, ok := errors.AsType[*net.OpError](err)
 			if ok {
@@ -137,9 +137,9 @@ func (c *Config) getInstanceServer(args *incus.ConnectionArgs, remote Remote, ad
 
 				switch errMsg {
 				case "connect: connection refused", "connect: no such file or directory":
-					return nil, fmt.Errorf("The incus daemon doesn't appear to be started (socket path: %s)", netErr.Addr)
+					return nil, fmt.Errorf("The hyperve daemon doesn't appear to be started (socket path: %s)", netErr.Addr)
 				case "connect: permission denied":
-					return nil, fmt.Errorf("You don't have the needed permissions to talk to the incus daemon (socket path: %s)", netErr.Addr)
+					return nil, fmt.Errorf("You don't have the needed permissions to talk to the hyperve daemon (socket path: %s)", netErr.Addr)
 				}
 
 				return nil, err
@@ -165,8 +165,8 @@ func (c *Config) getInstanceServer(args *incus.ConnectionArgs, remote Remote, ad
 		return nil, errors.New("Missing TLS client certificate and key")
 	}
 
-	// Connect to Incus.
-	d, err := incus.ConnectIncus(addr, args)
+	// Connect to HyperVE.
+	d, err := hyperve.ConnectHyperVE(addr, args)
 	if err != nil {
 		return nil, err
 	}
@@ -184,7 +184,7 @@ func (c *Config) getInstanceServer(args *incus.ConnectionArgs, remote Remote, ad
 }
 
 // GetInstanceServer returns a InstanceServer struct for the remote.
-func (c *Config) GetInstanceServer(name string) (incus.InstanceServer, error) {
+func (c *Config) GetInstanceServer(name string) (hyperve.InstanceServer, error) {
 	// Handle "local" on non-Linux
 	if name == "local" && runtime.GOOS != "linux" {
 		return nil, ErrNotLinux
@@ -197,7 +197,7 @@ func (c *Config) GetInstanceServer(name string) (incus.InstanceServer, error) {
 	}
 
 	// Quick checks.
-	if remote.Public || remote.Protocol != "incus" {
+	if remote.Public || remote.Protocol != "hyperve" {
 		return nil, errors.New("The remote isn't a private server")
 	}
 
@@ -250,11 +250,11 @@ func (c *Config) GetInstanceServer(name string) (incus.InstanceServer, error) {
 	return nil, errors.Join(errs...)
 }
 
-func (c *Config) getImageServer(args *incus.ConnectionArgs, remote Remote, addr string) (incus.ImageServer, error) {
+func (c *Config) getImageServer(args *hyperve.ConnectionArgs, remote Remote, addr string) (hyperve.ImageServer, error) {
 	// Unix socket
 	remoteAddr, hasUnixPrefix := strings.CutPrefix(addr, "unix:")
 	if hasUnixPrefix {
-		d, err := incus.ConnectIncusUnix(strings.TrimPrefix(remoteAddr, "//"), args)
+		d, err := hyperve.ConnectHyperVEUnix(strings.TrimPrefix(remoteAddr, "//"), args)
 		if err != nil {
 			return nil, err
 		}
@@ -273,7 +273,7 @@ func (c *Config) getImageServer(args *incus.ConnectionArgs, remote Remote, addr 
 
 	// HTTPs (simplestreams)
 	if remote.Protocol == "simplestreams" {
-		d, err := incus.ConnectSimpleStreams(addr, args)
+		d, err := hyperve.ConnectSimpleStreams(addr, args)
 		if err != nil {
 			return nil, err
 		}
@@ -317,7 +317,7 @@ func (c *Config) getImageServer(args *incus.ConnectionArgs, remote Remote, addr 
 			addr = u.String()
 		}
 
-		d, err := incus.ConnectOCI(addr, args)
+		d, err := hyperve.ConnectOCI(addr, args)
 		if err != nil {
 			return nil, err
 		}
@@ -327,7 +327,7 @@ func (c *Config) getImageServer(args *incus.ConnectionArgs, remote Remote, addr 
 
 	// HTTPs (public)
 	if remote.Public {
-		d, err := incus.ConnectPublicIncus(addr, args)
+		d, err := hyperve.ConnectPublicHyperVE(addr, args)
 		if err != nil {
 			return nil, err
 		}
@@ -336,7 +336,7 @@ func (c *Config) getImageServer(args *incus.ConnectionArgs, remote Remote, addr 
 	}
 
 	// HTTPs (private)
-	d, err := incus.ConnectIncus(addr, args)
+	d, err := hyperve.ConnectHyperVE(addr, args)
 	if err != nil {
 		return nil, err
 	}
@@ -354,7 +354,7 @@ func (c *Config) getImageServer(args *incus.ConnectionArgs, remote Remote, addr 
 }
 
 // GetImageServer returns a ImageServer struct for the remote.
-func (c *Config) GetImageServer(name string) (incus.ImageServer, error) {
+func (c *Config) GetImageServer(name string) (hyperve.ImageServer, error) {
 	// Handle "local" on non-Linux
 	if name == "local" && runtime.GOOS != "linux" {
 		return nil, ErrNotLinux
@@ -367,7 +367,7 @@ func (c *Config) GetImageServer(name string) (incus.ImageServer, error) {
 	}
 
 	// See if we can shortcut things through the keepalive daemon.
-	if !remote.Public && remote.Protocol == "incus" && remote.KeepAlive > 0 {
+	if !remote.Public && remote.Protocol == "hyperve" && remote.KeepAlive > 0 {
 		d, err := c.handleKeepAlive(remote, name)
 		if err == nil {
 			// Apply the project config
@@ -425,9 +425,9 @@ func (c *Config) GetImageServer(name string) (incus.ImageServer, error) {
 // It constructs the necessary connection arguments based on the remote's configuration, including authentication type,
 // authentication interactors, cookie jar, OIDC tokens, TLS certificates, and client key.
 // The function returns the connection arguments or an error if any configuration is missing or encounters a problem.
-func (c *Config) getConnectionArgs(name string, addr string) (*incus.ConnectionArgs, error) {
+func (c *Config) getConnectionArgs(name string, addr string) (*hyperve.ConnectionArgs, error) {
 	remote := c.Remotes[name]
-	args := incus.ConnectionArgs{
+	args := hyperve.ConnectionArgs{
 		UserAgent: c.UserAgent,
 		AuthType:  remote.AuthType,
 	}
@@ -482,7 +482,7 @@ func (c *Config) getConnectionArgs(name string, addr string) (*incus.ConnectionA
 	}
 
 	// Stop here if no client certificate involved
-	if remote.Protocol != "incus" || slices.Contains([]string{api.AuthenticationMethodOIDC}, remote.AuthType) {
+	if remote.Protocol != "hyperve" || slices.Contains([]string{api.AuthenticationMethodOIDC}, remote.AuthType) {
 		return &args, nil
 	}
 

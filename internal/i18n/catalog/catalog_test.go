@@ -10,7 +10,7 @@ func TestParse(t *testing.T) {
 	translations := Parse(`# Translator comment
 msgid ""
 msgstr ""
-"Project-Id-Version: incus\n"
+"Project-Id-Version: hyperve\n"
 
 msgid "single"
 msgstr "un"
@@ -20,7 +20,7 @@ msgid "line1\n"
 msgstr "ligne1\n"
         "ligne2"
 
-#: cmd/incus/main.go:1
+#: cmd/hyperve/main.go:1
 #, fuzzy, c-format
 msgid "fuzzy %s"
 msgstr "approximatif %s"

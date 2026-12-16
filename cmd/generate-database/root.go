@@ -10,9 +10,9 @@ import (
 func newRoot() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "generate-database",
-		Short: "Code generation tool for Incus development",
+		Short: "Code generation tool for HyperVE development",
 		Long: `This is the entry point for all "go:generate" directives
-used in Incus' source code.`,
+used in HyperVE' source code.`,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			return errors.New("Not implemented")
 		},

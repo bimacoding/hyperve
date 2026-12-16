@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/lxc/incus/v7/internal/incusos"
+	"github.com/lxc/incus/v7/internal/hyperveos"
 	"github.com/lxc/incus/v7/internal/linux"
 	"github.com/lxc/incus/v7/internal/server/cgroup"
 	"github.com/lxc/incus/v7/internal/server/db/cluster"
@@ -45,18 +45,18 @@ type InotifyInfo struct {
 // OS is a high-level facade for accessing operating-system level functionalities.
 type OS struct {
 	// Directories
-	CacheDir string // Cache directory (e.g. /var/cache/incus/).
-	LogDir   string // Log directory (e.g. /var/log/incus/).
-	RunDir   string // Runtime directory (e.g. /run/incus/).
-	VarDir   string // Data directory (e.g. /var/lib/incus/).
+	CacheDir string // Cache directory (e.g. /var/cache/hyperve/).
+	LogDir   string // Log directory (e.g. /var/log/hyperve/).
+	RunDir   string // Runtime directory (e.g. /run/hyperve/).
+	VarDir   string // Data directory (e.g. /var/lib/hyperve/).
 
 	// Daemon environment
 	Architectures   []int      // Cache of detected system architectures
-	BackingFS       string     // Backing filesystem of $INCUS_DIR/containers
+	BackingFS       string     // Backing filesystem of $HYPERVE_DIR/containers
 	ExecPath        string     // Absolute path to the daemon
 	IdmapSet        *idmap.Set // Information about user/group ID mapping
 	InotifyWatch    InotifyInfo
-	LxcPath         string // Path to the $INCUS_DIR/containers directory
+	LxcPath         string // Path to the $HYPERVE_DIR/containers directory
 	MockMode        bool   // If true some APIs will be mocked (for testing)
 	Nodev           bool
 	RunningInUserNS bool
@@ -93,7 +93,7 @@ type OS struct {
 	ReleaseInfo map[string]string
 	Uname       *linux.Utsname
 	BootTime    time.Time
-	IncusOS     *incusos.Client
+	HyperVEOS     *hyperveos.Client
 }
 
 // DefaultOS returns a fresh uninitialized OS instance with default values.
@@ -133,7 +133,7 @@ func (s *OS) Init() ([]cluster.Warning, error) {
 	}
 
 	// Detect if it is possible to run daemons as an unprivileged user and group.
-	for _, userName := range []string{"incus", "nobody"} {
+	for _, userName := range []string{"hyperve", "nobody"} {
 		u, err := user.Lookup(userName)
 		if err != nil {
 			continue
@@ -149,7 +149,7 @@ func (s *OS) Init() ([]cluster.Warning, error) {
 		break
 	}
 
-	for _, groupName := range []string{"incus", "nogroup"} {
+	for _, groupName := range []string{"hyperve", "nogroup"} {
 		g, err := user.LookupGroup(groupName)
 		if err != nil {
 			continue
@@ -198,14 +198,14 @@ func (s *OS) Init() ([]cluster.Warning, error) {
 		s.CoreScheduling = err == nil
 	}
 
-	// Detect IncusOS.
-	if util.PathExists("/var/lib/incus-os/") {
-		c, err := incusos.NewClient()
+	// Detect HyperVEOS.
+	if util.PathExists("/var/lib/hyperve-os/") {
+		c, err := hyperveos.NewClient()
 		if err != nil {
 			return nil, err
 		}
 
-		s.IncusOS = c
+		s.HyperVEOS = c
 	}
 
 	// Fill in the boot time.
@@ -243,7 +243,7 @@ func (s *OS) InitStorage() error {
 
 // GetUnixSocket returns the full path to the unix.socket file that this daemon is listening on. Used by tests.
 func (s *OS) GetUnixSocket() string {
-	path := os.Getenv("INCUS_SOCKET")
+	path := os.Getenv("HYPERVE_SOCKET")
 	if path != "" {
 		return path
 	}

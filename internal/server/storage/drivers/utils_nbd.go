@@ -35,7 +35,7 @@ func nbdPidFile(nbdPath string) string {
 }
 
 // nbdBackend returns the backend identifier the kernel holds for an NBD device.
-// It is empty for devices attached by qemu-nbd itself (older Incus) and for unused devices.
+// It is empty for devices attached by qemu-nbd itself (older HyperVE) and for unused devices.
 func nbdBackend(nbdPath string) string {
 	data, err := os.ReadFile(fmt.Sprintf("/sys/class/block/%s/backend", filepath.Base(nbdPath)))
 	if err != nil {
@@ -112,7 +112,7 @@ func readPidFile(path string) int {
 
 // qemuNbdServerPid returns the qemu-nbd process serving an NBD device, 0 if it cannot be found.
 func qemuNbdServerPid(nbdPath string) int {
-	// Servers started by this Incus record their pid next to their socket.
+	// Servers started by this HyperVE record their pid next to their socket.
 	pid := readPidFile(nbdPidFile(nbdPath))
 	if qemuNbdArgs(pid) != nil {
 		return pid
@@ -380,7 +380,7 @@ func DisconnectQemuNbd(nbdPath string) error {
 		logger.Warn("Failed flushing NBD device", logger.Ctx{"dev": nbdPath, "err": err})
 	}
 
-	// Devices attached by qemu-nbd itself (older Incus) only take the ioctl interface.
+	// Devices attached by qemu-nbd itself (older HyperVE) only take the ioctl interface.
 	if nbdBackend(nbdPath) == "" {
 		_, err = subprocess.RunCommand("qemu-nbd", "--disconnect", nbdPath)
 	} else {
@@ -427,7 +427,7 @@ func QemuNbdDevices(backend string) ([]string, error) {
 
 		nbdPath := "/dev/" + entry.Name()
 
-		// Devices attached by Incus carry their backend, those attached by qemu-nbd itself are matched through it.
+		// Devices attached by HyperVE carry their backend, those attached by qemu-nbd itself are matched through it.
 		devBackend := nbdBackend(nbdPath)
 		if devBackend == backend || (devBackend == "" && slices.Contains(qemuNbdArgs(nbdOwnerPid(nbdPath)), backend)) {
 			devPaths = append(devPaths, nbdPath)

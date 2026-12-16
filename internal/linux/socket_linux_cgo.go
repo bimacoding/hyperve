@@ -81,7 +81,7 @@ func unCloexec(fd int) error {
 
 // PidFdOpen opens a pidfd referring to the process with the given PID.
 func PidFdOpen(Pid int, Flags uint32) (*os.File, error) {
-	pidFd, errno := C.incus_pidfd_open(C.int(Pid), C.uint32_t(Flags))
+	pidFd, errno := C.hyperve_pidfd_open(C.int(Pid), C.uint32_t(Flags))
 	if errno != nil {
 		return nil, errno
 	}
@@ -96,7 +96,7 @@ func PidFdOpen(Pid int, Flags uint32) (*os.File, error) {
 
 // PidfdSendSignal sends a signal to the process referred to by the given pidfd.
 func PidfdSendSignal(Pidfd int, Signal int, Flags uint32) error {
-	ret, errno := C.incus_pidfd_send_signal(C.int(Pidfd), C.int(Signal), nil, C.uint32_t(Flags))
+	ret, errno := C.hyperve_pidfd_send_signal(C.int(Pidfd), C.int(Signal), nil, C.uint32_t(Flags))
 	if ret != 0 {
 		return errno
 	}
@@ -114,7 +114,7 @@ const (
 
 // CloseRange closes all file descriptors in the given range.
 func CloseRange(FirstFd uint32, LastFd uint32, Flags uint32) error {
-	ret, errno := C.incus_close_range(C.uint32_t(FirstFd), C.uint32_t(LastFd), C.uint32_t(Flags))
+	ret, errno := C.hyperve_close_range(C.uint32_t(FirstFd), C.uint32_t(LastFd), C.uint32_t(Flags))
 	if ret != 0 {
 		if errno != unix.ENOSYS && errno != unix.EINVAL {
 			return errno

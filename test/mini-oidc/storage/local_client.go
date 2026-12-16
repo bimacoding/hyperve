@@ -5,8 +5,8 @@ import (
 	"github.com/zitadel/oidc/v3/pkg/op"
 )
 
-// IncusDeviceClient creates a device client suitable for Incus.
-func IncusDeviceClient(id string, accessTokenType op.AccessTokenType) *Client {
+// HyperVEDeviceClient creates a device client suitable for HyperVE.
+func HyperVEDeviceClient(id string, accessTokenType op.AccessTokenType) *Client {
 	return &Client{
 		id:              id,
 		redirectURIs:    nil,

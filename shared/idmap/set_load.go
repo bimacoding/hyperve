@@ -45,8 +45,8 @@ func NewSetFromJSON(data string) (*Set, error) {
 // maxIDMapEntries bounds the entries accepted from a textual ID map.
 const maxIDMapEntries = 1024
 
-// NewSetFromIncusIDMap parses an Incus raw.idmap into a new idmap Set.
-func NewSetFromIncusIDMap(value string) (*Set, error) {
+// NewSetFromHyperVEIDMap parses an HyperVE raw.idmap into a new idmap Set.
+func NewSetFromHyperVEIDMap(value string) (*Set, error) {
 	getRange := func(r string) (int64, int64, error) {
 		entries := strings.Split(r, "-")
 		if len(entries) > 2 {

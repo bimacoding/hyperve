@@ -524,7 +524,7 @@ func (d *disk) validateConfig(instConf instance.ConfigReader, partialValidation 
 		// ---
 		//  type: string
 		//  required: no
-		//  shortdesc: The storage pool to which the disk device belongs (only applicable for storage volumes managed by Incus)
+		//  shortdesc: The storage pool to which the disk device belongs (only applicable for storage volumes managed by HyperVE)
 		"pool": validate.IsAny,
 
 		// gendoc:generate(entity=devices, group=disk, key=propagation)
@@ -836,7 +836,7 @@ func (d *disk) validateConfig(instConf instance.ConfigReader, partialValidation 
 				}
 
 				if frag != "" {
-					return errors.New("Volumes used by Incus itself cannot be attached")
+					return errors.New("Volumes used by HyperVE itself cannot be attached")
 				}
 			}
 
@@ -1066,7 +1066,7 @@ func (d *disk) validateConfig(instConf instance.ConfigReader, partialValidation 
 	// Restrict disks allowed when live-migratable.
 	if instConf.Type() == instancetype.VM && util.IsTrue(instConf.ExpandedConfig()["migration.stateful"]) {
 		if d.config["pool"] == "" && !slices.Contains([]string{diskSourceCloudInit, diskSourceAgent}, d.config["source"]) {
-			return errors.New("Only Incus-managed disks are allowed with migration.stateful=true")
+			return errors.New("Only HyperVE-managed disks are allowed with migration.stateful=true")
 		}
 
 		switch d.config["io.bus"] {
@@ -1365,7 +1365,7 @@ func (d *disk) startContainer() (*deviceConfig.RunConfig, error) {
 			overlayPath := relativeDestPath
 
 			rootFsPaths := []string{
-				"/opt/incus/lib/lxc/rootfs/",
+				"/opt/hyperve/lib/lxc/rootfs/",
 				"/usr/lib/x86_64-linux-gnu/lxc/rootfs/",
 				"/usr/lib/aarch64-linux-gnu/lxc/rootfs/",
 				"/usr/lib/loongarch64-linux-gnu/lxc/rootfs/",
@@ -1900,7 +1900,7 @@ func (d *disk) startVM() (*deviceConfig.RunConfig, error) {
 				mount.TargetPath = d.config["path"]
 				mount.FSType = "9p"
 
-				rawIDMaps, err := idmap.NewSetFromIncusIDMap(d.inst.ExpandedConfig()["raw.idmap"])
+				rawIDMaps, err := idmap.NewSetFromHyperVEIDMap(d.inst.ExpandedConfig()["raw.idmap"])
 				if err != nil {
 					return nil, fmt.Errorf(`Failed parsing instance "raw.idmap": %w`, err)
 				}
@@ -3646,15 +3646,15 @@ func (d *disk) generateVMAgentDrive() (string, error) {
 	}
 
 	// Include the most likely agent.
-	if util.PathExists(os.Getenv("INCUS_AGENT_PATH")) {
-		dstFilename := "incus-agent"
+	if util.PathExists(os.Getenv("HYPERVE_AGENT_PATH")) {
+		dstFilename := "hyperve-agent"
 		guestOS := d.inst.GuestOS()
 
 		switch guestOS {
 		case osinfo.UnknownOS:
 			guestOS = osinfo.Linux
 		case osinfo.Windows:
-			dstFilename = "incus-agent.exe"
+			dstFilename = "hyperve-agent.exe"
 		}
 
 		archName, err := osarch.ArchitectureName(d.inst.Architecture())
@@ -3662,12 +3662,12 @@ func (d *disk) generateVMAgentDrive() (string, error) {
 			return "", err
 		}
 
-		srcFilename := fmt.Sprintf("incus-agent.%s.%s", guestOS, archName)
+		srcFilename := fmt.Sprintf("hyperve-agent.%s.%s", guestOS, archName)
 
 		agentInstallPath := filepath.Join(scratchDir, dstFilename)
 		os.Remove(agentInstallPath)
 
-		err = internalUtil.FileCopy(filepath.Join(os.Getenv("INCUS_AGENT_PATH"), srcFilename), agentInstallPath)
+		err = internalUtil.FileCopy(filepath.Join(os.Getenv("HYPERVE_AGENT_PATH"), srcFilename), agentInstallPath)
 		if err != nil {
 			return "", err
 		}
@@ -3683,9 +3683,9 @@ func (d *disk) generateVMAgentDrive() (string, error) {
 		}
 	}
 
-	// Finally convert the agent drive dir into an ISO file. The incus-agent label is important
-	// as this is what incus-agent-loader uses to detect the drive.
-	_, err = subprocess.RunCommand(mkisofsPath, "-joliet", "-rock", "-input-charset", "utf8", "-output-charset", "utf8", "-volid", "incus-agent", "-o", isoPath, scratchDir)
+	// Finally convert the agent drive dir into an ISO file. The hyperve-agent label is important
+	// as this is what hyperve-agent-loader uses to detect the drive.
+	_, err = subprocess.RunCommand(mkisofsPath, "-joliet", "-rock", "-input-charset", "utf8", "-output-charset", "utf8", "-volid", "hyperve-agent", "-o", isoPath, scratchDir)
 	if err != nil {
 		return "", err
 	}

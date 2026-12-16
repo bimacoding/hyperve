@@ -1,13 +1,13 @@
 (import-machines-to-instances)=
-# How to import physical or virtual machines to Incus instances
+# How to import physical or virtual machines to HyperVE instances
 
-Incus provides a tool (`incus-migrate`) to create an Incus instance or volume based on an existing disk or image.
+HyperVE provides a tool (`hyperve-migrate`) to create an HyperVE instance or volume based on an existing disk or image.
 
 You can run the tool on any Linux machine.
-It connects to a local or remote Incus server and creates a blank instance or volume, which you can configure during or after the migration.
+It connects to a local or remote HyperVE server and creates a blank instance or volume, which you can configure during or after the migration.
 The tool then copies the data from the disk or image that you provide.
 
-`incus-migrate` can import images in `raw`, `qcow2`, `ova` and `vmdk` file formats. It can also directly download an image from a provided URL.
+`hyperve-migrate` can import images in `raw`, `qcow2`, `ova` and `vmdk` file formats. It can also directly download an image from a provided URL.
 
 ```{note}
 If you want to configure a new instance during the migration process, set up the entities that you want your instance to use before starting the migration process.
@@ -40,49 +40,49 @@ When working with instances, the tool can create both containers and virtual mac
    1. Install the `virtio-win` package, or download the [`virtio-win.iso`](https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso) image and put it into the `/usr/share/virtio-win` folder.
    1. You might also need to install [`rhsrvany`](https://github.com/rwmjones/rhsrvany).
 
-   Now you can use `virt-v2v` to convert images from a foreign hypervisor to `raw` images for Incus and include the required drivers:
+   Now you can use `virt-v2v` to convert images from a foreign hypervisor to `raw` images for HyperVE and include the required drivers:
 
    ```
-   # Example 1. Convert a vmdk disk image to a raw image suitable for incus-migrate
+   # Example 1. Convert a vmdk disk image to a raw image suitable for hyperve-migrate
    sudo virt-v2v --block-driver virtio-scsi -o local -of raw -os ./os -i vmx ./test-vm.vmx
    # Example 2. Convert a QEMU/KVM qcow2 image and integrate virtio-scsi driver
    sudo virt-v2v --block-driver virtio-scsi -o local -of raw -os ./os -if qcow2 -i disk test-vm-disk.qcow2
    ```
 
-   You can find the resulting image in the `os` directory and use it with `incus-migrate` on the next steps.
+   You can find the resulting image in the `os` directory and use it with `hyperve-migrate` on the next steps.
    </details>
    ````
 
-Complete the following steps to migrate an existing machine to an Incus instance:
+Complete the following steps to migrate an existing machine to an HyperVE instance:
 
-1. Download the `bin.linux.incus-migrate` tool ([`bin.linux.incus-migrate.aarch64`](https://github.com/lxc/incus/releases/latest/download/bin.linux.incus-migrate.aarch64) or [`bin.linux.incus-migrate.x86_64`](https://github.com/lxc/incus/releases/latest/download/bin.linux.incus-migrate.x86_64)) from the **Assets** section of the latest [Incus release](https://github.com/lxc/incus/releases).
+1. Download the `bin.linux.hyperve-migrate` tool ([`bin.linux.hyperve-migrate.aarch64`](https://github.com/lxc/incus/releases/latest/download/bin.linux.hyperve-migrate.aarch64) or [`bin.linux.hyperve-migrate.x86_64`](https://github.com/lxc/incus/releases/latest/download/bin.linux.hyperve-migrate.x86_64)) from the **Assets** section of the latest [HyperVE release](https://github.com/lxc/incus/releases).
 1. Place the tool on the machine that you want to use to create the instance.
-   Make it executable (usually by running `chmod u+x bin.linux.incus-migrate`).
+   Make it executable (usually by running `chmod u+x bin.linux.hyperve-migrate`).
 1. Make sure that the machine has `rsync` installed.
    If it is missing, install it (for example, with `sudo apt install rsync`).
 1. Run the tool:
 
-       sudo ./bin.linux.incus-migrate
+       sudo ./bin.linux.hyperve-migrate
 
    The tool then asks you to provide the information required for the migration.
 
    ```{tip}
    As an alternative to running the tool interactively, you can provide the configuration as parameters to the command.
-   See `./bin.linux.incus-migrate --help` for more information.
+   See `./bin.linux.hyperve-migrate --help` for more information.
    ```
 
-   1. Specify the Incus server URL, either as an IP address or as a DNS name.
+   1. Specify the HyperVE server URL, either as an IP address or as a DNS name.
 
       ```{note}
-      The Incus server must be {ref}`exposed to the network <server-expose>`.
-      If you want to import to a local Incus server, you must still expose it to the network.
+      The HyperVE server must be {ref}`exposed to the network <server-expose>`.
+      If you want to import to a local HyperVE server, you must still expose it to the network.
       You can then specify `127.0.0.1` as the IP address to access the local server.
       ```
 
    1. Check and confirm the certificate fingerprint.
    1. Choose a method for authentication (see {ref}`authentication`).
 
-      For example, if you choose using a certificate token, log on to the Incus server and create a token for the machine on which you are running the migration tool with [`incus config trust add`](incus_config_trust_add.md).
+      For example, if you choose using a certificate token, log on to the HyperVE server and create a token for the machine on which you are running the migration tool with [`hyperve config trust add`](hyperve_config_trust_add.md).
       Then use the generated token to authenticate the tool.
    1. Choose whether to create a container or a virtual machine.
       See {ref}`containers-and-vms`.
@@ -100,8 +100,8 @@ Complete the following steps to migrate an existing machine to an Incus instance
    <summary>Expand to see an example output for importing to a container</summary>
 
    ```{terminal}
-   :input: sudo ./bin.linux.incus-migrate
-   The local Incus server is the target [default=yes]:
+   :input: sudo ./bin.linux.hyperve-migrate
+   The local HyperVE server is the target [default=yes]:
 
    What would you like to create?
    1) Container
@@ -169,7 +169,7 @@ Complete the following steps to migrate an existing machine to an Incus instance
    5) Change instance network
 
    Please pick one of the options above [default=1]: 5
-   Please specify the network to use for the instance: incusbr0
+   Please specify the network to use for the instance: hypervebr0
 
    Instance to be created:
      Name: foo
@@ -178,7 +178,7 @@ Complete the following steps to migrate an existing machine to an Incus instance
      Source: /
      Storage pool: default
      Storage pool size: 20GiB
-     Network name: incusbr0
+     Network name: hypervebr0
      Config:
        limits.cpu: "2"
 
@@ -198,8 +198,8 @@ Complete the following steps to migrate an existing machine to an Incus instance
    <summary>Expand to see an example output for importing to a VM</summary>
 
    ```{terminal}
-   :input: sudo ./bin.linux.incus-migrate
-   The local Incus server is the target [default=yes]:
+   :input: sudo ./bin.linux.hyperve-migrate
+   The local HyperVE server is the target [default=yes]:
 
    What would you like to create?
    1) Container
@@ -270,7 +270,7 @@ Complete the following steps to migrate an existing machine to an Incus instance
    5) Change instance network
 
    Please pick one of the options above [default=1]: 5
-   Please specify the network to use for the instance: incusbr0
+   Please specify the network to use for the instance: hypervebr0
 
    Instance to be created:
      Name: foo
@@ -279,7 +279,7 @@ Complete the following steps to migrate an existing machine to an Incus instance
      Source: ./virtual-machine.img
      Storage pool: default
      Storage pool size: 20GiB
-     Network name: incusbr0
+     Network name: hypervebr0
      Config:
        limits.cpu: "2"
        security.secureboot: "false"

@@ -67,7 +67,7 @@ func lvmTryRunCommand(name string, args ...string) (string, error) {
 }
 
 // lvmThinpoolDefaultName is the default name for the thinpool volume.
-const lvmThinpoolDefaultName = "IncusThinPool"
+const lvmThinpoolDefaultName = "HyperVEThinPool"
 
 type lvmSourceType int
 
@@ -1233,7 +1233,7 @@ func validateLVMSnapshotChunkSize(value string) error {
 
 // parseLogicalVolumeSnapshot parses a raw logical volume name (from lvs command) and checks whether it is a
 // snapshot of the supplied parent volume. Returns unescaped parsed snapshot name if snapshot volume recognised,
-// empty string if not. The parent is required due to limitations in the naming scheme that Incus has historically
+// empty string if not. The parent is required due to limitations in the naming scheme that HyperVE has historically
 // been used for naming logical volumes meaning that additional context of the parent is required to accurately
 // recognise snapshot volumes that belong to the parent.
 func (d *lvm) parseLogicalVolumeSnapshot(parent Volume, lvmVolName string) string {

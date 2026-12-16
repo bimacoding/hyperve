@@ -22,7 +22,7 @@ type Config struct {
 	// communication with the named daemon
 	Remotes map[string]Remote `yaml:"remotes"`
 
-	// Command line aliases for `incus`
+	// Command line aliases for `hyperve`
 	Aliases map[string]string `yaml:"aliases"`
 
 	// Configuration directory
@@ -62,9 +62,9 @@ func (c *Config) SetDefaultRemote(name string) {
 
 // GlobalConfigPath returns a joined path of the global configuration directory and passed arguments.
 func (c *Config) GlobalConfigPath(paths ...string) string {
-	configDir := "/etc/incus"
-	if os.Getenv("INCUS_GLOBAL_CONF") != "" {
-		configDir = os.Getenv("INCUS_GLOBAL_CONF")
+	configDir := "/etc/hyperve"
+	if os.Getenv("HYPERVE_GLOBAL_CONF") != "" {
+		configDir = os.Getenv("HYPERVE_GLOBAL_CONF")
 	}
 
 	path := []string{configDir}

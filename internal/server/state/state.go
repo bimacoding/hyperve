@@ -65,7 +65,7 @@ type State struct {
 	Endpoints *endpoints.Endpoints
 
 	// Event server
-	DevIncusEvents *events.DevIncusServer
+	DevHyperVEEvents *events.DevHyperVEServer
 	Events         *events.Server
 
 	// Firewall instance

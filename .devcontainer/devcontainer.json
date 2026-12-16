@@ -1,5 +1,5 @@
 {
-  "name": "Incus",
+  "name": "HyperVE",
   "build": {
     "dockerfile": "Dockerfile",
     "context": ".."
@@ -53,8 +53,8 @@
   "postCreateCommand": "go mod download",
 
   "mounts": [
-    "source=incus_devcontainer_cache,target=/home/vscode/.cache,type=volume",
-    "source=incus_devcontainer_goroot,target=/go,type=volume"
+    "source=hyperve_devcontainer_cache,target=/home/vscode/.cache,type=volume",
+    "source=hyperve_devcontainer_goroot,target=/go,type=volume"
   ],
 
   "runArgs": [
@@ -65,7 +65,7 @@
     "--security-opt",
     "seccomp=unconfined",
     "-v", "${env:HOME}/.ssh:/home/vscode/.ssh:ro",
-    "--name", "${localEnv:USER}_incus_devcontainer"
+    "--name", "${localEnv:USER}_hyperve_devcontainer"
   ],
 
   "remoteUser": "vscode"

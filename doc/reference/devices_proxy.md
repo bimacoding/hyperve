@@ -26,7 +26,7 @@ The supported connection types are:
 
 To add a `proxy` device, use the following command:
 
-    incus config device add <instance_name> <device_name> proxy listen=<type>:<addr>:<port>[-<port>][,<port>] connect=<type>:<addr>:<port> bind=<host/instance>
+    hyperve config device add <instance_name> <device_name> proxy listen=<type>:<addr>:<port>[-<port>][,<port>] connect=<type>:<addr>:<port> bind=<host/instance>
 
 (devices-proxy-nat-mode)=
 ## NAT mode
@@ -34,7 +34,7 @@ To add a `proxy` device, use the following command:
 The proxy device also supports a NAT mode (`nat=true`), where packets are forwarded using NAT rather than being proxied through a separate connection.
 This mode has the benefit that the client address is maintained without the need for the target destination to support the HAProxy PROXY protocol (which is the only way to pass the client address through when using the proxy device in non-NAT mode).
 
-However, NAT mode is supported only if the host that the instance is running on is the gateway (which is the case if you're using `incusbr0`, for example).
+However, NAT mode is supported only if the host that the instance is running on is the gateway (which is the case if you're using `hypervebr0`, for example).
 
 In NAT mode, the supported connection types are:
 
@@ -48,7 +48,7 @@ When no static IP is set, the wildcard connect address (`0.0.0.0` for IPv4 and `
 
 Use the following command to configure a static IP for an instance NIC:
 
-    incus config device set <instance_name> <nic_name> ipv4.address=<ipv4_address> ipv6.address=<ipv6_address>
+    hyperve config device set <instance_name> <nic_name> ipv4.address=<ipv4_address> ipv6.address=<ipv6_address>
 
 To define a static IPv6 address, the parent managed network must have `ipv6.dhcp.stateful` enabled.
 
@@ -59,7 +59,7 @@ When defining IPv6 addresses, use the square bracket notation, for example:
 You can specify that the connect address should be the IP of the instance by setting the connect IP to the wildcard address (`0.0.0.0` for IPv4 and `[::]` for IPv6).
 
 The listen address can also use wildcard addresses (`0.0.0.0` for IPv4 and `[::]` for IPv6) in both NAT and non-NAT mode.
-In NAT mode a wildcard listen address forwards traffic to the instance regardless of the destination address used on the Incus host.
+In NAT mode a wildcard listen address forwards traffic to the instance regardless of the destination address used on the HyperVE host.
 
 ## Device options
 

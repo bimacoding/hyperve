@@ -1,4 +1,4 @@
-package incus
+package hyperve
 
 import (
 	"context"
@@ -78,13 +78,13 @@ func (r *ProtocolSimpleStreams) GetImageFile(fingerprint string, req ImageFileRe
 	}
 
 	// Attempt to download from host
-	if util.PathExists("/dev/incus/sock") && os.Geteuid() == 0 {
+	if util.PathExists("/dev/hyperve/sock") && os.Geteuid() == 0 {
 		unixURI := fmt.Sprintf("http://unix.socket/1.0/images/%s/export", url.PathEscape(fingerprint))
 
 		// Setup the HTTP client
-		devIncusHTTP, err := unixHTTPClient(nil, "/dev/incus/sock")
+		devHyperVEHTTP, err := unixHTTPClient(nil, "/dev/hyperve/sock")
 		if err == nil {
-			resp, err := incusDownloadImage(fingerprint, unixURI, r.httpUserAgent, devIncusHTTP.Do, req)
+			resp, err := hyperveDownloadImage(fingerprint, unixURI, r.httpUserAgent, devHyperVEHTTP.Do, req)
 			if err == nil {
 				return resp, nil
 			}
@@ -150,7 +150,7 @@ func (r *ProtocolSimpleStreams) GetImageFile(fingerprint string, req ImageFileRe
 		return size, nil
 	}
 
-	// Download the Incus image file
+	// Download the HyperVE image file
 	meta, ok := files["meta"]
 	if ok && req.MetaFile != nil {
 		size, err := download(meta.Path, "metadata", meta.Sha256, req.MetaFile)
@@ -172,7 +172,7 @@ func (r *ProtocolSimpleStreams) GetImageFile(fingerprint string, req ImageFileRe
 		if err == nil && req.DeltaSourceRetriever != nil {
 			applyDelta := func(file simplestreams.DownloadableFile, srcPath string, target io.Writer) (int64, error) {
 				// Create temporary file for the delta
-				deltaFile, err := os.CreateTemp(r.tempPath, "incus_image_")
+				deltaFile, err := os.CreateTemp(r.tempPath, "hyperve_image_")
 				if err != nil {
 					return -1, err
 				}
@@ -188,7 +188,7 @@ func (r *ProtocolSimpleStreams) GetImageFile(fingerprint string, req ImageFileRe
 				}
 
 				// Create temporary file for the delta
-				patchedFile, err := os.CreateTemp(r.tempPath, "incus_image_")
+				patchedFile, err := os.CreateTemp(r.tempPath, "hyperve_image_")
 				if err != nil {
 					return -1, err
 				}

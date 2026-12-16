@@ -25,8 +25,8 @@ package seccomp
 #include <sys/types.h>
 #include <unistd.h>
 
-#include "../../../shared/cgo/incus_bpf.h"
-#include "../../../shared/cgo/incus_seccomp.h"
+#include "../../../shared/cgo/hyperve_bpf.h"
+#include "../../../shared/cgo/hyperve_seccomp.h"
 #include "../../../shared/cgo/memory_utils.h"
 #include "../../../shared/cgo/process_utils.h"
 #include "../../../shared/cgo/syscall_wrappers.h"
@@ -42,7 +42,7 @@ struct seccomp_notify_proxy_msg {
 	// followed by: seccomp_notif, seccomp_notif_resp, cookie
 };
 
-#define INCUS_SCHED_PARAM_SIZE (sizeof(struct sched_param))
+#define HYPERVE_SCHED_PARAM_SIZE (sizeof(struct sched_param))
 #define SECCOMP_PROXY_MSG_SIZE (sizeof(struct seccomp_notify_proxy_msg))
 #define SECCOMP_NOTIFY_SIZE (sizeof(struct seccomp_notif))
 #define SECCOMP_RESPONSE_SIZE (sizeof(struct seccomp_notif_resp))
@@ -90,7 +90,7 @@ static int device_allowed(dev_t dev, mode_t mode)
 
 #include <linux/audit.h>
 
-struct incus_seccomp_data_arch {
+struct hyperve_seccomp_data_arch {
 	int arch;
 	int nr_mknod;
 	int nr_mknodat;
@@ -101,17 +101,17 @@ struct incus_seccomp_data_arch {
 	int nr_sysinfo;
 };
 
-#define INCUS_SECCOMP_NOTIFY_MKNOD    0
-#define INCUS_SECCOMP_NOTIFY_MKNODAT  1
-#define INCUS_SECCOMP_NOTIFY_SETXATTR 2
-#define INCUS_SECCOMP_NOTIFY_MOUNT 3
-#define INCUS_SECCOMP_NOTIFY_BPF 4
-#define INCUS_SECCOMP_NOTIFY_SCHED_SETSCHEDULER 5
-#define INCUS_SECCOMP_NOTIFY_SYSINFO 6
+#define HYPERVE_SECCOMP_NOTIFY_MKNOD    0
+#define HYPERVE_SECCOMP_NOTIFY_MKNODAT  1
+#define HYPERVE_SECCOMP_NOTIFY_SETXATTR 2
+#define HYPERVE_SECCOMP_NOTIFY_MOUNT 3
+#define HYPERVE_SECCOMP_NOTIFY_BPF 4
+#define HYPERVE_SECCOMP_NOTIFY_SCHED_SETSCHEDULER 5
+#define HYPERVE_SECCOMP_NOTIFY_SYSINFO 6
 
 // ordered by likelihood of usage...
-static const struct incus_seccomp_data_arch seccomp_notify_syscall_table[] = {
-	{ -1, INCUS_SECCOMP_NOTIFY_MKNOD, INCUS_SECCOMP_NOTIFY_MKNODAT, INCUS_SECCOMP_NOTIFY_SETXATTR, INCUS_SECCOMP_NOTIFY_MOUNT, INCUS_SECCOMP_NOTIFY_BPF, INCUS_SECCOMP_NOTIFY_SCHED_SETSCHEDULER, INCUS_SECCOMP_NOTIFY_SYSINFO},
+static const struct hyperve_seccomp_data_arch seccomp_notify_syscall_table[] = {
+	{ -1, HYPERVE_SECCOMP_NOTIFY_MKNOD, HYPERVE_SECCOMP_NOTIFY_MKNODAT, HYPERVE_SECCOMP_NOTIFY_SETXATTR, HYPERVE_SECCOMP_NOTIFY_MOUNT, HYPERVE_SECCOMP_NOTIFY_BPF, HYPERVE_SECCOMP_NOTIFY_SCHED_SETSCHEDULER, HYPERVE_SECCOMP_NOTIFY_SYSINFO},
 #ifdef AUDIT_ARCH_X86_64
 	{ AUDIT_ARCH_X86_64,      133, 259, 188, 165, 321, 144, 99 },
 #endif
@@ -185,31 +185,31 @@ static int seccomp_notify_get_syscall(struct seccomp_notif *req,
 	for (size_t i = 0; i < (sizeof(seccomp_notify_syscall_table) /
 				sizeof(seccomp_notify_syscall_table[0]));
 	     i++) {
-		const struct incus_seccomp_data_arch *entry = &seccomp_notify_syscall_table[i];
+		const struct hyperve_seccomp_data_arch *entry = &seccomp_notify_syscall_table[i];
 
 		if (entry->arch != req->data.arch)
 			continue;
 
 		if (entry->nr_mknod == req->data.nr)
-			return INCUS_SECCOMP_NOTIFY_MKNOD;
+			return HYPERVE_SECCOMP_NOTIFY_MKNOD;
 
 		if (entry->nr_mknodat == req->data.nr)
-			return INCUS_SECCOMP_NOTIFY_MKNODAT;
+			return HYPERVE_SECCOMP_NOTIFY_MKNODAT;
 
 		if (entry->nr_setxattr == req->data.nr)
-			return INCUS_SECCOMP_NOTIFY_SETXATTR;
+			return HYPERVE_SECCOMP_NOTIFY_SETXATTR;
 
 		if (entry->nr_mount == req->data.nr)
-			return INCUS_SECCOMP_NOTIFY_MOUNT;
+			return HYPERVE_SECCOMP_NOTIFY_MOUNT;
 
 		if (entry->nr_bpf == req->data.nr)
-			return INCUS_SECCOMP_NOTIFY_BPF;
+			return HYPERVE_SECCOMP_NOTIFY_BPF;
 
 		if (entry->nr_sched_setscheduler == req->data.nr)
-			return INCUS_SECCOMP_NOTIFY_SCHED_SETSCHEDULER;
+			return HYPERVE_SECCOMP_NOTIFY_SCHED_SETSCHEDULER;
 
 		if (entry->nr_sysinfo == req->data.nr)
-			return INCUS_SECCOMP_NOTIFY_SYSINFO;
+			return HYPERVE_SECCOMP_NOTIFY_SYSINFO;
 
 		break;
 	}
@@ -318,9 +318,9 @@ static int handle_bpf_syscall(pid_t pid_target, int notify_fd, int mem_fd,
 	*bpf_prog_type = attr.prog_type;
 
 	if (flags & PIDFD_THREAD)
-		pidfd = incus_pidfd_open(pid_target, PIDFD_THREAD);
+		pidfd = hyperve_pidfd_open(pid_target, PIDFD_THREAD);
 	else
-		pidfd = incus_pidfd_open(tgid, 0);
+		pidfd = hyperve_pidfd_open(tgid, 0);
 	if (pidfd < 0)
 		return -errno;
 
@@ -495,13 +495,13 @@ import (
 )
 
 const (
-	incusSeccompNotifyMknod             = C.INCUS_SECCOMP_NOTIFY_MKNOD
-	incusSeccompNotifyMknodat           = C.INCUS_SECCOMP_NOTIFY_MKNODAT
-	incusSeccompNotifySetxattr          = C.INCUS_SECCOMP_NOTIFY_SETXATTR
-	incusSeccompNotifyMount             = C.INCUS_SECCOMP_NOTIFY_MOUNT
-	incusSeccompNotifyBpf               = C.INCUS_SECCOMP_NOTIFY_BPF
-	incusSeccompNotifySchedSetscheduler = C.INCUS_SECCOMP_NOTIFY_SCHED_SETSCHEDULER
-	incusSeccompNotifySysinfo           = C.INCUS_SECCOMP_NOTIFY_SYSINFO
+	hyperveSeccompNotifyMknod             = C.HYPERVE_SECCOMP_NOTIFY_MKNOD
+	hyperveSeccompNotifyMknodat           = C.HYPERVE_SECCOMP_NOTIFY_MKNODAT
+	hyperveSeccompNotifySetxattr          = C.HYPERVE_SECCOMP_NOTIFY_SETXATTR
+	hyperveSeccompNotifyMount             = C.HYPERVE_SECCOMP_NOTIFY_MOUNT
+	hyperveSeccompNotifyBpf               = C.HYPERVE_SECCOMP_NOTIFY_BPF
+	hyperveSeccompNotifySchedSetscheduler = C.HYPERVE_SECCOMP_NOTIFY_SCHED_SETSCHEDULER
+	hyperveSeccompNotifySysinfo           = C.HYPERVE_SECCOMP_NOTIFY_SYSINFO
 )
 
 const seccompHeader = `2
@@ -1676,7 +1676,7 @@ func (srv *Server) HandleSchedSetschedulerSyscall(c Instance, siov *Iovec) int {
 	args.policy = C.int(siov.req.data.args[1])
 
 	schedParamArgs := C.struct_sched_param{}
-	_, err = C.pread(C.int(siov.memFd), unsafe.Pointer(&schedParamArgs), C.INCUS_SCHED_PARAM_SIZE, C.off_t(siov.req.data.args[2]))
+	_, err = C.pread(C.int(siov.memFd), unsafe.Pointer(&schedParamArgs), C.HYPERVE_SCHED_PARAM_SIZE, C.off_t(siov.req.data.args[2]))
 	if err != nil {
 		ctx["syscall_continue"] = "true"
 		C.seccomp_notify_update_response(siov.resp, 0, C.uint32_t(seccompUserNotifFlagContinue))
@@ -2309,19 +2309,19 @@ func (srv *Server) HandleBpfSyscall(c Instance, siov *Iovec) int {
 
 func (srv *Server) handleSyscall(c Instance, siov *Iovec) int {
 	switch int(C.seccomp_notify_get_syscall(siov.req, siov.resp)) {
-	case incusSeccompNotifyMknod:
+	case hyperveSeccompNotifyMknod:
 		return srv.HandleMknodSyscall(c, siov)
-	case incusSeccompNotifyMknodat:
+	case hyperveSeccompNotifyMknodat:
 		return srv.HandleMknodatSyscall(c, siov)
-	case incusSeccompNotifySetxattr:
+	case hyperveSeccompNotifySetxattr:
 		return srv.HandleSetxattrSyscall(c, siov)
-	case incusSeccompNotifyMount:
+	case hyperveSeccompNotifyMount:
 		return srv.HandleMountSyscall(c, siov)
-	case incusSeccompNotifyBpf:
+	case hyperveSeccompNotifyBpf:
 		return srv.HandleBpfSyscall(c, siov)
-	case incusSeccompNotifySchedSetscheduler:
+	case hyperveSeccompNotifySchedSetscheduler:
 		return srv.HandleSchedSetschedulerSyscall(c, siov)
-	case incusSeccompNotifySysinfo:
+	case hyperveSeccompNotifySysinfo:
 		return srv.HandleSysinfoSyscall(c, siov)
 	}
 

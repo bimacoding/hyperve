@@ -19,12 +19,12 @@ func (s *OS) initSELinux() []cluster.Warning {
 	s.SELinuxEnabled = false
 
 	// SELinux support is currently opt-in.
-	if os.Getenv("INCUS_SECURITY_SELINUX") == "" {
+	if os.Getenv("HYPERVE_SECURITY_SELINUX") == "" {
 		return dbWarnings
 	}
 
 	// Detect SELinux availability.
-	if util.IsFalse(os.Getenv("INCUS_SECURITY_SELINUX")) {
+	if util.IsFalse(os.Getenv("HYPERVE_SECURITY_SELINUX")) {
 		logger.Warnf("SELinux support has been manually disabled")
 		dbWarnings = append(dbWarnings, cluster.Warning{
 			TypeCode:    warningtype.SELinuxNotAvailable,
@@ -60,7 +60,7 @@ func (s *OS) initSELinux() []cluster.Warning {
 		s.SELinuxContainerFileType = "container_file_t"
 		s.SELinuxVMType = "svirt_t"
 		s.SELinuxVMFileType = "svirt_image_t"
-	case "incusd_t":
+	case "hyperved_t":
 		s.SELinuxContainerType = "container_init_t"
 		s.SELinuxContainerFileType = "container_file_t"
 		s.SELinuxVMType = "qemu_t"

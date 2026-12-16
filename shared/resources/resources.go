@@ -17,7 +17,7 @@ var (
 	lastRun       time.Time
 )
 
-// GetResources returns a filled api.Resources struct ready for use by Incus.
+// GetResources returns a filled api.Resources struct ready for use by HyperVE.
 func GetResources() (*api.Resources, error) {
 	// Ensure only one concurrent run.
 	muResources.Lock()

@@ -19,7 +19,7 @@ fi
 
 PIDS=""
 for c in $(seq "$count"); do
-    incus init busybox "${CNAME}${c}" 2>&1 &
+    hyperve init busybox "${CNAME}${c}" 2>&1 &
     PIDS="$PIDS $!"
 done
 
@@ -27,12 +27,12 @@ for pid in $PIDS; do
     wait "$pid"
 done
 
-echo -e "\nincus list: All shutdown"
-time incus list 1> /dev/null
+echo -e "\nhyperve list: All shutdown"
+time hyperve list 1> /dev/null
 
 PIDS=""
 for c in $(seq "$count"); do
-    incus start "${CNAME}${c}" 2>&1 &
+    hyperve start "${CNAME}${c}" 2>&1 &
     PIDS="$PIDS $!"
 done
 
@@ -40,7 +40,7 @@ for pid in $PIDS; do
     wait "$pid"
 done
 
-echo -e "\nincus list: All started"
-time incus list 1> /dev/null
+echo -e "\nhyperve list: All started"
+time hyperve list 1> /dev/null
 
 echo -e "\nRun completed"

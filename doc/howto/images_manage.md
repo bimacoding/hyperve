@@ -8,7 +8,7 @@ You can also export an image to a file, which can be useful to {ref}`copy or imp
 
 To list all images on a server, enter the following command:
 
-    incus image list [<remote>:]
+    hyperve image list [<remote>:]
 
 If you do not specify a remote, the {ref}`default remote <images-remote-default>` is used.
 
@@ -18,60 +18,60 @@ If you do not specify a remote, the {ref}`default remote <images-remote-default>
 To filter the results that are displayed, specify a part of the alias or fingerprint after the command.
 For example, to show all Debian images, enter the following command:
 
-    incus image list images: debian
+    hyperve image list images: debian
 
 You can specify several filters as well.
 For example, to show all Arm 64-bit Debian images, enter the following command:
 
-    incus image list images: debian arm64
+    hyperve image list images: debian arm64
 
 To filter for properties other than alias or fingerprint, specify the filter in `<key>=<value>` format.
 For example:
 
-    incus image list images: debian architecture=x86_64
+    hyperve image list images: debian architecture=x86_64
 
 ## View image information
 
 To view information about an image, enter the following command:
 
-    incus image info <image_ID>
+    hyperve image info <image_ID>
 
 As the image ID, you can specify either the image's alias or its fingerprint.
 For a remote image, remember to include the remote server (for example, `images:debian/12`).
 
 To display only the image properties, enter the following command:
 
-    incus image show <image_ID>
+    hyperve image show <image_ID>
 
 You can also display a specific image property (located under the `properties` key) with the following command:
 
-    incus image get-property <image_ID> <key>
+    hyperve image get-property <image_ID> <key>
 
 For example, to show the release name of the latest Debian 12 image, enter the following command:
 
-    incus image get-property images:debian/12 release
+    hyperve image get-property images:debian/12 release
 
 (images-manage-edit)=
 ## Edit image properties
 
 To set a specific image property that is located under the `properties` key, enter the following command:
 
-    incus image set-property <image_ID> <key>
+    hyperve image set-property <image_ID> <key>
 
 ```{note}
 These properties can be used to convey information about the image.
-They do not configure Incus' behavior in any way.
+They do not configure HyperVE' behavior in any way.
 ```
 
 To edit the full image properties, including the top-level properties, enter the following command:
 
-    incus image edit <image_ID>
+    hyperve image edit <image_ID>
 
 ## Delete an image
 
 To delete a local copy of an image, enter the following command:
 
-    incus image delete <image_ID>
+    hyperve image delete <image_ID>
 
 Deleting an image won't affect running instances that are already using it, but it will remove the image locally.
 
@@ -86,36 +86,36 @@ Most importantly, however, you can change an alias to point to a different image
 You can see some of the existing aliases in the image list.
 To see the full list, enter the following command:
 
-    incus image alias list
+    hyperve image alias list
 
 You can directly assign an alias to an image when you {ref}`copy or import <images-copy>` or {ref}`publish <images-create-publish>` it.
 Alternatively, enter the following command:
 
-    incus image alias create <alias_name> <image_fingerprint>
+    hyperve image alias create <alias_name> <image_fingerprint>
 
 You can also delete an alias:
 
-    incus image alias delete <alias_name>
+    hyperve image alias delete <alias_name>
 
 To rename an alias, enter the following command:
 
-    incus image alias rename <alias_name> <new_alias_name>
+    hyperve image alias rename <alias_name> <new_alias_name>
 
 If you want to keep the alias name, but point the alias to a different image (for example, a newer version), you must delete the existing alias and then create a new one.
 
 (images-manage-export)=
 ## Export an image to a file
 
-Images are located in the image store of your local server or a remote Incus server.
+Images are located in the image store of your local server or a remote HyperVE server.
 You can export them to a file though.
 This method can be useful to back up image files or to transfer them to an air-gapped environment.
 
 To export a container image to a file, enter the following command:
 
-    incus image export [<remote>:]<image> [<output_directory_path>]
+    hyperve image export [<remote>:]<image> [<output_directory_path>]
 
 To export a virtual machine image to a file, add the `--vm` flag:
 
-    incus image export [<remote>:]<image> [<output_directory_path>] --vm
+    hyperve image export [<remote>:]<image> [<output_directory_path>] --vm
 
 See {ref}`image-format` for a description of the file structure used for the image.

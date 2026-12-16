@@ -1,6 +1,6 @@
 //go:build linux
 
-package incus
+package hyperve
 
 import (
 	"archive/tar"
@@ -26,7 +26,7 @@ import (
 )
 
 func init() {
-	// apex/log is only used by umoci within Incus.
+	// apex/log is only used by umoci within HyperVE.
 	// So configure its logger to forward to our logger with the relevant prefix.
 
 	// Set the custom handler.

@@ -5,8 +5,8 @@
 Network integrations are currently only available for the {ref}`network-ovn`.
 ```
 
-Network integrations can be used to connect networks on the local Incus
-deployment to remote networks hosted on Incus or other platforms.
+Network integrations can be used to connect networks on the local HyperVE
+deployment to remote networks hosted on HyperVE or other platforms.
 
 ## OVN interconnection
 
@@ -26,25 +26,25 @@ More details can be found in the [upstream documentation](https://docs.ovn.org/e
 
 ## Creating a network integration
 
-A network integration can be created with `incus network integration create`.
-Integrations are global to the Incus deployment, they are not tied to a network or project.
+A network integration can be created with `hyperve network integration create`.
+Integrations are global to the HyperVE deployment, they are not tied to a network or project.
 
 An example for an OVN integration would be:
 
 ```
-incus network integration create ovn-region ovn
-incus network integration set ovn-region ovn.northbound_connection=tcp:[192.0.2.12]:6645,tcp:[192.0.3.13]:6645,tcp:[192.0.3.14]:6645
-incus network integration set ovn-region ovn.southbound_connection=tcp:[192.0.2.12]:6646,tcp:[192.0.3.13]:6646,tcp:[192.0.3.14]:6646
+hyperve network integration create ovn-region ovn
+hyperve network integration set ovn-region ovn.northbound_connection=tcp:[192.0.2.12]:6645,tcp:[192.0.3.13]:6645,tcp:[192.0.3.14]:6645
+hyperve network integration set ovn-region ovn.southbound_connection=tcp:[192.0.2.12]:6646,tcp:[192.0.3.13]:6646,tcp:[192.0.3.14]:6646
 ```
 
 ## Using a network integration
 
 To make use of a network integration, one needs to peer with it.
 
-This is done through `incus network peer create`, for example:
+This is done through `hyperve network peer create`, for example:
 
 ```
-incus network peer create default region ovn-region --type=remote
+hyperve network peer create default region ovn-region --type=remote
 ```
 
 ## Integration properties

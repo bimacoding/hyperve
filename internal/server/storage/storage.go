@@ -37,8 +37,8 @@ func InstancePath(instanceType instancetype.Type, projectName, instanceName stri
 }
 
 // InstanceImportingFilePath returns the file path used to indicate an instance import is in progress.
-// This marker file is created when using `incusd import` to import an instance that exists on the storage device
-// but does not exist in the Incus database. The presence of this file causes the instance not to be removed from
+// This marker file is created when using `hyperved import` to import an instance that exists on the storage device
+// but does not exist in the HyperVE database. The presence of this file causes the instance not to be removed from
 // the storage device if the import should fail for some reason.
 func InstanceImportingFilePath(instanceType instancetype.Type, poolName, projectName, instanceName string) string {
 	fullName := project.Instance(projectName, instanceName)
@@ -52,26 +52,26 @@ func InstanceImportingFilePath(instanceType instancetype.Type, poolName, project
 }
 
 // GetStoragePoolMountPoint returns the mountpoint of the given pool.
-// {INCUS_DIR}/storage-pools/<pool>
+// {HYPERVE_DIR}/storage-pools/<pool>
 // Deprecated, use GetPoolMountPath in storage/drivers package.
 func GetStoragePoolMountPoint(poolName string) string {
 	return internalUtil.VarPath("storage-pools", poolName)
 }
 
 // GetSnapshotMountPoint returns the mountpoint of the given container snapshot.
-// ${INCUS_DIR}/storage-pools/<pool>/containers-snapshots/<snapshot_name>.
+// ${HYPERVE_DIR}/storage-pools/<pool>/containers-snapshots/<snapshot_name>.
 func GetSnapshotMountPoint(projectName, poolName string, snapshotName string) string {
 	return internalUtil.VarPath("storage-pools", poolName, "containers-snapshots", project.Instance(projectName, snapshotName))
 }
 
 // GetImageMountPoint returns the mountpoint of the given image.
-// ${INCUS_DIR}/storage-pools/<pool>/images/<fingerprint>.
+// ${HYPERVE_DIR}/storage-pools/<pool>/images/<fingerprint>.
 func GetImageMountPoint(poolName string, fingerprint string) string {
 	return internalUtil.VarPath("storage-pools", poolName, "images", fingerprint)
 }
 
 // GetStoragePoolVolumeSnapshotMountPoint returns the mountpoint of the given pool volume snapshot.
-// ${INCUS_DIR}/storage-pools/<pool>/custom-snapshots/<custom volume name>/<snapshot name>.
+// ${HYPERVE_DIR}/storage-pools/<pool>/custom-snapshots/<custom volume name>/<snapshot name>.
 func GetStoragePoolVolumeSnapshotMountPoint(poolName string, snapshotName string) string {
 	return internalUtil.VarPath("storage-pools", poolName, "custom-snapshots", snapshotName)
 }

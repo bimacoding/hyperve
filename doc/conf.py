@@ -22,18 +22,18 @@ if not os.path.islink('.sphinx/_static/swagger-ui/swagger-ui.css'):
     os.symlink('../../deps/swagger-ui/dist/swagger-ui.css', '.sphinx/_static/swagger-ui/swagger-ui.css')
 
 ### MAN PAGES ###
-# Find the path to the incus binary
+# Find the path to the hyperve binary
 path = str(subprocess.check_output(['go', 'env', 'GOPATH'], encoding="utf-8").strip())
-incus = os.path.join(path, 'bin', 'incus')
-if os.path.isfile(incus):
-    print("Using " + incus + " to generate man pages.")
+hyperve = os.path.join(path, 'bin', 'hyperve')
+if os.path.isfile(hyperve):
+    print("Using " + hyperve + " to generate man pages.")
 else:
-    print("Cannot find incus in " + incus)
+    print("Cannot find hyperve in " + hyperve)
     exit(2)
 
 # Generate man pages content
 os.makedirs('.sphinx/deps/manpages', exist_ok=True)
-subprocess.run([incus, 'manpage', '.sphinx/deps/manpages/', '--format=md', '--all'],
+subprocess.run([hyperve, 'manpage', '.sphinx/deps/manpages/', '--format=md', '--all'],
                check=True)
 
 # Preprocess man pages content
@@ -109,8 +109,8 @@ for folder, subfolders, files in os.walk('.sphinx/deps/manpages'):
 ### End MAN PAGES ###
 
 # Project config.
-project = "Incus"
-author = "Incus contributors"
+project = "HyperVE"
+author = "HyperVE contributors"
 copyright = "2014-%s %s" % (datetime.date.today().year, author)
 
 with open("../internal/version/flex.go") as fd:
@@ -158,7 +158,7 @@ intersphinx_mapping = {
 if ("LOCAL_SPHINX_BUILD" in os.environ) and (os.environ["LOCAL_SPHINX_BUILD"] == "True"):
     swagger_url_scheme = "/api/#{{path}}"
 else:
-    swagger_url_scheme = "/incus/docs/main/api/#{{path}}"
+    swagger_url_scheme = "/hyperve/docs/main/api/#{{path}}"
 
 myst_url_schemes = {
     "http": None,
@@ -166,7 +166,7 @@ myst_url_schemes = {
     "swagger": swagger_url_scheme,
 }
 
-remove_from_toctrees = ["reference/manpages/incus/*.md"]
+remove_from_toctrees = ["reference/manpages/hyperve/*.md"]
 
 # Setup theme.
 html_theme = "furo"
@@ -199,8 +199,8 @@ exclude_patterns = ['html', 'README.md', '.sphinx', 'config_options_cheat_sheet.
 
 # Open Graph configuration
 
-ogp_site_url = "https://linuxcontainers.org/incus/docs/main/"
-ogp_site_name = "Incus documentation"
+ogp_site_url = "https://github.com/bimacoding/incus/docs/main/"
+ogp_site_name = "HyperVE documentation"
 ogp_image = "https://linuxcontainers.org/static/img/containers.png"
 
 # Links to ignore when checking links
@@ -215,7 +215,7 @@ linkcheck_ignore = [
     r'https://gitlab.alpinelinux.org/.*',
     r'https://developer.hashicorp.com/.*',
     r'https://docutils.sourceforge.io/.*',
-    r'/incus/docs/main/api/.*',
+    r'/hyperve/docs/main/api/.*',
     r'/api/.*'
 ]
 linkcheck_exclude_documents = [r'.*/manpages/.*']

@@ -1,15 +1,15 @@
 (performance-tuning)=
 # About performance tuning
 
-When you are ready to move your Incus setup to production, you should take some time to optimize the performance of your system.
+When you are ready to move your HyperVE setup to production, you should take some time to optimize the performance of your system.
 There are different aspects that impact performance.
-The following steps help you to determine the choices and settings that you should tune to improve your Incus setup.
+The following steps help you to determine the choices and settings that you should tune to improve your HyperVE setup.
 
 ## Run benchmarks
 
-Incus provides a benchmarking tool to evaluate the performance of your system.
+HyperVE provides a benchmarking tool to evaluate the performance of your system.
 You can use the tool to initialize or launch a number of containers and measure the time it takes for the system to create the containers.
-By running the tool repeatedly with different Incus configurations, system settings or even hardware setups, you can compare the performance and evaluate which is the ideal configuration.
+By running the tool repeatedly with different HyperVE configurations, system settings or even hardware setups, you can compare the performance and evaluate which is the ideal configuration.
 
 See {ref}`benchmark-performance` for instructions on running the tool.
 
@@ -42,7 +42,7 @@ See {ref}`server-settings` for a list of relevant server settings and suggested 
 
 ## Tune the network bandwidth
 
-If you have a lot of local activity between instances or between the Incus host and the instances, or if you have a fast internet connection, you should consider increasing the network bandwidth of your Incus setup.
+If you have a lot of local activity between instances or between the HyperVE host and the instances, or if you have a fast internet connection, you should consider increasing the network bandwidth of your HyperVE setup.
 You can do this by increasing the transmit and receive queue lengths.
 
 See {ref}`network-increase-bandwidth` for instructions.
@@ -50,13 +50,13 @@ See {ref}`network-increase-bandwidth` for instructions.
 (performance-tuning-vm-memory)=
 ## Virtual machine memory allocation
 
-By default, Incus allocates the memory of a virtual machine as shared memory.
+By default, HyperVE allocates the memory of a virtual machine as shared memory.
 This is required by `virtiofs` directory shares and similar devices which need the host side to map the memory of the virtual machine, and it allows such devices to be added to a running virtual machine.
 
 Shared memory comes with a performance trade-off on systems where transparent huge pages aren't applied to it, which is the default on most Linux distributions (`/sys/kernel/mm/transparent_hugepage/shmem_enabled` set to `never`).
 Without huge pages, the hypervisor has to handle a lot more page faults, which is particularly visible with nested virtualization where every such fault is far more expensive.
 
-Incus allocates regular (non-shared) memory instead in the following cases, unless a device of the virtual machine requires shared memory when it starts:
+HyperVE allocates regular (non-shared) memory instead in the following cases, unless a device of the virtual machine requires shared memory when it starts:
 
 * `security.nesting` is explicitly set to `true`, as nested virtualization benefits the most from transparent huge pages.
 * The virtual machine can't use `virtiofs`, for example when `migration.stateful` is set to `true` or when `virtiofsd` isn't available on the host.

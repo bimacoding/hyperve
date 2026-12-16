@@ -1,13 +1,13 @@
 (container-runtime-environment)=
 # Container runtime environment
 
-Incus attempts to present a consistent environment to all containers it runs.
+HyperVE attempts to present a consistent environment to all containers it runs.
 
 The exact environment will differ slightly based on kernel features and user configuration, but otherwise, it is identical for all containers.
 
 ## File system
 
-Incus assumes that any image it uses to create a new container comes with at least the following root-level directories:
+HyperVE assumes that any image it uses to create a new container comes with at least the following root-level directories:
 
 - `/dev` (empty)
 - `/proc` (empty)
@@ -16,7 +16,7 @@ Incus assumes that any image it uses to create a new container comes with at lea
 
 ## Devices
 
-Incus containers have a minimal and ephemeral `/dev` based on a `tmpfs` file system.
+HyperVE containers have a minimal and ephemeral `/dev` based on a `tmpfs` file system.
 Since this is a `tmpfs` and not a `devtmpfs` file system, device nodes appear only if manually created.
 
 The following standard set of device nodes is set up automatically:
@@ -43,14 +43,14 @@ In addition to the standard set of devices, the following devices are also set u
 
 ### Network
 
-Incus containers may have any number of network devices attached to them.
+HyperVE containers may have any number of network devices attached to them.
 The naming for those (unless overridden by the user) is `ethX`, where `X` is an incrementing number.
 
 ### Container-to-host communication
 
-Incus sets up a socket at `/dev/incus/sock` that the root user in the container can use to communicate with Incus on the host.
+HyperVE sets up a socket at `/dev/hyperve/sock` that the root user in the container can use to communicate with HyperVE on the host.
 
-See {doc}`dev-incus` for the API documentation.
+See {doc}`dev-hyperve` for the API documentation.
 
 ## Mounts
 
@@ -82,10 +82,10 @@ This normally results in a number of `/proc` files being overridden through bind
 
 ## PID1
 
-Incus spawns whatever is located at `/sbin/init` as the initial process of the container (PID 1).
+HyperVE spawns whatever is located at `/sbin/init` as the initial process of the container (PID 1).
 This binary should act as a proper init system, including handling re-parented processes.
 
-Incus' communication with PID1 in the container is limited to two signals:
+HyperVE' communication with PID1 in the container is limited to two signals:
 
 - `SIGINT` to trigger a reboot of the container
 - `SIGPWR` (or alternatively `SIGRTMIN`+3) to trigger a clean shutdown of the container

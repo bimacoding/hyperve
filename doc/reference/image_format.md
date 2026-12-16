@@ -29,7 +29,7 @@ VM images can also include a kernel to boot directly, see {ref}`image_format_ker
 
 ### Metadata
 
-The `metadata.yaml` file contains information that is relevant to running the image in Incus.
+The `metadata.yaml` file contains information that is relevant to running the image in HyperVE.
 It includes the following information:
 
 ```yaml
@@ -107,7 +107,7 @@ The `template` key points to the template file in the `templates/` directory.
 
 You can pass user-defined template properties to the template file through the `properties` key.
 
-Set the `create_only` key if you want Incus to create the file if it doesn't exist, but not overwrite an existing file.
+Set the `create_only` key if you want HyperVE to create the file if it doesn't exist, but not overwrite an existing file.
 
 The `uid`, `gid` and `mode` keys can be used to control the file ownership and permissions.
 
@@ -133,7 +133,7 @@ For convenience, the following functions are exported to the Pongo2 templates:
 (image_format_kernel)=
 ### Kernel (optional)
 
-A VM image can ship a kernel that Incus boots directly, bypassing the boot loader of the root disk.
+A VM image can ship a kernel that HyperVE boots directly, bypassing the boot loader of the root disk.
 The files are placed next to `metadata.yaml` and end up at the root of the configuration volume of the instance:
 
 - `kernel.img` is a kernel booted without UEFI firmware. It can be accompanied by an `initrd.img` file and by a `kernel.cmdline` file holding the kernel command line.
@@ -144,10 +144,10 @@ Publishing an instance that boots this way includes those files in the resulting
 
 ## Image tarballs
 
-Incus supports two Incus-specific image formats: a unified tarball and split tarballs.
+HyperVE supports two HyperVE-specific image formats: a unified tarball and split tarballs.
 
 These tarballs can be compressed.
-Incus supports a wide variety of compression algorithms for tarballs.
+HyperVE supports a wide variety of compression algorithms for tarballs.
 However, for compatibility purposes, you should use `gzip` or `xz`.
 
 (image-format-unified)=
@@ -155,8 +155,8 @@ However, for compatibility purposes, you should use `gzip` or `xz`.
 
 A unified tarball is a single tarball (usually `*.tar.xz`) that contains the full content of the image, including the metadata, the root file system and optionally the template files.
 
-This is the format that Incus itself uses internally when publishing images.
-It is usually easier to work with; therefore, you should use the unified format when creating Incus-specific images.
+This is the format that HyperVE itself uses internally when publishing images.
+It is usually easier to work with; therefore, you should use the unified format when creating HyperVE-specific images.
 
 The image identifier for such images is the SHA-256 of the tarball.
 
@@ -172,7 +172,7 @@ For virtual machines, the second file is always a `qcow2` formatted disk image.
 
 Tarballs can be externally compressed (`.tar.xz`, `.tar.gz`, ...) whereas `squashfs` and `qcow2` can be internally compressed through their respective native compression options.
 
-This format is designed to allow for easy image building from existing non-Incus rootfs tarballs that are already available.
-You should also use this format if you want to create images that can be consumed by both Incus and other tools.
+This format is designed to allow for easy image building from existing non-HyperVE rootfs tarballs that are already available.
+You should also use this format if you want to create images that can be consumed by both HyperVE and other tools.
 
 The image identifier for such images is the SHA-256 of the concatenation of the metadata and data files (in that order).

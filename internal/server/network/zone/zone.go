@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	internalInstance "github.com/lxc/incus/v7/internal/instance"
 	"github.com/lxc/incus/v7/internal/server/cluster"
 	"github.com/lxc/incus/v7/internal/server/cluster/request"
@@ -381,7 +381,7 @@ func (d *zone) Update(config *api.NetworkZonePut, clientType request.ClientType)
 			return err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			return client.UseProject(d.projectName).UpdateNetworkZone(d.info.Name, d.info.NetworkZonePut, "")
 		})
 		if err != nil {

@@ -44,7 +44,7 @@ jobs:
           SHELLCHECK_OPTS: --shell sh
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
-          exclude-path: internal/server/instance/drivers/agent-loader/rc.d-*/incus-agent
+          exclude-path: internal/server/instance/drivers/agent-loader/rc.d-*/hyperve-agent
         if: github.event_name == 'pull_request' && matrix.go == 'stable'
 
       - name: Upload artifact with ShellCheck defects in SARIF format
@@ -113,7 +113,7 @@ jobs:
         run: |
           go mod download
 
-      - name: Run Incus build
+      - name: Run HyperVE build
         run: |
           make
 
@@ -354,7 +354,7 @@ jobs:
       - name: Build cowsql and raft
         uses: ./.github/actions/build-cowsql
 
-      - name: Run Incus build
+      - name: Run HyperVE build
         run: |
           make
 
@@ -454,10 +454,10 @@ jobs:
           sudo linstor node create local "${runner_ip}" --node-type combined
 
           # Repurpose the ephemeral disk for LINSTOR physical storage.
-          sudo linstor physical-storage create-device-pool --storage-pool incus --pool-name linstor-incus zfsthin local "$(readlink -f /dev/scratch)"
+          sudo linstor physical-storage create-device-pool --storage-pool hyperve --pool-name linstor-hyperve zfsthin local "$(readlink -f /dev/scratch)"
 
           # Update the runner env.
-          echo "INCUS_LINSTOR_CLUSTER=${runner_ip}" >> "$GITHUB_ENV"
+          echo "HYPERVE_LINSTOR_CLUSTER=${runner_ip}" >> "$GITHUB_ENV"
 
       - name: "Ensure offline mode (block image server)"
         run: |
@@ -469,20 +469,20 @@ jobs:
       - name: "Run system tests (${{ matrix.go }}, ${{ matrix.suite }}, ${{ matrix.backend }})"
         env:
           CGO_LDFLAGS_ALLOW: "(-Wl,-wrap,pthread_create)|(-Wl,-z,now)"
-          INCUS_CEPH_CLUSTER: "ceph"
-          INCUS_CEPH_CEPHFS: "cephfs"
-          INCUS_CEPH_CEPHOBJECT_RADOSGW: "http://127.0.0.1"
-          INCUS_LINSTOR_LOCAL_SATELLITE: "local"
-          INCUS_CONCURRENT: "1"
-          INCUS_VERBOSE: "1"
-          INCUS_OFFLINE: "1"
-          INCUS_TMPFS: "1"
-          INCUS_REQUIRED_TESTS: "test_storage_buckets"
+          HYPERVE_CEPH_CLUSTER: "ceph"
+          HYPERVE_CEPH_CEPHFS: "cephfs"
+          HYPERVE_CEPH_CEPHOBJECT_RADOSGW: "http://127.0.0.1"
+          HYPERVE_LINSTOR_LOCAL_SATELLITE: "local"
+          HYPERVE_CONCURRENT: "1"
+          HYPERVE_VERBOSE: "1"
+          HYPERVE_OFFLINE: "1"
+          HYPERVE_TMPFS: "1"
+          HYPERVE_REQUIRED_TESTS: "test_storage_buckets"
         run: |
           chmod +x ~
           echo "root:1000000:1000000000" | sudo tee /etc/subuid /etc/subgid
           cd test
-          sudo --preserve-env=PATH,GOPATH,GITHUB_ACTIONS,INCUS_VERBOSE,INCUS_BACKEND,INCUS_CEPH_CLUSTER,INCUS_CEPH_CEPHFS,INCUS_CEPH_CEPHOBJECT_RADOSGW,INCUS_LINSTOR_LOCAL_SATELLITE,INCUS_LINSTOR_CLUSTER,INCUS_OFFLINE,INCUS_SKIP_TESTS,INCUS_REQUIRED_TESTS, INCUS_BACKEND=${{ matrix.backend }} env LD_LIBRARY_PATH=${LD_LIBRARY_PATH} JAVA_HOME= ./main.sh ${{ matrix.suite }}
+          sudo --preserve-env=PATH,GOPATH,GITHUB_ACTIONS,HYPERVE_VERBOSE,HYPERVE_BACKEND,HYPERVE_CEPH_CLUSTER,HYPERVE_CEPH_CEPHFS,HYPERVE_CEPH_CEPHOBJECT_RADOSGW,HYPERVE_LINSTOR_LOCAL_SATELLITE,HYPERVE_LINSTOR_CLUSTER,HYPERVE_OFFLINE,HYPERVE_SKIP_TESTS,HYPERVE_REQUIRED_TESTS, HYPERVE_BACKEND=${{ matrix.backend }} env LD_LIBRARY_PATH=${LD_LIBRARY_PATH} JAVA_HOME= ./main.sh ${{ matrix.suite }}
 
   ovn-tests:
     name: OVN
@@ -604,21 +604,21 @@ jobs:
       - name: Build cowsql and raft
         uses: ./.github/actions/build-cowsql
 
-      - name: Run Incus build
+      - name: Run HyperVE build
         run: |
           make
 
       - name: "Run OVN tests (${{ matrix.test }})"
         env:
           CGO_LDFLAGS_ALLOW: "(-Wl,-wrap,pthread_create)|(-Wl,-z,now)"
-          INCUS_VERBOSE: "1"
-          INCUS_TMPFS: "1"
-          INCUS_REQUIRED_TESTS: "network_ovn_${{ matrix.test }}"
+          HYPERVE_VERBOSE: "1"
+          HYPERVE_TMPFS: "1"
+          HYPERVE_REQUIRED_TESTS: "network_ovn_${{ matrix.test }}"
         run: |
           chmod +x ~
           echo "root:1000000:1000000000" | sudo tee /etc/subuid /etc/subgid
           cd test
-          sudo --preserve-env=PATH,GOPATH,GITHUB_ACTIONS,INCUS_VERBOSE,INCUS_TMPFS,INCUS_REQUIRED_TESTS env LD_LIBRARY_PATH=${LD_LIBRARY_PATH} ./main.sh network_ovn_${{ matrix.test }}
+          sudo --preserve-env=PATH,GOPATH,GITHUB_ACTIONS,HYPERVE_VERBOSE,HYPERVE_TMPFS,HYPERVE_REQUIRED_TESTS env LD_LIBRARY_PATH=${LD_LIBRARY_PATH} ./main.sh network_ovn_${{ matrix.test }}
 
   extended-tests:
     name: Extended
@@ -728,20 +728,20 @@ jobs:
       - name: Build cowsql and raft
         uses: ./.github/actions/build-cowsql
 
-      - name: Run Incus build
+      - name: Run HyperVE build
         run: |
           make
 
       - name: "Run extended tests (${{ matrix.test }}, ${{ matrix.os }})"
         env:
           CGO_LDFLAGS_ALLOW: "(-Wl,-wrap,pthread_create)|(-Wl,-z,now)"
-          INCUS_VERBOSE: "1"
-          INCUS_REQUIRED_TESTS: "${{ matrix.test }}"
+          HYPERVE_VERBOSE: "1"
+          HYPERVE_REQUIRED_TESTS: "${{ matrix.test }}"
         run: |
           chmod +x ~
           echo "root:1000000:1000000000" | sudo tee /etc/subuid /etc/subgid
           cd test
-          sudo --preserve-env=PATH,GOPATH,GITHUB_ACTIONS,INCUS_VERBOSE,INCUS_REQUIRED_TESTS env LD_LIBRARY_PATH=${LD_LIBRARY_PATH} ./main.sh ${{ matrix.test }}
+          sudo --preserve-env=PATH,GOPATH,GITHUB_ACTIONS,HYPERVE_VERBOSE,HYPERVE_REQUIRED_TESTS env LD_LIBRARY_PATH=${LD_LIBRARY_PATH} ./main.sh ${{ matrix.test }}
 
   vm-tests:
     name: VM
@@ -790,7 +790,7 @@ jobs:
     # Runs on ephemeral Debian VMs with nested virtualization (amd64 only).
     runs-on:
       - self-hosted
-      - lxc-incus-test
+      - lxc-hyperve-test
 
     steps:
       - name: Checkout
@@ -948,10 +948,10 @@ jobs:
           sudo linstor node create local "${runner_ip}" --node-type combined
 
           # Repurpose the scratch disk for LINSTOR physical storage.
-          sudo linstor physical-storage create-device-pool --storage-pool incus --pool-name linstor-incus zfsthin local "${block_path}"
+          sudo linstor physical-storage create-device-pool --storage-pool hyperve --pool-name linstor-hyperve zfsthin local "${block_path}"
 
           # Update the runner env.
-          echo "INCUS_LINSTOR_CLUSTER=${runner_ip}" >> "$GITHUB_ENV"
+          echo "HYPERVE_LINSTOR_CLUSTER=${runner_ip}" >> "$GITHUB_ENV"
 
       - name: Download go dependencies
         run: |
@@ -960,24 +960,24 @@ jobs:
       - name: Build cowsql and raft
         uses: ./.github/actions/build-cowsql
 
-      - name: Run Incus build
+      - name: Run HyperVE build
         run: |
           make
 
       - name: "Run VM tests (${{ matrix.test }}, ${{ matrix.driver }})"
         env:
           CGO_LDFLAGS_ALLOW: "(-Wl,-wrap,pthread_create)|(-Wl,-z,now)"
-          INCUS_CEPH_CLUSTER: "ceph"
-          INCUS_CLI_TIMEOUT: "600"
-          INCUS_LINSTOR_LOCAL_SATELLITE: "local"
-          INCUS_VERBOSE: "1"
-          INCUS_REQUIRED_TESTS: "${{ matrix.test }}"
-          INCUS_VM_STORAGE_DRIVERS: "${{ matrix.driver }}"
+          HYPERVE_CEPH_CLUSTER: "ceph"
+          HYPERVE_CLI_TIMEOUT: "600"
+          HYPERVE_LINSTOR_LOCAL_SATELLITE: "local"
+          HYPERVE_VERBOSE: "1"
+          HYPERVE_REQUIRED_TESTS: "${{ matrix.test }}"
+          HYPERVE_VM_STORAGE_DRIVERS: "${{ matrix.driver }}"
         run: |
           chmod +x ~
           echo "root:1000000:1000000000" | sudo tee /etc/subuid /etc/subgid
           cd test
-          sudo --preserve-env=PATH,GOPATH,GITHUB_ACTIONS,INCUS_VERBOSE,INCUS_CEPH_CLUSTER,INCUS_CLI_TIMEOUT,INCUS_LINSTOR_CLUSTER,INCUS_LINSTOR_LOCAL_SATELLITE,INCUS_REQUIRED_TESTS,INCUS_VM_STORAGE_DRIVERS env LD_LIBRARY_PATH=${LD_LIBRARY_PATH} ./main.sh ${{ matrix.test }}
+          sudo --preserve-env=PATH,GOPATH,GITHUB_ACTIONS,HYPERVE_VERBOSE,HYPERVE_CEPH_CLUSTER,HYPERVE_CLI_TIMEOUT,HYPERVE_LINSTOR_CLUSTER,HYPERVE_LINSTOR_LOCAL_SATELLITE,HYPERVE_REQUIRED_TESTS,HYPERVE_VM_STORAGE_DRIVERS env LD_LIBRARY_PATH=${LD_LIBRARY_PATH} ./main.sh ${{ matrix.test }}
 
   clustering-vm-tests:
     name: Clustering VM
@@ -991,7 +991,7 @@ jobs:
     # Runs on ephemeral Debian VMs with nested virtualization (amd64 only).
     runs-on:
       - self-hosted
-      - lxc-incus-test
+      - lxc-hyperve-test
 
     steps:
       - name: Checkout
@@ -1032,12 +1032,12 @@ jobs:
             make \
             pkg-config
 
-      - name: Install Incus
+      - name: Install HyperVE
         run: |
           set -x
 
-          curl -fsSL https://pkgs.zabbly.com/get/incus-stable | sudo sh
-          sudo incus admin init --auto
+          curl -fsSL https://pkgs.zabbly.com/get/hyperve-stable | sudo sh
+          sudo hyperve admin init --auto
 
       - name: Download go dependencies
         run: |
@@ -1046,20 +1046,20 @@ jobs:
       - name: Build cowsql and raft
         uses: ./.github/actions/build-cowsql
 
-      - name: Run Incus build
+      - name: Run HyperVE build
         run: |
           make
 
       - name: "Run clustering VM tests (${{ matrix.section }})"
         run: |
-          sudo --preserve-env=PATH,GOPATH env INCUS_BIN_DIR="$(go env GOPATH)/bin" ./test/clustering-vm.sh ${{ matrix.section }}
+          sudo --preserve-env=PATH,GOPATH env HYPERVE_BIN_DIR="$(go env GOPATH)/bin" ./test/clustering-vm.sh ${{ matrix.section }}
 
   security-tests:
     name: Security
     # Runs on ephemeral Debian VMs with nested virtualization (amd64 only).
     runs-on:
       - self-hosted
-      - lxc-incus-test
+      - lxc-hyperve-test
 
     steps:
       - name: Checkout
@@ -1173,25 +1173,25 @@ jobs:
       - name: Build cowsql and raft
         uses: ./.github/actions/build-cowsql
 
-      - name: Run Incus build
+      - name: Run HyperVE build
         run: |
           make
 
       - name: Run security regression tests
         env:
           CGO_LDFLAGS_ALLOW: "(-Wl,-wrap,pthread_create)|(-Wl,-z,now)"
-          INCUS_CLI_TIMEOUT: "600"
-          INCUS_VERBOSE: "1"
+          HYPERVE_CLI_TIMEOUT: "600"
+          HYPERVE_VERBOSE: "1"
         run: |
           chmod +x ~
           echo "root:1000000:1000000000" | sudo tee /etc/subuid /etc/subgid
           cd test
 
           # The runner provides every prerequisite, so no test in the group may skip.
-          INCUS_REQUIRED_TESTS="$(sed -n 's/^ *run_test test_\(security_regression_[a-z0-9_]*\) .*/\1/p' main.sh | tr '\n' ' ')"
-          export INCUS_REQUIRED_TESTS
+          HYPERVE_REQUIRED_TESTS="$(sed -n 's/^ *run_test test_\(security_regression_[a-z0-9_]*\) .*/\1/p' main.sh | tr '\n' ' ')"
+          export HYPERVE_REQUIRED_TESTS
 
-          sudo --preserve-env=PATH,GOPATH,GITHUB_ACTIONS,INCUS_VERBOSE,INCUS_CLI_TIMEOUT,INCUS_REQUIRED_TESTS env LD_LIBRARY_PATH=${LD_LIBRARY_PATH} ./main.sh standalone_security
+          sudo --preserve-env=PATH,GOPATH,GITHUB_ACTIONS,HYPERVE_VERBOSE,HYPERVE_CLI_TIMEOUT,HYPERVE_REQUIRED_TESTS env LD_LIBRARY_PATH=${LD_LIBRARY_PATH} ./main.sh standalone_security
 
   client:
     name: Client
@@ -1224,58 +1224,58 @@ jobs:
         run: |
           go run ./cmd/generate-catalogs po po/catalogs
 
-      - name: Build static incus (x86_64)
+      - name: Build static hyperve (x86_64)
         env:
           CGO_ENABLED: 0
           GOARCH: amd64
         run: |
-          go build -o bin/incus.x86_64 ./cmd/incus
+          go build -o bin/hyperve.x86_64 ./cmd/hyperve
 
-      - name: Build static incus (aarch64)
+      - name: Build static hyperve (aarch64)
         env:
           CGO_ENABLED: 0
           GOARCH: arm64
         run: |
-          go build -o bin/incus.aarch64 ./cmd/incus
+          go build -o bin/hyperve.aarch64 ./cmd/hyperve
 
-      - name: Build static incus-agent (x86_64)
+      - name: Build static hyperve-agent (x86_64)
         env:
           CGO_ENABLED: 0
           GOARCH: amd64
         run: |
-          go build -o bin/incus-agent.x86_64 ./cmd/incus-agent
+          go build -o bin/hyperve-agent.x86_64 ./cmd/hyperve-agent
 
-      - name: Build static incus-agent (aarch64)
+      - name: Build static hyperve-agent (aarch64)
         env:
           CGO_ENABLED: 0
           GOARCH: arm64
         run: |
-          go build -o bin/incus-agent.aarch64 ./cmd/incus-agent
+          go build -o bin/hyperve-agent.aarch64 ./cmd/hyperve-agent
 
-      - name: Build static incus-migrate
+      - name: Build static hyperve-migrate
         if: runner.os == 'Linux'
         env:
           CGO_ENABLED: 0
         run: |
-          GOARCH=amd64 go build -o bin/incus-migrate.x86_64 ./cmd/incus-migrate
-          GOARCH=arm64 go build -o bin/incus-migrate.aarch64 ./cmd/incus-migrate
+          GOARCH=amd64 go build -o bin/hyperve-migrate.x86_64 ./cmd/hyperve-migrate
+          GOARCH=arm64 go build -o bin/hyperve-migrate.aarch64 ./cmd/hyperve-migrate
 
       - name: Unit tests (client)
         env:
           CGO_ENABLED: 0
         run: go test -v ./client/...
 
-      - name: Unit tests (incus)
+      - name: Unit tests (hyperve)
         env:
           CGO_ENABLED: 0
-        run: go test -v ./cmd/incus/...
+        run: go test -v ./cmd/hyperve/...
 
       - name: Unit tests (shared)
         env:
           CGO_ENABLED: 0
         run: go test -v ./shared/...
 
-      - name: Upload incus client artifacts
+      - name: Upload hyperve client artifacts
         if: matrix.go == 'stable'
         uses: actions/upload-artifact@v7
         continue-on-error: true

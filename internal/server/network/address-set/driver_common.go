@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/internal/server/cluster"
 	"github.com/lxc/incus/v7/internal/server/cluster/request"
 	"github.com/lxc/incus/v7/internal/server/db"
@@ -466,7 +466,7 @@ func (d *common) Update(config *api.NetworkAddressSetPut, clientType request.Cli
 			return err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			// Make sure we have a suitable endpoint for updating the address set on other members.
 			return client.UseProject(d.projectName).UpdateNetworkAddressSet(d.info.Name, d.info.NetworkAddressSetPut, "")
 		})

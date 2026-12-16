@@ -16,11 +16,11 @@ The network's `parent`, `vlan` and `vrf` can't be changed while running instance
 ## Address assignment
 
 NICs connected to the network don't need to set `ipv4.address` or `ipv6.address`.
-If a NIC has no address of a family that the network has subnets for, Incus assigns it the first free address of those subnets when the instance starts.
+If a NIC has no address of a family that the network has subnets for, HyperVE assigns it the first free address of those subnets when the instance starts.
 The addresses are stored in the instance's `volatile.<name>.ipv4.address` and `volatile.<name>.ipv6.address` keys, kept across restarts and migrations and released when the NIC or instance is removed.
 Copies of the instance get new addresses.
 
-Incus doesn't assign the network and broadcast addresses of IPv4 subnets larger than `/31`, the subnet-router anycast address (first address) of IPv6 subnets, addresses used by other routed NICs and addresses configured on the host.
+HyperVE doesn't assign the network and broadcast addresses of IPv4 subnets larger than `/31`, the subnet-router anycast address (first address) of IPv6 subnets, addresses used by other routed NICs and addresses configured on the host.
 If the network's subnets are changed so that they no longer contain an assigned address, a new address is assigned on the next start.
 Each address can only be used by one NIC: an instance doesn't start if one of its configured addresses is already used by another NIC, including one dynamically assigned to another NIC.
 An assigned address that another NIC got in the meantime, for example after restoring a snapshot, is replaced on the next start.
@@ -29,7 +29,7 @@ Configured addresses must be written in their canonical form.
 (network-routed-dhcp)=
 ## DHCP for virtual machines
 
-Containers get their addresses and gateways configured directly by Incus.
+Containers get their addresses and gateways configured directly by HyperVE.
 Virtual machines instead need to configure them on their own.
 
 To avoid having to do this manually or through `cloud-init`, a routed network runs a DHCP server for each virtual machine NIC connected to it:

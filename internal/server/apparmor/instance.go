@@ -244,8 +244,8 @@ func instanceProfile(sysOS *sys.OS, inst instance, extraBinaries []string) (stri
 		}
 
 		agentPath := ""
-		if os.Getenv("INCUS_AGENT_PATH") != "" {
-			agentPath, err = filepath.EvalSymlinks(os.Getenv("INCUS_AGENT_PATH"))
+		if os.Getenv("HYPERVE_AGENT_PATH") != "" {
+			agentPath, err = filepath.EvalSymlinks(os.Getenv("HYPERVE_AGENT_PATH"))
 			if err != nil {
 				return "", err
 			}

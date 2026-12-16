@@ -10,12 +10,12 @@ If this is not possible, there are a few ways to recover the cluster, depending 
 See the following sections for details.
 
 ```{note}
-Run `incus admin cluster --help` for an overview of all available commands.
+Run `hyperve admin cluster --help` for an overview of all available commands.
 ```
 
 ## Recover from quorum loss
 
-Every Incus cluster has a specific number of members (configured through {config:option}`server-cluster:cluster.max_voters`) that serve as voting members of the distributed database.
+Every HyperVE cluster has a specific number of members (configured through {config:option}`server-cluster:cluster.max_voters`) that serve as voting members of the distributed database.
 If you permanently lose a majority of these cluster members (for example, you have a three-member cluster and you lose two members), the cluster loses quorum and becomes unavailable.
 However, if at least one database member survives, it is possible to recover the cluster.
 
@@ -23,23 +23,23 @@ To do so, complete the following steps:
 
 1. Log on to any surviving member of your cluster and run the following command:
 
-       sudo incus admin cluster list-database
+       sudo hyperve admin cluster list-database
 
    This command shows which cluster members have one of the database roles.
 1. Pick one of the listed database members that is still online as the new leader.
    Log on to the machine (if it differs from the one you are already logged on to).
-1. Make sure that the Incus daemon is not running on the machine.
+1. Make sure that the HyperVE daemon is not running on the machine.
 
-       sudo systemctl stop incus.service incus.socket
+       sudo systemctl stop hyperve.service hyperve.socket
 
-1. Log on to all other cluster members that are still online and stop the Incus daemon.
+1. Log on to all other cluster members that are still online and stop the HyperVE daemon.
 1. On the server that you picked as the new leader, run the following command:
 
-       sudo incus admin cluster recover-from-quorum-loss
+       sudo hyperve admin cluster recover-from-quorum-loss
 
-1. Start the Incus daemon again on all machines, starting with the new leader.
+1. Start the HyperVE daemon again on all machines, starting with the new leader.
 
-       sudo systemctl start incus.socket incus.service
+       sudo systemctl start hyperve.socket hyperve.service
 
 The database should now be back online.
 No information has been deleted from the database.
@@ -64,13 +64,13 @@ You can edit the {ref}`clustering-member-roles` of the different members, but wi
 
 Log on to each cluster member and complete the following steps:
 
-1. Stop the Incus daemon.
+1. Stop the HyperVE daemon.
 
-       sudo systemctl stop incus.service incus.socket
+       sudo systemctl stop hyperve.service hyperve.socket
 
 1. Run the following command:
 
-       sudo incus admin cluster edit
+       sudo hyperve admin cluster edit
 
 1. Edit the YAML representation of the information that this cluster member has about the rest of the cluster:
 
@@ -94,9 +94,9 @@ Log on to each cluster member and complete the following steps:
 
    You can edit the addresses and the roles.
 
-After doing the changes on all cluster members, start the Incus daemon on all members again.
+After doing the changes on all cluster members, start the HyperVE daemon on all members again.
 
-    sudo systemctl start incus.socket incus.service
+    sudo systemctl start hyperve.socket hyperve.service
 
 The cluster should now be fully available again with all members reporting in.
 No information has been deleted from the database.
@@ -106,11 +106,11 @@ All information about the cluster members and their instances is still there.
 
 In some situations, you might need to manually alter the Raft membership configuration of the cluster because of some unexpected behavior.
 
-For example, if you have a cluster member that was removed uncleanly, it might not show up in [`incus cluster list`](incus_cluster_list.md) but still be part of the Raft configuration.
+For example, if you have a cluster member that was removed uncleanly, it might not show up in [`hyperve cluster list`](hyperve_cluster_list.md) but still be part of the Raft configuration.
 To see the Raft configuration, run the following command:
 
-    incus admin sql local "SELECT * FROM raft_nodes"
+    hyperve admin sql local "SELECT * FROM raft_nodes"
 
 In that case, run the following command to remove the leftover node:
 
-    incus admin cluster remove-raft-node <address>
+    hyperve admin cluster remove-raft-node <address>

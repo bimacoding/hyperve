@@ -3,7 +3,7 @@
 ## Introduction
 
 `generate-database` is a database statement and associated `go` function generator
-for Incus and related projects. `generate-database` utilizes `go`'s code generation
+for HyperVE and related projects. `generate-database` utilizes `go`'s code generation
 directives (`//go:generate ...`) alongside go's [ast](https://pkg.go.dev/go/ast)
 and [types](https://pkg.go.dev/go/types) packages for parsing the syntax tree for
 go structs and variables. We use `generate-database` for the majority of our
@@ -13,7 +13,7 @@ predictability.
 ## Disclaimer
 
 `generate-database` is intended for internal use within the
-[Incus](https://github.com/lxc/incus) code base. There are no guarantees regarding
+[HyperVE](https://github.com/lxc/incus) code base. There are no guarantees regarding
 backwards compatibility, API stability, or long-term availability. It may change
 or be removed at any time without prior notice. Use at your own discretion.
 

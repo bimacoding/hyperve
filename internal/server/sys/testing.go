@@ -13,12 +13,12 @@ import (
 
 // NewTestOS returns a new OS instance initialized with test values.
 func NewTestOS(t *testing.T) (*OS, func()) {
-	dir, err := os.MkdirTemp("", "incus-sys-os-test-")
+	dir, err := os.MkdirTemp("", "hyperve-sys-os-test-")
 	require.NoError(t, err)
 	require.NoError(t, SetupTestCerts(dir))
 
-	// Keep the tests away from the system's Incus directory.
-	t.Setenv("INCUS_DIR", dir)
+	// Keep the tests away from the system's HyperVE directory.
+	t.Setenv("HYPERVE_DIR", dir)
 
 	cleanup := func() {
 		require.NoError(t, os.RemoveAll(dir))

@@ -20,7 +20,7 @@ import (
 )
 
 const (
-	tnToolName            = "truenas_incus_ctl"
+	tnToolName            = "truenas_hyperve_ctl"
 	tnDefaultVolblockSize = 16 * 1024
 )
 
@@ -93,7 +93,7 @@ func (d *truenas) runTool(args ...string) (string, error) {
 func (d *truenas) runIscsiCmd(cmd string, args ...string) (string, error) {
 	baseArgs := []string{"share", "iscsi", cmd}
 
-	baseArgs = append(baseArgs, "--target-prefix=incus")
+	baseArgs = append(baseArgs, "--target-prefix=hyperve")
 
 	if d.config["truenas.portal"] != "" {
 		baseArgs = append(baseArgs, "--portal", d.config["truenas.portal"])
@@ -576,7 +576,7 @@ func (d *truenas) tryDeleteBusyDataset(ctx context.Context, dataset string, recu
 		}
 
 		// we sometimes we receive a "busy" error when deleting... which I think is a race, although iSCSI should've finished with the zvol by the time
-		// deleteIscsiShare returns, maybe it hasn't yet... so we retry... in general if incus is calling deleteDataset it shouldn't be busy.
+		// deleteIscsiShare returns, maybe it hasn't yet... so we retry... in general if hyperve is calling deleteDataset it shouldn't be busy.
 		err := d.deleteDataset(dataset, recursive, options...)
 		if err == nil {
 			return nil

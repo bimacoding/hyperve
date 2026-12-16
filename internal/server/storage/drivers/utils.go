@@ -267,7 +267,7 @@ func fsProbe(path string) (string, error) {
 }
 
 // GetPoolMountPath returns the mountpoint of the given pool.
-// {INCUS_DIR}/storage-pools/<pool>.
+// {HYPERVE_DIR}/storage-pools/<pool>.
 func GetPoolMountPath(poolName string) string {
 	return internalUtil.VarPath("storage-pools", poolName)
 }

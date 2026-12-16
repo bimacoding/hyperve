@@ -268,7 +268,7 @@ func qemuSerial(opts *qemuSerialOpts) []cfg.Section {
 	}
 
 	ringBuf := cfg.Section{
-		// Ring buffer used by the incus agent to report (write) its status to. Incus server will read
+		// Ring buffer used by the hyperve agent to report (write) its status to. HyperVE server will read
 		// its content via QMP using "ringbuf-read" command.
 		Name:    fmt.Sprintf(`chardev "%s"`, opts.charDevName),
 		Comment: "Serial identifier",
@@ -295,12 +295,12 @@ func qemuSerial(opts *qemuSerialOpts) []cfg.Section {
 	}
 
 	serialPort.Entries["driver"] = "virtserialport"
-	serialPort.Entries["name"] = "org.linuxcontainers.incus"
+	serialPort.Entries["name"] = "org.linuxcontainers.hyperve"
 	sections = append(sections, cfg.Section{
 		// Legacy QEMU serial device, not connected to any ring buffer. Its purpose is to
-		// create a symlink in /dev/virtio-ports/, triggering a udev rule to start incus-agent.
+		// create a symlink in /dev/virtio-ports/, triggering a udev rule to start hyperve-agent.
 		// This is necessary for backward compatibility with virtual machines lacking the
-		// updated incus-agent-loader package, which includes updated udev rules and a systemd unit.
+		// updated hyperve-agent-loader package, which includes updated udev rules and a systemd unit.
 		Name: `device "qemu_serial_legacy"`,
 		Entries: map[string]string{
 			"driver": "virtserialport",
@@ -933,7 +933,7 @@ type qemuDriveDirOpts struct {
 func qemuDriveDir(opts *qemuDriveDirOpts) []cfg.Section {
 	return qemuHostDrive(&qemuHostDriveOpts{
 		dev:           opts.dev,
-		name:          fmt.Sprintf("incus_%s", opts.devName),
+		name:          fmt.Sprintf("hyperve_%s", opts.devName),
 		comment:       fmt.Sprintf("%s drive (%s)", opts.devName, opts.protocol),
 		mountTag:      opts.mountTag,
 		protocol:      opts.protocol,

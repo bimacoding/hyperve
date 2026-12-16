@@ -15,18 +15,18 @@ A Btrfs file system can have *subvolumes*, which are named binary subtrees of th
 A *Btrfs snapshot* is a special type of subvolume that captures a specific state of another subvolume.
 Snapshots can be read-write or read-only.
 
-## `btrfs` driver in Incus
+## `btrfs` driver in HyperVE
 
-The `btrfs` driver in Incus uses a subvolume per instance, image and snapshot.
+The `btrfs` driver in HyperVE uses a subvolume per instance, image and snapshot.
 When creating a new entity (for example, launching a new instance), it creates a Btrfs snapshot.
 
 Btrfs doesn't natively support storing block devices.
-Therefore, when using Btrfs for VMs, Incus creates a big file on disk to store the VM.
+Therefore, when using Btrfs for VMs, HyperVE creates a big file on disk to store the VM.
 This approach is not very efficient and might cause issues when creating snapshots.
 
-Btrfs can be used as a storage backend inside a container in a nested Incus environment.
+Btrfs can be used as a storage backend inside a container in a nested HyperVE environment.
 In this case, the parent container itself must use Btrfs.
-Note, however, that the nested Incus setup does not inherit the Btrfs quotas from the parent (see {ref}`storage-btrfs-quotas` below).
+Note, however, that the nested HyperVE setup does not inherit the Btrfs quotas from the parent (see {ref}`storage-btrfs-quotas` below).
 
 (storage-btrfs-quotas)=
 ### Quotas
@@ -49,7 +49,7 @@ Therefore, you should never use VMs with Btrfs storage pools.
 If you really need to use VMs with Btrfs storage pools, set the instance root disk's [`size.state`](devices-disk) property to twice the size of the root disk's size.
 This configuration allows all blocks in the disk image file to be rewritten without reaching the qgroup quota.
 The per-volume `btrfs.compression` option can also help with this quota issue, as enabling compression reduces the maximum extent size so that block rewrites don't cause as much storage to be double-tracked.
-It does however prevent Incus from disabling copy-on-write on the volume, since the two are mutually exclusive.
+It does however prevent HyperVE from disabling copy-on-write on the volume, since the two are mutually exclusive.
 Set `btrfs.compression=none` to keep copy-on-write disabled.
 ```
 

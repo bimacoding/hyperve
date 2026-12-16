@@ -18,30 +18,30 @@ do_storage_driver_truenas() {
     fi
 
     # shellcheck disable=2039,3043
-    local INCUS_STORAGE_DIR incus_backend truenas_dataset truenas_storage_pool
+    local HYPERVE_STORAGE_DIR hyperve_backend truenas_dataset truenas_storage_pool
 
-    incus_backend=$(storage_backend "$INCUS_DIR")
-    if [ "$incus_backend" != "truenas" ]; then
+    hyperve_backend=$(storage_backend "$HYPERVE_DIR")
+    if [ "$hyperve_backend" != "truenas" ]; then
         return
     fi
 
-    INCUS_STORAGE_DIR=$(mktemp -d -p "${TEST_DIR}" XXXXXXXXX)
-    chmod +x "${INCUS_STORAGE_DIR}"
-    spawn_incus "${INCUS_STORAGE_DIR}" false
+    HYPERVE_STORAGE_DIR=$(mktemp -d -p "${TEST_DIR}" XXXXXXXXX)
+    chmod +x "${HYPERVE_STORAGE_DIR}"
+    spawn_hyperve "${HYPERVE_STORAGE_DIR}" false
 
-    truenas_storage_pool="incustest-$(basename "${INCUS_DIR}")"
-    truenas_dataset=$(incus storage get "${truenas_storage_pool}" truenas.dataset)
+    truenas_storage_pool="hypervetest-$(basename "${HYPERVE_DIR}")"
+    truenas_dataset=$(hyperve storage get "${truenas_storage_pool}" truenas.dataset)
 
     # block.filesystem defaults to ext4, but other tests can set this.
-    incus storage unset incustest-"$(basename "${INCUS_DIR}")" volume.block.filesystem
+    hyperve storage unset hypervetest-"$(basename "${HYPERVE_DIR}")" volume.block.filesystem
 
     # Import image into default storage pool.
     ensure_import_testimage
 
-    fingerprint=$(incus image info testimage | awk '/^Fingerprint/ {print $2}')
+    fingerprint=$(hyperve image info testimage | awk '/^Fingerprint/ {print $2}')
 
     # Create non-block container
-    incus launch testimage c1
+    hyperve launch testimage c1
 
     maybe_list_datasets "${truenas_dataset}"
 
@@ -53,10 +53,10 @@ do_storage_driver_truenas() {
     [ "$(call_truenas_tool snapshot list --no-headers -o name "${truenas_dataset}/images/${fingerprint}_ext4@readonly")" = "${truenas_dataset}/images/${fingerprint}_ext4@readonly" ]
 
     # Set block filesystem
-    incus storage set incustest-"$(basename "${INCUS_DIR}")" volume.block.filesystem "${filesystem}"
+    hyperve storage set hypervetest-"$(basename "${HYPERVE_DIR}")" volume.block.filesystem "${filesystem}"
 
-    incus launch testimage c2
-    incus config device override c2 root size=11GiB
+    hyperve launch testimage c2
+    hyperve config device override c2 root size=11GiB
 
     maybe_list_datasets "${truenas_dataset}"
 
@@ -67,143 +67,143 @@ do_storage_driver_truenas() {
     [ "$(call_truenas_tool snapshot list --no-headers -o name "${truenas_dataset}/images/${fingerprint}_${filesystem}@readonly")" = "${truenas_dataset}/images/${fingerprint}_${filesystem}@readonly" ]
 
     # Create container in block mode with smaller size override.
-    incus init testimage c3 -d root,size=5GiB
-    incus delete -f c3
+    hyperve init testimage c3 -d root,size=5GiB
+    hyperve delete -f c3
 
     # Delete image volume
-    incus storage volume rm incustest-"$(basename "${INCUS_DIR}")" image/"${fingerprint}"
+    hyperve storage volume rm hypervetest-"$(basename "${HYPERVE_DIR}")" image/"${fingerprint}"
 
     maybe_list_datasets "${truenas_dataset}"
 
     [ "$(call_truenas_tool dataset list --no-headers -o name "${truenas_dataset}/deleted/images/${fingerprint}_${filesystem}")" = "${truenas_dataset}/deleted/images/${fingerprint}_${filesystem}" ]
     [ "$(call_truenas_tool snapshot list --no-headers -o name "${truenas_dataset}/deleted/images/${fingerprint}_${filesystem}@readonly")" = "${truenas_dataset}/deleted/images/${fingerprint}_${filesystem}@readonly" ]
 
-    incus stop -f c1 c2
+    hyperve stop -f c1 c2
 
     # Try renaming instance
-    incus rename c2 c3
+    hyperve rename c2 c3
 
     # Create snapshot
-    incus snapshot create c3 snap0
+    hyperve snapshot create c3 snap0
 
     maybe_list_datasets "${truenas_dataset}"
 
     [ "$(call_truenas_tool list --no-headers -o type "${truenas_dataset}/containers/c3@snapshot-snap0")" = "snapshot" ]
 
     # This should create c11 and c21 as zvols, but c11 is cloned, and c21 is replicated
-    incus copy c1 c11
+    hyperve copy c1 c11
     [ "$(call_truenas_tool dataset list --no-headers -o type "${truenas_dataset}/containers/c11")" = "volume" ]
 
     maybe_list_datasets "${truenas_dataset}"
 
-    incus copy c3 c21
+    hyperve copy c3 c21
     [ "$(call_truenas_tool dataset list --no-headers -o type "${truenas_dataset}/containers/c21")" = "volume" ]
     [ "$(call_truenas_tool list --no-headers -o type "${truenas_dataset}/containers/c21@snapshot-snap0")" = "snapshot" ]
 
     maybe_list_datasets "${truenas_dataset}"
 
     # Create storage volumes
-    incus storage volume create incustest-"$(basename "${INCUS_DIR}")" vol1
+    hyperve storage volume create hypervetest-"$(basename "${HYPERVE_DIR}")" vol1
     [ "$(call_truenas_tool dataset list --no-headers -o type "${truenas_dataset}/custom/default_vol1")" = "volume" ]
-    [ "$(call_truenas_tool dataset list --no-headers -o incus:content_type "${truenas_dataset}/custom/default_vol1")" = "filesystem" ]
+    [ "$(call_truenas_tool dataset list --no-headers -o hyperve:content_type "${truenas_dataset}/custom/default_vol1")" = "filesystem" ]
 
     maybe_list_datasets "${truenas_dataset}"
 
-    incus storage volume copy incustest-"$(basename "${INCUS_DIR}")"/vol1 incustest-"$(basename "${INCUS_DIR}")"/vol1-clone
-    [ "$(call_truenas_tool dataset list --no-headers -o incus:content_type "${truenas_dataset}/custom/default_vol1")" = "filesystem" ]
+    hyperve storage volume copy hypervetest-"$(basename "${HYPERVE_DIR}")"/vol1 hypervetest-"$(basename "${HYPERVE_DIR}")"/vol1-clone
+    [ "$(call_truenas_tool dataset list --no-headers -o hyperve:content_type "${truenas_dataset}/custom/default_vol1")" = "filesystem" ]
 
     maybe_list_datasets "${truenas_dataset}"
 
-    incus storage volume create incustest-"$(basename "${INCUS_DIR}")" vol2 --type=block
+    hyperve storage volume create hypervetest-"$(basename "${HYPERVE_DIR}")" vol2 --type=block
     [ "$(call_truenas_tool dataset list --no-headers -o type "${truenas_dataset}/custom/default_vol2")" = "volume" ]
-    [ "$(call_truenas_tool dataset list --no-headers -o incus:content_type "${truenas_dataset}/custom/default_vol2")" = "block" ]
+    [ "$(call_truenas_tool dataset list --no-headers -o hyperve:content_type "${truenas_dataset}/custom/default_vol2")" = "block" ]
 
     maybe_list_datasets "${truenas_dataset}"
 
-    incus storage volume copy incustest-"$(basename "${INCUS_DIR}")"/vol2 incustest-"$(basename "${INCUS_DIR}")"/vol2-clone
+    hyperve storage volume copy hypervetest-"$(basename "${HYPERVE_DIR}")"/vol2 hypervetest-"$(basename "${HYPERVE_DIR}")"/vol2-clone
 
     maybe_list_datasets "${truenas_dataset}"
 
-    [ "$(call_truenas_tool dataset list --no-headers -o incus:content_type "${truenas_dataset}/custom/default_vol2")" = "block" ]
+    [ "$(call_truenas_tool dataset list --no-headers -o hyperve:content_type "${truenas_dataset}/custom/default_vol2")" = "block" ]
 
-    incus storage volume attach incustest-"$(basename "${INCUS_DIR}")" vol1 c1 vol1 /mnt
-    incus storage volume attach incustest-"$(basename "${INCUS_DIR}")" vol1 c3 vol1 /mnt
-    incus storage volume attach incustest-"$(basename "${INCUS_DIR}")" vol1 c21 vol1 /mnt
+    hyperve storage volume attach hypervetest-"$(basename "${HYPERVE_DIR}")" vol1 c1 vol1 /mnt
+    hyperve storage volume attach hypervetest-"$(basename "${HYPERVE_DIR}")" vol1 c3 vol1 /mnt
+    hyperve storage volume attach hypervetest-"$(basename "${HYPERVE_DIR}")" vol1 c21 vol1 /mnt
 
-    incus start c1
-    incus start c3
-    incus start c21
+    hyperve start c1
+    hyperve start c3
+    hyperve start c21
 
-    incus exec c3 -- touch /mnt/foo
-    incus exec c21 -- ls /mnt/foo
-    incus exec c1 -- ls /mnt/foo
+    hyperve exec c3 -- touch /mnt/foo
+    hyperve exec c21 -- ls /mnt/foo
+    hyperve exec c1 -- ls /mnt/foo
 
-    incus storage volume detach incustest-"$(basename "${INCUS_DIR}")" vol1 c1
-    incus storage volume detach incustest-"$(basename "${INCUS_DIR}")" vol1 c3
-    incus storage volume detach incustest-"$(basename "${INCUS_DIR}")" vol1 c21
+    hyperve storage volume detach hypervetest-"$(basename "${HYPERVE_DIR}")" vol1 c1
+    hyperve storage volume detach hypervetest-"$(basename "${HYPERVE_DIR}")" vol1 c3
+    hyperve storage volume detach hypervetest-"$(basename "${HYPERVE_DIR}")" vol1 c21
 
-    ! incus exec c3 -- ls /mnt/foo || false
-    ! incus exec c21 -- ls /mnt/foo || false
+    ! hyperve exec c3 -- ls /mnt/foo || false
+    ! hyperve exec c21 -- ls /mnt/foo || false
 
     # Backup and import
-    incus launch testimage c4
+    hyperve launch testimage c4
     [ "$(call_truenas_tool dataset list --no-headers -o type "${truenas_dataset}/containers/c4")" = "volume" ]
 
-    incus exec c4 -- touch /root/foo
-    incus stop -f c4
-    incus snapshot create c4 snap0
-    incus export c4 "${INCUS_DIR}/c4.tar.gz"
-    incus rm -f c4
+    hyperve exec c4 -- touch /root/foo
+    hyperve stop -f c4
+    hyperve snapshot create c4 snap0
+    hyperve export c4 "${HYPERVE_DIR}/c4.tar.gz"
+    hyperve rm -f c4
 
-    incus import "${INCUS_DIR}/c4.tar.gz" c4
+    hyperve import "${HYPERVE_DIR}/c4.tar.gz" c4
     [ "$(call_truenas_tool dataset list --no-headers -o type "${truenas_dataset}/containers/c4")" = "volume" ]
 
     [ "$(call_truenas_tool list --no-headers -o type "${truenas_dataset}/containers/c4@snapshot-snap0")" = "snapshot" ]
 
-    incus start c4
-    incus exec c4 -- test -f /root/foo
-    rm "${INCUS_DIR}/c4.tar.gz"
+    hyperve start c4
+    hyperve exec c4 -- test -f /root/foo
+    rm "${HYPERVE_DIR}/c4.tar.gz"
 
     # Snapshot and restore
-    incus snapshot create c4 snap1
-    incus exec c4 -- touch /root/bar
-    incus stop -f c4
-    incus snapshot restore c4 snap1
-    incus start c4
-    incus exec c4 -- test -f /root/foo
-    ! incus exec c4 -- test -f /root/bar || false
+    hyperve snapshot create c4 snap1
+    hyperve exec c4 -- touch /root/bar
+    hyperve stop -f c4
+    hyperve snapshot restore c4 snap1
+    hyperve start c4
+    hyperve exec c4 -- test -f /root/foo
+    ! hyperve exec c4 -- test -f /root/bar || false
 
     [ "$(call_truenas_tool list --no-headers -o type "${truenas_dataset}/containers/c4@snapshot-snap1")" = "snapshot" ]
 
-    incus snapshot rename c4 snap1 snap-rename
+    hyperve snapshot rename c4 snap1 snap-rename
 
     [ "$(call_truenas_tool list --no-headers -o type "${truenas_dataset}/containers/c4@snapshot-snap-rename")" = "snapshot" ]
 
-    incus storage set incustest-"$(basename "${INCUS_DIR}")" volume.size=5GiB
-    incus launch testimage c5
-    incus storage unset incustest-"$(basename "${INCUS_DIR}")" volume.size
+    hyperve storage set hypervetest-"$(basename "${HYPERVE_DIR}")" volume.size=5GiB
+    hyperve launch testimage c5
+    hyperve storage unset hypervetest-"$(basename "${HYPERVE_DIR}")" volume.size
 
     # restore default back to ext4, otherwise it can affect future tests.
-    incus storage unset incustest-"$(basename "${INCUS_DIR}")" volume.block.filesystem
+    hyperve storage unset hypervetest-"$(basename "${HYPERVE_DIR}")" volume.block.filesystem
 
     # Functional test: verify that block.create_options are applied to the volume's filesystem.
-    storage_check_create_options_applied "incustest-$(basename "${INCUS_DIR}")" "${filesystem}" c5 volume
-    storage_check_create_options_applied "incustest-$(basename "${INCUS_DIR}")" "${filesystem}" c5 pool
+    storage_check_create_options_applied "hypervetest-$(basename "${HYPERVE_DIR}")" "${filesystem}" c5 volume
+    storage_check_create_options_applied "hypervetest-$(basename "${HYPERVE_DIR}")" "${filesystem}" c5 pool
 
     # Clean up. TrueNAS create/delete can be very slow, this can cause the default 120s command timeout to be exceeded when doing mass instance deletes.
-    # FIXME: when deletes aren't so slow, just use `incus rm -f c1 c3 c11 c21 c4 c5`
+    # FIXME: when deletes aren't so slow, just use `hyperve rm -f c1 c3 c11 c21 c4 c5`
     instances="c1 c3 c11 c21 c4 c5"
     for i in $instances; do
-        incus rm -f "$i"
+        hyperve rm -f "$i"
     done
 
-    incus storage volume rm incustest-"$(basename "${INCUS_DIR}")" vol1
-    incus storage volume rm incustest-"$(basename "${INCUS_DIR}")" vol1-clone
-    incus storage volume rm incustest-"$(basename "${INCUS_DIR}")" vol2
-    incus storage volume rm incustest-"$(basename "${INCUS_DIR}")" vol2-clone
+    hyperve storage volume rm hypervetest-"$(basename "${HYPERVE_DIR}")" vol1
+    hyperve storage volume rm hypervetest-"$(basename "${HYPERVE_DIR}")" vol1-clone
+    hyperve storage volume rm hypervetest-"$(basename "${HYPERVE_DIR}")" vol2
+    hyperve storage volume rm hypervetest-"$(basename "${HYPERVE_DIR}")" vol2-clone
 
     maybe_list_datasets "${truenas_dataset}"
 
     # shellcheck disable=SC2031
-    kill_incus "${INCUS_STORAGE_DIR}"
+    kill_hyperve "${HYPERVE_STORAGE_DIR}"
 }

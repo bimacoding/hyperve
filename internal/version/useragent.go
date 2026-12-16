@@ -33,7 +33,7 @@ func getUserAgent() string {
 	osTokens = append(osTokens, getPlatformVersionStrings()...)
 
 	// Initial version string
-	agent := fmt.Sprintf("Incus %s", Version)
+	agent := fmt.Sprintf("HyperVE %s", Version)
 
 	// OS information
 	agent = fmt.Sprintf("%s (%s)", agent, strings.Join(osTokens, "; "))

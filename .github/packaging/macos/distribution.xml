@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
-    <title>Incus</title>
+    <title>HyperVE</title>
     <license file="LICENSE.txt" />
     <options customize="never" require-scripts="false" hostArchitectures="x86_64,arm64" />
     <choices-outline>
         <line choice="default">
-            <line choice="org.linuxcontainers.incus" />
+            <line choice="org.linuxcontainers.hyperve" />
         </line>
     </choices-outline>
     <choice id="default" />
-    <choice id="org.linuxcontainers.incus" visible="false">
-        <pkg-ref id="org.linuxcontainers.incus" />
+    <choice id="org.linuxcontainers.hyperve" visible="false">
+        <pkg-ref id="org.linuxcontainers.hyperve" />
     </choice>
-    <pkg-ref id="org.linuxcontainers.incus" version="0" onConclusion="none">incus-component.pkg</pkg-ref>
+    <pkg-ref id="org.linuxcontainers.hyperve" version="0" onConclusion="none">hyperve-component.pkg</pkg-ref>
 </installer-gui-script>

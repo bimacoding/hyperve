@@ -10,7 +10,7 @@ See [`www.ovn.org`](https://www.ovn.org/) for more information.
 The `ovn` network type allows to create logical networks using the OVN {abbr}`SDN (software-defined networking)`.
 This kind of network can be useful for labs and multi-tenant environments where the same logical subnets are used in multiple discrete networks.
 
-An Incus OVN network can be connected to an existing managed {ref}`network-bridge` or {ref}`network-physical` to gain access to the wider network.
+An HyperVE OVN network can be connected to an existing managed {ref}`network-bridge` or {ref}`network-physical` to gain access to the wider network.
 By default, all connections from the OVN logical networks are NATed to an IP allocated from the uplink network.
 
 See {ref}`network-ovn-setup` for basic instructions for setting up an OVN network.
@@ -57,9 +57,9 @@ When the external interface is added to the list with the extended format, the s
 An OVN network can be created with a `parent` pointing at another OVN network in the same project, or at an OVN network of the default project that is shared into the project through {config:option}`project-restricted:restricted.networks.access`.
 Instead of creating a logical router of its own, the child attaches its own logical switch and subnet to the logical router of its parent:
 
-    incus network create net1 --type=ovn network=UPLINK ipv4.address=192.0.2.1/24
-    incus network create net2 --type=ovn parent=net1 ipv4.address=198.51.100.1/24
-    incus launch images:debian/13 c1 --network net2
+    hyperve network create net1 --type=ovn network=UPLINK ipv4.address=192.0.2.1/24
+    hyperve network create net2 --type=ovn parent=net1 ipv4.address=198.51.100.1/24
+    hyperve launch images:debian/13 c1 --network net2
 
 This allows several internal subnets to be routed by a single logical router and to share its uplink.
 

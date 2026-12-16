@@ -16,7 +16,7 @@ fi
 
 PIDS=""
 for c in $(seq "$count"); do
-    incus delete "${CNAME}${c}" 2>&1 &
+    hyperve delete "${CNAME}${c}" 2>&1 &
     PIDS="$PIDS $!"
 done
 

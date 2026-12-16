@@ -7,17 +7,17 @@ import (
 	"fmt"
 	"os"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/internal/server/cluster"
 	"github.com/lxc/incus/v7/internal/server/state"
 	internalUtil "github.com/lxc/incus/v7/internal/util"
 	"github.com/lxc/incus/v7/shared/logger"
-	incustls "github.com/lxc/incus/v7/shared/tls"
+	hypervetls "github.com/lxc/incus/v7/shared/tls"
 	"github.com/lxc/incus/v7/shared/util"
 )
 
 // ClusterCertFilename describes the filename of the new certificate which is stored in case it
-// cannot be distributed in a cluster due to offline members. Incus will try to distribute this
+// cannot be distributed in a cluster due to offline members. HyperVE will try to distribute this
 // certificate at a later stage.
 const ClusterCertFilename = "cluster.crt.new"
 
@@ -59,7 +59,7 @@ func UpdateCertificate(s *state.State, challengeType string, clustered bool, dom
 			return nil, fmt.Errorf("Failed to parse certificate: %w", err)
 		}
 
-		if !incustls.CertificateNeedsUpdate(domain, cert) {
+		if !hypervetls.CertificateNeedsUpdate(domain, cert) {
 			return &CertKeyPair{
 				Certificate: clusterCert,
 				PrivateKey:  key,
@@ -82,7 +82,7 @@ func UpdateCertificate(s *state.State, challengeType string, clustered bool, dom
 		return nil, fmt.Errorf("Failed to parse certificate: %w", err)
 	}
 
-	if !force && !incustls.CertificateNeedsUpdate(domain, cert) {
+	if !force && !hypervetls.CertificateNeedsUpdate(domain, cert) {
 		l.Debug("Skipping certificate renewal as it hasn't reached 80% of its validity period")
 		return nil, nil
 	}
@@ -112,7 +112,7 @@ func UpdateCertificate(s *state.State, challengeType string, clustered bool, dom
 		}
 
 		notify := func(method string) {
-			err := notifier(func(client incus.InstanceServer) error {
+			err := notifier(func(client hyperve.InstanceServer) error {
 				_, _, err := client.RawQuery(method, "/internal/acme/challenge", nil, "")
 				if err != nil {
 					info, _ := client.GetConnectionInfo()
@@ -130,7 +130,7 @@ func UpdateCertificate(s *state.State, challengeType string, clustered bool, dom
 		defer notify("DELETE")
 	}
 
-	certBytes, keyBytes, err := incustls.RunACMEChallenge(context.TODO(), tmpDir, caURL, domain, email, challengeType, provider, port, proxy, eabKid, eabHmac, resolvers, environment)
+	certBytes, keyBytes, err := hypervetls.RunACMEChallenge(context.TODO(), tmpDir, caURL, domain, email, challengeType, provider, port, proxy, eabKid, eabHmac, resolvers, environment)
 	if err != nil {
 		return nil, err
 	}

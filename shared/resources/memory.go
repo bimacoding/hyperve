@@ -213,7 +213,7 @@ func getTotalMemory(sysDevicesBase string) uint64 {
 	return blockSize * count
 }
 
-// GetMemory returns a filled api.ResourcesMemory struct ready for use by Incus.
+// GetMemory returns a filled api.ResourcesMemory struct ready for use by HyperVE.
 func GetMemory() (*api.ResourcesMemory, error) {
 	memory := api.ResourcesMemory{}
 

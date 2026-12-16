@@ -20,7 +20,7 @@ Internally, it maps files to Ceph objects and stores file metadata (for example,
 
 A *CephFS file system* consists of two OSD storage pools, one for the actual data and one for the file metadata.
 
-## `cephfs` driver in Incus
+## `cephfs` driver in HyperVE
 
 ```{note}
 The `cephfs` driver can only be used for custom storage volumes with content type `filesystem`.
@@ -49,7 +49,7 @@ You can either create the CephFS file system that you want to use beforehand and
     :end-before: <!-- Include end Ceph driver control -->
 ```
 
-The `cephfs` driver in Incus supports snapshots if snapshots are enabled on the server side.
+The `cephfs` driver in HyperVE supports snapshots if snapshots are enabled on the server side.
 
 ## Configuration options
 

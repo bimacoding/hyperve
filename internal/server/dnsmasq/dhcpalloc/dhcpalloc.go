@@ -76,7 +76,7 @@ func GetIP(subnet *net.IPNet, host int64) net.IP {
 	return newIP
 }
 
-// Network represents an Incus network responsible for running dnsmasq.
+// Network represents an HyperVE network responsible for running dnsmasq.
 type Network interface {
 	Name() string
 	Type() string
@@ -216,7 +216,7 @@ func (t *Transaction) getDHCPFreeIPv4(usedIPs map[[4]byte]dnsmasq.DHCPAllocation
 		for startBig.Cmp(endBig) < 0 {
 			IP := net.IP(startBig.Bytes())
 
-			// Check IP generated is not Incus's IP.
+			// Check IP generated is not HyperVE's IP.
 			if IP.Equal(ip) {
 				startBig.Add(startBig, inc)
 				continue
@@ -273,7 +273,7 @@ func (t *Transaction) getDHCPFreeIPv6(usedIPs map[[16]byte]dnsmasq.DHCPAllocatio
 			return nil, err
 		}
 
-		// Check IP is not already allocated and not the Incus IP.
+		// Check IP is not already allocated and not the HyperVE IP.
 		var IPKey [16]byte
 		copy(IPKey[:], IP.To16())
 		_, inUse := usedIPs[IPKey]
@@ -304,7 +304,7 @@ func (t *Transaction) getDHCPFreeIPv6(usedIPs map[[16]byte]dnsmasq.DHCPAllocatio
 		for startBig.Cmp(endBig) < 0 {
 			IP := net.IP(startBig.Bytes())
 
-			// Check IP generated is not Incus's IP.
+			// Check IP generated is not HyperVE's IP.
 			if IP.Equal(ip) {
 				startBig.Add(startBig, inc)
 				continue

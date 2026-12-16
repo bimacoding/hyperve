@@ -1,5 +1,5 @@
 test_nvram_vm() {
-    if [ -n "${INCUS_OFFLINE:-}" ]; then
+    if [ -n "${HYPERVE_OFFLINE:-}" ]; then
         echo "==> SKIP: External connectivity needed to pull test image"
         export TEST_UNMET_REQUIREMENT="external connectivity needed to pull test image"
         return
@@ -11,101 +11,101 @@ test_nvram_vm() {
         return
     fi
 
-    incus network create incusbr0
-    incus profile device remove default eth0
-    incus profile device add default eth0 nic network=incusbr0 name=eth0
+    hyperve network create hypervebr0
+    hyperve profile device remove default eth0
+    hyperve profile device add default eth0 nic network=hypervebr0 name=eth0
 
     # Use non-shared memory so the VMs can get transparent huge pages.
-    incus profile set default security.nesting=true
+    hyperve profile set default security.nesting=true
 
     poolName="vmpool$$"
 
     echo "==> Create storage pool"
-    incus storage create "${poolName}" dir
+    hyperve storage create "${poolName}" dir
 
     echo "==> Create VM"
-    incus init images:debian/13 v1 --vm -s "${poolName}"
+    hyperve init images:debian/13 v1 --vm -s "${poolName}"
 
     # Update the NVRAM.
-    printf "\7\0" | incus low-level nvram set v1 Timeout=- --format=binary
-    echo '{"data":20,"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"]}' | incus low-level nvram set v1 MTC:MTC=- --format=json
-    incus low-level nvram set v1 Foo=bar --format=binary
-    incus low-level nvram set v1 00112233-4455-6677-8899-aabbccddeeff:Foo=baz --format=binary
-    incus low-level nvram set v1 FooBar=baz --format=binary --attributes=3
+    printf "\7\0" | hyperve low-level nvram set v1 Timeout=- --format=binary
+    echo '{"data":20,"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"]}' | hyperve low-level nvram set v1 MTC:MTC=- --format=json
+    hyperve low-level nvram set v1 Foo=bar --format=binary
+    hyperve low-level nvram set v1 00112233-4455-6677-8899-aabbccddeeff:Foo=baz --format=binary
+    hyperve low-level nvram set v1 FooBar=baz --format=binary --attributes=3
 
     # Explore the NVRAM.
-    [ "$(incus low-level nvram get v1 Boot0000 --format=json | jq -r .data.paths.[0].[0])" = "Fv(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)" ]
-    printf '\7\0\0\0\7\0' | { exec 3<&0; incus low-level nvram get v1 Timeout --format=efivarfs | cmp -s - /dev/fd/3; }
-    [ "$(incus low-level nvram get v1 MTC:MTC --format=base64)" = "FAAAAA==" ]
-    [ "$(incus low-level nvram get v1 Foo --format=json)" = '{"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"],"binary":"YmFy"}' ]
-    [ "$(incus low-level nvram get v1 00112233-4455-6677-8899-aabbccddeeff:Foo --format=json)" = '{"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"],"binary":"YmF6"}' ]
-    [ "$(incus low-level nvram get v1 FooBar --format=json)" = '{"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS"],"binary":"YmF6"}' ]
+    [ "$(hyperve low-level nvram get v1 Boot0000 --format=json | jq -r .data.paths.[0].[0])" = "Fv(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)" ]
+    printf '\7\0\0\0\7\0' | { exec 3<&0; hyperve low-level nvram get v1 Timeout --format=efivarfs | cmp -s - /dev/fd/3; }
+    [ "$(hyperve low-level nvram get v1 MTC:MTC --format=base64)" = "FAAAAA==" ]
+    [ "$(hyperve low-level nvram get v1 Foo --format=json)" = '{"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"],"binary":"YmFy"}' ]
+    [ "$(hyperve low-level nvram get v1 00112233-4455-6677-8899-aabbccddeeff:Foo --format=json)" = '{"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"],"binary":"YmF6"}' ]
+    [ "$(hyperve low-level nvram get v1 FooBar --format=json)" = '{"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS"],"binary":"YmF6"}' ]
 
     # Bulk-update the NVRAM.
-    echo '{"data":6,"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"]}' | incus low-level nvram set v1 Timeout=- FooBar= --format=json
-    ! incus low-level nvram get v1 FooBar || false
-    [ "$(incus low-level nvram get v1 Timeout --format=hex)" = "0600" ]
+    echo '{"data":6,"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"]}' | hyperve low-level nvram set v1 Timeout=- FooBar= --format=json
+    ! hyperve low-level nvram get v1 FooBar || false
+    [ "$(hyperve low-level nvram get v1 Timeout --format=hex)" = "0600" ]
 
     # Check that the OS boots and our NVRAM changes survive it.
-    incus start v1
-    incus wait v1 agent
-    incus stop v1
-    [ "$(incus low-level nvram get v1 Boot0000 --format=json | jq -r .data.paths.[0].[0])" = "Fv(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)" ]
+    hyperve start v1
+    hyperve wait v1 agent
+    hyperve stop v1
+    [ "$(hyperve low-level nvram get v1 Boot0000 --format=json | jq -r .data.paths.[0].[0])" = "Fv(7cb8bdc9-f8eb-4f34-aaea-3ee4af6516a1)/FvFile(462caa21-7614-4503-836e-8ab6f4662331)" ]
     # We don’t re-check Timeout and MTC as the firmware surely has messed with them.
-    [ "$(incus low-level nvram get v1 Foo --format=binary)" = "bar" ]
-    [ "$(incus low-level nvram get v1 00112233-4455-6677-8899-aabbccddeeff:Foo --format=binary)" = "baz" ]
+    [ "$(hyperve low-level nvram get v1 Foo --format=binary)" = "bar" ]
+    [ "$(hyperve low-level nvram get v1 00112233-4455-6677-8899-aabbccddeeff:Foo --format=binary)" = "baz" ]
 
     # Break and repair Secure Boot.
-    incus low-level secureboot list v1 db --columns=fs --format=csv | grep -i "microsoft.*uefi" | cut -d, -f1 | xargs incus low-level secureboot remove v1 db
-    incus start v1
+    hyperve low-level secureboot list v1 db --columns=fs --format=csv | grep -i "microsoft.*uefi" | cut -d, -f1 | xargs hyperve low-level secureboot remove v1 db
+    hyperve start v1
 
     # The firmware refuses to boot the now-untrusted image. Wait for it to log
     # the rejection rather than assuming a fixed delay, as a loaded host can be
     # slow to reach that point.
     retries=60
     while [ "${retries}" != "0" ]; do
-        incus console --show-log v1 | grep -q "Access Denied" && break
+        hyperve console --show-log v1 | grep -q "Access Denied" && break
         sleep 1
         retries=$((retries - 1))
     done
-    incus console --show-log v1 | grep "Access Denied"
+    hyperve console --show-log v1 | grep "Access Denied"
     # Give current NVRAM operations some time to settle
     sleep 5
-    incus stop -f v1
-    echo MIIFpDCCA4ygAwIBAgITMwAAABY2vzaJnxV1zAAAAAAAFjANBgkqhkiG9w0BAQsFADBaMQswCQYDVQQGEwJVUzEeMBwGA1UEChMVTWljcm9zb2Z0IENvcnBvcmF0aW9uMSswKQYDVQQDEyJNaWNyb3NvZnQgUlNBIERldmljZXMgUm9vdCBDQSAyMDIxMB4XDTIzMDYxMzE5MjE0N1oXDTM4MDYxMzE5MzE0N1owTjELMAkGA1UEBhMCVVMxHjAcBgNVBAoTFU1pY3Jvc29mdCBDb3Jwb3JhdGlvbjEfMB0GA1UEAxMWTWljcm9zb2Z0IFVFRkkgQ0EgMjAyMzCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAL0iKq7vGjGFE3hRp5v9/HjRY7gam2P1EgbbS0E1am+r9WoEzJfPu9QICRphOg3ms6BG/wmt3oAk3BKA8l/ZFu3iQp3NL01hAmGKHEsdGGI5hpdxrT5/XXETS+kqAMG+1bcAn15lsiwa/3Tt6oPSOYkzNXN9oKL6QORmUFiq/IfoXCCDNOyr4gvFXz7/SCsRkSbvGG5XxZ8Yc5nv4Wp0K7svf1COHdo9drYE5cwuEMeDG4Oj5KUTE3FuM3ijqDzsSCZex8ZeDYeaqsxVNIGtnZD15pZjpugHIBfIkx7SrqTcrn1Zv4heYgyuW/IpQFYdJkDehaatVtHPVUd2X5w52wMCAwEAAaOCAW0wggFpMA4GA1UdDwEB/wQEAwIBhjAQBgkrBgEEAYI3FQEEAwIBADAdBgNVHQ4EFgQUgaprMkTJNbzg1mKK85gnQh4ySX0wGQYJKwYBBAGCNxQCBAweCgBTAHUAYgBDAEEwDwYDVR0TAQH/BAUwAwEB/zAfBgNVHSMEGDAWgBSERIYGAJg/LKqzxYnzrC7J5p0JAzBlBgNVHR8EXjBcMFqgWKBWhlRodHRwOi8vd3d3Lm1pY3Jvc29mdC5jb20vcGtpb3BzL2NybC9NaWNyb3NvZnQlMjBSU0ElMjBEZXZpY2VzJTIwUm9vdCUyMENBJTIwMjAyMS5jcmwwcgYIKwYBBQUHAQEEZjBkMGIGCCsGAQUFBzAChlZodHRwOi8vd3d3Lm1pY3Jvc29mdC5jb20vcGtpb3BzL2NlcnRzL01pY3Jvc29mdCUyMFJTQSUyMERldmljZXMlMjBSb290JTIwQ0ElMjAyMDIxLmNydDANBgkqhkiG9w0BAQsFAAOCAgEAB2ATKlOHEg8a81oUlRfl2NeVVJuLDt2Rpe3HXUdQk0W3lYhfFxlBY3a1grCoxZ2ZFTaJSb4Swmb7gwywgc7lpKvCoJrr9Qc8/iH4mtwZIQyeJCzRXKIWCkvr7EicsVt02wFkwuOAaqsazXcbajmat7pwRP9nlMWBBvDLgQSTJyGZvYeIFJwicQ4LL1y+uJBUfMAevCubo1YXS5fn438TNPqwNGub9rIt99h72CDTXKeVTE8q+eceaK/8bI/Ihj2fyNHvTRrI0fb9LXzj6EHB6ifB+44lhlqJphC+zuOPpXvEGqDodZD9IbDBo8UWI148zi/+jJi/CFz2ucWyPLbMyOx/0nd0y+3zlsmLjRwqiQ+jj73OKoVGmiOij0LAmdbqhR9hGb4WNbd1oJWAZQaH1As1yMSqDs6iCmNgyksrXCcEgq8+WIN6WthnPxBT9QwW9yZLioC5xR+g3tjTYUQURaf1q5qIF/23lFQCi+S3U6E+jZ5QgqgA4HiUG76zxDAfsg7b8EaQweZX/nzBcLIcS2TZEAMbNPtmz4JunkCoETfyZYshCa88k2I987yD3T9VkBXSMa8R5/jKoILhuc+zV5PHVTesf0G/H5Y88yaU+djSVSSKirZB8OAWwCOSjHEKTGoNGVX3OpySIZah1fgKjJ2/yevKiEL8S7Tv/ycwIWE= | base64 -d | incus low-level secureboot add v1 db - --owner=microsoft
-    PK="$(incus low-level secureboot export v1 pk -)"
-    ! echo "$PK" | incus low-level secureboot add v1 pk - || false
-    echo "$PK" | incus low-level secureboot add v1 pk - --skip
-    incus start v1
+    hyperve stop -f v1
+    echo MIIFpDCCA4ygAwIBAgITMwAAABY2vzaJnxV1zAAAAAAAFjANBgkqhkiG9w0BAQsFADBaMQswCQYDVQQGEwJVUzEeMBwGA1UEChMVTWljcm9zb2Z0IENvcnBvcmF0aW9uMSswKQYDVQQDEyJNaWNyb3NvZnQgUlNBIERldmljZXMgUm9vdCBDQSAyMDIxMB4XDTIzMDYxMzE5MjE0N1oXDTM4MDYxMzE5MzE0N1owTjELMAkGA1UEBhMCVVMxHjAcBgNVBAoTFU1pY3Jvc29mdCBDb3Jwb3JhdGlvbjEfMB0GA1UEAxMWTWljcm9zb2Z0IFVFRkkgQ0EgMjAyMzCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAL0iKq7vGjGFE3hRp5v9/HjRY7gam2P1EgbbS0E1am+r9WoEzJfPu9QICRphOg3ms6BG/wmt3oAk3BKA8l/ZFu3iQp3NL01hAmGKHEsdGGI5hpdxrT5/XXETS+kqAMG+1bcAn15lsiwa/3Tt6oPSOYkzNXN9oKL6QORmUFiq/IfoXCCDNOyr4gvFXz7/SCsRkSbvGG5XxZ8Yc5nv4Wp0K7svf1COHdo9drYE5cwuEMeDG4Oj5KUTE3FuM3ijqDzsSCZex8ZeDYeaqsxVNIGtnZD15pZjpugHIBfIkx7SrqTcrn1Zv4heYgyuW/IpQFYdJkDehaatVtHPVUd2X5w52wMCAwEAAaOCAW0wggFpMA4GA1UdDwEB/wQEAwIBhjAQBgkrBgEEAYI3FQEEAwIBADAdBgNVHQ4EFgQUgaprMkTJNbzg1mKK85gnQh4ySX0wGQYJKwYBBAGCNxQCBAweCgBTAHUAYgBDAEEwDwYDVR0TAQH/BAUwAwEB/zAfBgNVHSMEGDAWgBSERIYGAJg/LKqzxYnzrC7J5p0JAzBlBgNVHR8EXjBcMFqgWKBWhlRodHRwOi8vd3d3Lm1pY3Jvc29mdC5jb20vcGtpb3BzL2NybC9NaWNyb3NvZnQlMjBSU0ElMjBEZXZpY2VzJTIwUm9vdCUyMENBJTIwMjAyMS5jcmwwcgYIKwYBBQUHAQEEZjBkMGIGCCsGAQUFBzAChlZodHRwOi8vd3d3Lm1pY3Jvc29mdC5jb20vcGtpb3BzL2NlcnRzL01pY3Jvc29mdCUyMFJTQSUyMERldmljZXMlMjBSb290JTIwQ0ElMjAyMDIxLmNydDANBgkqhkiG9w0BAQsFAAOCAgEAB2ATKlOHEg8a81oUlRfl2NeVVJuLDt2Rpe3HXUdQk0W3lYhfFxlBY3a1grCoxZ2ZFTaJSb4Swmb7gwywgc7lpKvCoJrr9Qc8/iH4mtwZIQyeJCzRXKIWCkvr7EicsVt02wFkwuOAaqsazXcbajmat7pwRP9nlMWBBvDLgQSTJyGZvYeIFJwicQ4LL1y+uJBUfMAevCubo1YXS5fn438TNPqwNGub9rIt99h72CDTXKeVTE8q+eceaK/8bI/Ihj2fyNHvTRrI0fb9LXzj6EHB6ifB+44lhlqJphC+zuOPpXvEGqDodZD9IbDBo8UWI148zi/+jJi/CFz2ucWyPLbMyOx/0nd0y+3zlsmLjRwqiQ+jj73OKoVGmiOij0LAmdbqhR9hGb4WNbd1oJWAZQaH1As1yMSqDs6iCmNgyksrXCcEgq8+WIN6WthnPxBT9QwW9yZLioC5xR+g3tjTYUQURaf1q5qIF/23lFQCi+S3U6E+jZ5QgqgA4HiUG76zxDAfsg7b8EaQweZX/nzBcLIcS2TZEAMbNPtmz4JunkCoETfyZYshCa88k2I987yD3T9VkBXSMa8R5/jKoILhuc+zV5PHVTesf0G/H5Y88yaU+djSVSSKirZB8OAWwCOSjHEKTGoNGVX3OpySIZah1fgKjJ2/yevKiEL8S7Tv/ycwIWE= | base64 -d | hyperve low-level secureboot add v1 db - --owner=microsoft
+    PK="$(hyperve low-level secureboot export v1 pk -)"
+    ! echo "$PK" | hyperve low-level secureboot add v1 pk - || false
+    echo "$PK" | hyperve low-level secureboot add v1 pk - --skip
+    hyperve start v1
 
     # A successful agent connection proves the repaired image booted past Secure
     # Boot, so the console log must not then show a rejection.
-    incus wait v1 agent
-    ! incus console --show-log v1 | grep "Access Denied" || false
-    incus stop v1
+    hyperve wait v1 agent
+    ! hyperve console --show-log v1 | grep "Access Denied" || false
+    hyperve stop v1
 
     # Force our way into and out of the setup menu.
-    incus start v1 --override-boot=0
+    hyperve start v1 --override-boot=0
 
     # Wait for the firmware to render the boot menu.
     retries=60
     while [ "${retries}" != "0" ]; do
-        incus console --show-log v1 | grep -q "Boot Maintenance Manager" && break
+        hyperve console --show-log v1 | grep -q "Boot Maintenance Manager" && break
         sleep 1
         retries=$((retries - 1))
     done
-    incus console --show-log v1 | grep "Boot Maintenance Manager"
-    { sleep 3; printf "\033[A\033[A\r"; } | timeout -p 5 script -efc "incus console v1" /dev/null
+    hyperve console --show-log v1 | grep "Boot Maintenance Manager"
+    { sleep 3; printf "\033[A\033[A\r"; } | timeout -p 5 script -efc "hyperve console v1" /dev/null
     if [ -t 0 ]; then
         stty sane
         tput sgr0
         tput cnorm
     fi
-    incus wait v1 agent
-    incus stop v1
+    hyperve wait v1 agent
+    hyperve stop v1
 
     # Use a scriptlet.
-    incus config set v1 raw.qemu.scriptlet=- <<EOF
+    hyperve config set v1 raw.qemu.scriptlet=- <<EOF
 def qemu_hook(instance, stage):
   if stage == "config":
     set_nvram_var("OVMF_PLATFORM_CONFIG_GUID", "PlatformConfig", {
@@ -144,17 +144,17 @@ def qemu_hook(instance, stage):
     if abc.binary != b"def":
       fail("abc.binary")
 EOF
-    incus start v1
-    incus wait v1 agent
-    incus stop v1
-    incus config unset v1 raw.qemu.scriptlet
-    [ "$(incus low-level nvram get v1 00112233-4455-6677-8899-aabbccddeeff:abc --format=binary)" = "def" ]
+    hyperve start v1
+    hyperve wait v1 agent
+    hyperve stop v1
+    hyperve config unset v1 raw.qemu.scriptlet
+    [ "$(hyperve low-level nvram get v1 00112233-4455-6677-8899-aabbccddeeff:abc --format=binary)" = "def" ]
 
     # Use configuration overrides.
-    incus config set v1 initial.nvram-binary.00112233-4455-6677-8899-aabbccddeeff.Foo=QmFy
-    incus config set v1 initial.nvram-binary.00112233-4455-6677-8899-aabbccddeeff.Baz=3:UXV4
-    echo '{"data":{"width": 800,"height":600},"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"]}' | incus config set v1 initial.nvram.7235c51c-0c80-4cab-87ac-3b084a6304b1.PlatformConfig=-
-    incus config set v1 initial.secureboot.db=- <<EOF
+    hyperve config set v1 initial.nvram-binary.00112233-4455-6677-8899-aabbccddeeff.Foo=QmFy
+    hyperve config set v1 initial.nvram-binary.00112233-4455-6677-8899-aabbccddeeff.Baz=3:UXV4
+    echo '{"data":{"width": 800,"height":600},"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"]}' | hyperve config set v1 initial.nvram.7235c51c-0c80-4cab-87ac-3b084a6304b1.PlatformConfig=-
+    hyperve config set v1 initial.secureboot.db=- <<EOF
 -----BEGIN CERTIFICATE-----
 MIIFpDCCA4ygAwIBAgITMwAAABY2vzaJnxV1zAAAAAAAFjANBgkqhkiG9w0BAQsF
 ADBaMQswCQYDVQQGEwJVUzEeMBwGA1UEChMVTWljcm9zb2Z0IENvcnBvcmF0aW9u
@@ -192,36 +192,36 @@ S7Tv/ycwIWE=
 AAARESIiMzNERFVVZmZ3d4iImZmqqru7zMzd3e7u//8=
 -----END SIGNATURE-----
 EOF
-    incus config set v1 volatile.apply_nvram=true
-    incus start v1
-    incus wait v1 agent
-    [ "$(incus low-level nvram get v1 00112233-4455-6677-8899-aabbccddeeff:Foo --format=json)" = '{"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"],"binary":"QmFy"}' ]
-    [ "$(incus low-level nvram get v1 00112233-4455-6677-8899-aabbccddeeff:Baz --format=json)" = '{"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS"],"binary":"UXV4"}' ]
-    [ "$(incus low-level nvram get v1 OVMF_PLATFORM_CONFIG_GUID:PlatformConfig --format=json)" = '{"data":{"height":600,"width":800},"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"],"binary":"IAMAAFgCAAA="}' ]
-    [ "$(incus low-level secureboot list v1 db --format=csv --columns=tf | tr '\n' :)" = "sha256,000011112222:x509,f6124e34125b:" ]
-    incus stop v1
-    DB="$(incus low-level secureboot export v1 db -)"
-    incus low-level secureboot remove v1 db 000011112222
-    incus low-level secureboot remove v1 db f6124e34125b
-    echo "$DB" | incus low-level secureboot add v1 db -
-    [ "$(incus low-level secureboot list v1 db --format=csv --columns=tf | tr '\n' :)" = "x509,f6124e34125b:" ]
-    echo "$DB" | incus low-level secureboot add v1 db - --skip --bundle
-    [ "$(incus low-level secureboot list v1 db --format=csv --columns=tf | tr '\n' :)" = "sha256,000011112222:x509,f6124e34125b:" ]
-    incus low-level nvram unset v1 EFI_IMAGE_SECURITY_DATABASE_GUID:db
-    echo "$DB" | incus low-level secureboot import v1 db -
-    [ "$(incus low-level secureboot export v1 db -)" = "$DB" ]
-    ! echo "$DB" | incus low-level secureboot import v1 db - || false
-    echo "$DB" | incus low-level secureboot import v1 db - --force
+    hyperve config set v1 volatile.apply_nvram=true
+    hyperve start v1
+    hyperve wait v1 agent
+    [ "$(hyperve low-level nvram get v1 00112233-4455-6677-8899-aabbccddeeff:Foo --format=json)" = '{"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"],"binary":"QmFy"}' ]
+    [ "$(hyperve low-level nvram get v1 00112233-4455-6677-8899-aabbccddeeff:Baz --format=json)" = '{"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS"],"binary":"UXV4"}' ]
+    [ "$(hyperve low-level nvram get v1 OVMF_PLATFORM_CONFIG_GUID:PlatformConfig --format=json)" = '{"data":{"height":600,"width":800},"attributes":["NON_VOLATILE","BOOTSERVICE_ACCESS","RUNTIME_ACCESS"],"binary":"IAMAAFgCAAA="}' ]
+    [ "$(hyperve low-level secureboot list v1 db --format=csv --columns=tf | tr '\n' :)" = "sha256,000011112222:x509,f6124e34125b:" ]
+    hyperve stop v1
+    DB="$(hyperve low-level secureboot export v1 db -)"
+    hyperve low-level secureboot remove v1 db 000011112222
+    hyperve low-level secureboot remove v1 db f6124e34125b
+    echo "$DB" | hyperve low-level secureboot add v1 db -
+    [ "$(hyperve low-level secureboot list v1 db --format=csv --columns=tf | tr '\n' :)" = "x509,f6124e34125b:" ]
+    echo "$DB" | hyperve low-level secureboot add v1 db - --skip --bundle
+    [ "$(hyperve low-level secureboot list v1 db --format=csv --columns=tf | tr '\n' :)" = "sha256,000011112222:x509,f6124e34125b:" ]
+    hyperve low-level nvram unset v1 EFI_IMAGE_SECURITY_DATABASE_GUID:db
+    echo "$DB" | hyperve low-level secureboot import v1 db -
+    [ "$(hyperve low-level secureboot export v1 db -)" = "$DB" ]
+    ! echo "$DB" | hyperve low-level secureboot import v1 db - || false
+    echo "$DB" | hyperve low-level secureboot import v1 db - --force
 
     echo "==> Deleting VM"
-    incus rm -f v1
+    hyperve rm -f v1
 
     echo "==> Deleting storage pool"
-    incus storage delete "${poolName}"
+    hyperve storage delete "${poolName}"
 
     echo "==> Restoring profile and deleting network"
-    incus profile device remove default eth0
-    incus profile device add default eth0 nic nictype=p2p name=eth0
-    incus profile unset default security.nesting
-    incus network delete incusbr0
+    hyperve profile device remove default eth0
+    hyperve profile device add default eth0 nic nictype=p2p name=eth0
+    hyperve profile unset default security.nesting
+    hyperve network delete hypervebr0
 }

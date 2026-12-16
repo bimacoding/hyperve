@@ -24,7 +24,7 @@ import (
 	ovsClient "github.com/ovn-kubernetes/libovsdb/client"
 	ovsdbModel "github.com/ovn-kubernetes/libovsdb/model"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	"github.com/lxc/incus/v7/internal/iprange"
 	"github.com/lxc/incus/v7/internal/server/cluster"
 	"github.com/lxc/incus/v7/internal/server/cluster/request"
@@ -130,15 +130,15 @@ type ovn struct {
 
 func (n *ovn) init(s *state.State, id int64, projectName string, netInfo *api.Network, netNodes map[int64]db.NetworkNode) error {
 	if s != nil {
-		// Handle IncusOS services.
-		if s.OS.IncusOS != nil {
-			ok, err := s.OS.IncusOS.IsServiceEnabled("ovn")
+		// Handle HyperVEOS services.
+		if s.OS.HyperVEOS != nil {
+			ok, err := s.OS.HyperVEOS.IsServiceEnabled("ovn")
 			if err != nil {
 				return err
 			}
 
 			if !ok {
-				return errors.New("IncusOS service \"ovn\" isn't currently enabled")
+				return errors.New("HyperVEOS service \"ovn\" isn't currently enabled")
 			}
 		}
 
@@ -756,7 +756,7 @@ func (n *ovn) Validate(config map[string]string, clientType request.ClientType) 
 		// Set to `none` to not advertise a domain and register instance names without one.
 		// ---
 		//  type: string
-		//  default: `incus`
+		//  default: `hyperve`
 		//  shortdesc: Domain to advertise to DHCP clients and use for DNS resolution
 		"dns.domain": validate.IsAny,
 
@@ -1854,7 +1854,7 @@ func (n *ovn) getDomainName() string {
 		return n.config["dns.domain"]
 	}
 
-	return "incus"
+	return "hyperve"
 }
 
 // getGateway returns OVN DHCP domain name.
@@ -2323,7 +2323,7 @@ func (n *ovn) uplinkOperationLockName(uplinkNet Network) string {
 
 // uplinkPortBridgeVars returns the uplink port bridge variables needed for port start/stop.
 func (n *ovn) uplinkPortBridgeVars(uplinkNet Network) *ovnUplinkPortBridgeVars {
-	ovsBridge := fmt.Sprintf("incusovn%d", uplinkNet.ID())
+	ovsBridge := fmt.Sprintf("hyperveovn%d", uplinkNet.ID())
 
 	return &ovnUplinkPortBridgeVars{
 		ovsBridge: ovsBridge,
@@ -5053,7 +5053,7 @@ func (n *ovn) Start() error {
 			switch ovnSBObject := dbObject.(type) {
 			case *ovnSB.ServiceMonitor:
 				// Check if this is our network.
-				if !strings.HasPrefix(ovnSBObject.LogicalPort, fmt.Sprintf("incus-net%d-instance-", n.id)) {
+				if !strings.HasPrefix(ovnSBObject.LogicalPort, fmt.Sprintf("hyperve-net%d-instance-", n.id)) {
 					return
 				}
 
@@ -5129,7 +5129,7 @@ func (n *ovn) Start() error {
 				}
 
 			case *ovnSB.PortBinding:
-				if ovnSBObject.Type != "chassisredirect" || ovnSBObject.LogicalPort != fmt.Sprintf("cr-incus-net%d-lr-lrp-ext", n.id) {
+				if ovnSBObject.Type != "chassisredirect" || ovnSBObject.LogicalPort != fmt.Sprintf("cr-hyperve-net%d-lr-lrp-ext", n.id) {
 					return
 				}
 
@@ -5747,7 +5747,7 @@ func (n *ovn) Update(newNetwork api.NetworkPut, targetNode string, clientType re
 			return err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			return client.UseProject(n.project).UpdateNetwork(n.name, newNetwork, "")
 		})
 		if err != nil {
@@ -5778,7 +5778,7 @@ func (n *ovn) Update(newNetwork api.NetworkPut, targetNode string, clientType re
 			return err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			return client.UseProject(n.project).UpdateNetwork(n.name, newNetwork, "")
 		})
 		if err != nil {
@@ -7869,7 +7869,7 @@ func (n *ovn) ForwardCreate(forward api.NetworkForwardsPost, clientType request.
 			return err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			return client.UseProject(n.project).CreateNetworkForward(n.name, forward)
 		})
 		if err != nil {
@@ -8008,7 +8008,7 @@ func (n *ovn) ForwardUpdate(listenAddress string, req api.NetworkForwardPut, cli
 			return err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			return client.UseProject(n.project).UpdateNetworkForward(n.name, curForward.ListenAddress, req, "")
 		})
 		if err != nil {
@@ -8102,7 +8102,7 @@ func (n *ovn) ForwardDelete(listenAddress string, clientType request.ClientType)
 			return err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			return client.UseProject(n.project).DeleteNetworkForward(n.name, forward.ListenAddress)
 		})
 		if err != nil {
@@ -8735,7 +8735,7 @@ func (n *ovn) LoadBalancerCreate(loadBalancer api.NetworkLoadBalancersPost, clie
 			return err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			return client.UseProject(n.project).CreateNetworkLoadBalancer(n.name, loadBalancer)
 		})
 		if err != nil {
@@ -8887,7 +8887,7 @@ func (n *ovn) LoadBalancerUpdate(listenAddress string, req api.NetworkLoadBalanc
 			return err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			return client.UseProject(n.project).UpdateNetworkLoadBalancer(n.name, curLoadBalancer.ListenAddress, req, "")
 		})
 		if err != nil {
@@ -9016,7 +9016,7 @@ func (n *ovn) LoadBalancerDelete(listenAddress string, clientType request.Client
 			return err
 		}
 
-		err = notifier(func(client incus.InstanceServer) error {
+		err = notifier(func(client hyperve.InstanceServer) error {
 			return client.UseProject(n.project).DeleteNetworkLoadBalancer(n.name, lb.ListenAddress)
 		})
 		if err != nil {
@@ -9296,7 +9296,7 @@ func (n *ovn) remotePeerCreate(peer api.NetworkPeersPost) error {
 	// Determine the transit switch name.
 	pattern := integration.Config["ovn.transit.pattern"]
 	if pattern == "" {
-		pattern = "ts-incus-{{ integrationName }}-{{ projectName }}-{{ networkName }}"
+		pattern = "ts-hyperve-{{ integrationName }}-{{ projectName }}-{{ networkName }}"
 	}
 
 	tsNameRendered, err := internalUtil.RenderTemplate(pattern, pongo2.Context{
@@ -9979,7 +9979,7 @@ func (n *ovn) remotePeerDelete(peer *api.NetworkPeer) error {
 	// Determine the transit switch name.
 	pattern := integration.Config["ovn.transit.pattern"]
 	if pattern == "" {
-		pattern = "ts-incus-{{ integrationName }}-{{ projectName }}-{{ networkName }}"
+		pattern = "ts-hyperve-{{ integrationName }}-{{ projectName }}-{{ networkName }}"
 	}
 
 	tsNameRendered, err := internalUtil.RenderTemplate(pattern, pongo2.Context{
@@ -10339,7 +10339,7 @@ func (n *ovn) loadBalancerBGPSetupPrefixes() error {
 			// Check health of load-balancer (if enabled).
 			online := false
 			for _, protocol := range []string{"tcp", "udp"} {
-				lb, err := n.ovnnb.GetLoadBalancer(context.TODO(), networkOVN.OVNLoadBalancer(fmt.Sprintf("incus-net%d-lb-%s-%s", n.id, listenAddr.String(), protocol)))
+				lb, err := n.ovnnb.GetLoadBalancer(context.TODO(), networkOVN.OVNLoadBalancer(fmt.Sprintf("hyperve-net%d-lb-%s-%s", n.id, listenAddr.String(), protocol)))
 				if err != nil {
 					continue
 				}

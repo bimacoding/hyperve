@@ -27,7 +27,7 @@ func main() {
 	client := http.Client{
 		Transport: &http.Transport{
 			DialContext: func(_ context.Context, _, _ string) (net.Conn, error) {
-				return net.Dial("unix", "/dev/incus/sock")
+				return net.Dial("unix", "/dev/hyperve/sock")
 			},
 		},
 	}

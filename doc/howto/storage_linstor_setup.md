@@ -1,9 +1,9 @@
 (storage-linstor-setup)=
-# How to set up LINSTOR with Incus
+# How to set up LINSTOR with HyperVE
 
-Follow this guide to setup a LINSTOR cluster and configure Incus to use it as a storage provider.
+Follow this guide to setup a LINSTOR cluster and configure HyperVE to use it as a storage provider.
 
-In this guide, we'll demonstrate the setup across three nodes (`server01`, `server02`, `server03`) running Ubuntu 24.04, all of which will run Incus instances and contribute storage to the LINSTOR cluster. Other configurations are also supported, such as having dedicated storage nodes and only consuming that storage via the network. Regardless of the underlying storage setup, all Incus nodes should run the LINSTOR satellite service to be able to mount volumes on the node.
+In this guide, we'll demonstrate the setup across three nodes (`server01`, `server02`, `server03`) running Ubuntu 24.04, all of which will run HyperVE instances and contribute storage to the LINSTOR cluster. Other configurations are also supported, such as having dedicated storage nodes and only consuming that storage via the network. Regardless of the underlying storage setup, all HyperVE nodes should run the LINSTOR satellite service to be able to mount volumes on the node.
 
 It's also worth noting that we'll be using LVM Thin as the LINSTOR storage backend, but regular LVM and ZFS are also supported.
 
@@ -38,7 +38,7 @@ It's also worth noting that we'll be using LVM Thin as the LINSTOR storage backe
           linstor node create server02 <server_2> --node-type satellite
           linstor node create server03 <server_3> --node-type satellite
 
-   1. Verify that all nodes are online and that their node names match the node names in the Incus cluster:
+   1. Verify that all nodes are online and that their node names match the node names in the HyperVE cluster:
 
       ```{terminal}
       :input: linstor node list
@@ -100,18 +100,18 @@ It's also worth noting that we'll be using LVM Thin as the LINSTOR storage backe
       ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
       ```
 
-   1. Configure Incus to be able to communicate with the LINSTOR controller (replace `<server_1>` with the IP address of the controller machine):
+   1. Configure HyperVE to be able to communicate with the LINSTOR controller (replace `<server_1>` with the IP address of the controller machine):
 
-          incus config set storage.linstor.controller_connection=http://<server_1>:3370
+          hyperve config set storage.linstor.controller_connection=http://<server_1>:3370
 
-   1. Create the storage pool on Incus. We'll specify the `linstor.resource_group.storage_pool` option to ensure that LINSTOR uses the `nvme_pool` storage pool for the volumes on this Incus storage pool. This is specially useful if you have multiple LINSTOR storage pools (e.g. one for NVMe drives and another for SATA HDDs):
+   1. Create the storage pool on HyperVE. We'll specify the `linstor.resource_group.storage_pool` option to ensure that LINSTOR uses the `nvme_pool` storage pool for the volumes on this HyperVE storage pool. This is specially useful if you have multiple LINSTOR storage pools (e.g. one for NVMe drives and another for SATA HDDs):
 
-          incus storage create remote linstor --target server01
-          incus storage create remote linstor --target server02
-          incus storage create remote linstor --target server03
-          incus storage create remote linstor linstor.resource_group.storage_pool=nvme_pool
+          hyperve storage create remote linstor --target server01
+          hyperve storage create remote linstor --target server02
+          hyperve storage create remote linstor --target server03
+          hyperve storage create remote linstor linstor.resource_group.storage_pool=nvme_pool
 
-   1. Verify the LINSTOR resource group created by Incus:
+   1. Verify the LINSTOR resource group created by HyperVE:
 
       ```{terminal}
       :input: linstor resource-group list
@@ -121,34 +121,34 @@ It's also worth noting that we'll be using LVM Thin as the LINSTOR storage backe
       ╞══════════════════════════════════════════════════════════════════════════════════════╡
       ┊ DfltRscGrp    ┊ PlaceCount: 2             ┊        ┊                                 ┊
       ╞┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄╡
-      ┊ remote        ┊ PlaceCount: 2             ┊        ┊ Resource group managed by Incus ┊
+      ┊ remote        ┊ PlaceCount: 2             ┊        ┊ Resource group managed by HyperVE ┊
       ┊               ┊ StoragePool(s): nvme_pool ┊        ┊                                 ┊
       ╰──────────────────────────────────────────────────────────────────────────────────────╯
       ```
 
    1. To test the storage, create some volumes and instances:
 
-          incus launch images:debian/12 c1 --storage remote
-          incus storage volume create remote fsvol
-          incus storage volume attach remote fsvol c1 fsvol /mnt
+          hyperve launch images:debian/12 c1 --storage remote
+          hyperve storage volume create remote fsvol
+          hyperve storage volume attach remote fsvol c1 fsvol /mnt
 
-          incus launch images:debian/12 v1 --storage remote --vm -c migration.stateful=true
-          incus storage volume create remote vol --type block size=42GiB
-          incus storage volume attach remote vol v1
+          hyperve launch images:debian/12 v1 --storage remote --vm -c migration.stateful=true
+          hyperve storage volume create remote vol --type block size=42GiB
+          hyperve storage volume attach remote vol v1
 
-   1. Verify the LINSTOR view of the resources created by Incus:
+   1. Verify the LINSTOR view of the resources created by HyperVE:
 
       ```{terminal}
-      :input: linstor resource-definition list --show-props Aux/Incus/name Aux/Incus/type Aux/Incus/content-type
+      :input: linstor resource-definition list --show-props Aux/HyperVE/name Aux/HyperVE/type Aux/HyperVE/content-type
       :scroll:
       ╭─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
-      ┊ ResourceName                                  ┊ Port ┊ ResourceGroup ┊ Layers       ┊ State ┊ Aux/Incus/name                                                                ┊ Aux/Incus/type   ┊ Aux/Incus/content-type ┊
+      ┊ ResourceName                                  ┊ Port ┊ ResourceGroup ┊ Layers       ┊ State ┊ Aux/HyperVE/name                                                                ┊ Aux/HyperVE/type   ┊ Aux/HyperVE/content-type ┊
       ╞═════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════╡
-      ┊ incus-volume-1cb987892f6748299a7f894a483e4e7e ┊ 7004 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ incus-volume-v1                                                               ┊ virtual-machines ┊ block                  ┊
-      ┊ incus-volume-5b680bf0dd6f4b39b784c1c151dd510c ┊ 7002 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ incus-volume-default_fsvol                                                    ┊ custom           ┊ filesystem             ┊
-      ┊ incus-volume-5d7ee1b9c5224f73b3dd3c3a4ff46fed ┊ 7000 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ incus-volume-198e0b3f6b3685418d9c21b58445686f939596b1fccd8e295191fe515d1ab32c ┊ images           ┊ filesystem             ┊
-      ┊ incus-volume-9f7ed7091da346e2b7c764348ffada54 ┊ 7001 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ incus-volume-c1                                                               ┊ containers       ┊ filesystem             ┊
-      ┊ incus-volume-10991980d449418b9b8714b769f030d7 ┊ 7005 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ incus-volume-default_vol                                                      ┊ custom           ┊ block                  ┊
-      ┊ incus-volume-af0e3529ad514b7b89c7a3a9b8b718ff ┊ 7003 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ incus-volume-dfc28af5f731668509b897ce7eb30d07c5bfe50502da4b2f19421a8a0b05137a ┊ images           ┊ block                  ┊
+      ┊ hyperve-volume-1cb987892f6748299a7f894a483e4e7e ┊ 7004 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ hyperve-volume-v1                                                               ┊ virtual-machines ┊ block                  ┊
+      ┊ hyperve-volume-5b680bf0dd6f4b39b784c1c151dd510c ┊ 7002 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ hyperve-volume-default_fsvol                                                    ┊ custom           ┊ filesystem             ┊
+      ┊ hyperve-volume-5d7ee1b9c5224f73b3dd3c3a4ff46fed ┊ 7000 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ hyperve-volume-198e0b3f6b3685418d9c21b58445686f939596b1fccd8e295191fe515d1ab32c ┊ images           ┊ filesystem             ┊
+      ┊ hyperve-volume-9f7ed7091da346e2b7c764348ffada54 ┊ 7001 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ hyperve-volume-c1                                                               ┊ containers       ┊ filesystem             ┊
+      ┊ hyperve-volume-10991980d449418b9b8714b769f030d7 ┊ 7005 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ hyperve-volume-default_vol                                                      ┊ custom           ┊ block                  ┊
+      ┊ hyperve-volume-af0e3529ad514b7b89c7a3a9b8b718ff ┊ 7003 ┊ remote        ┊ DRBD,STORAGE ┊ ok    ┊ hyperve-volume-dfc28af5f731668509b897ce7eb30d07c5bfe50502da4b2f19421a8a0b05137a ┊ images           ┊ block                  ┊
       ╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
       ```

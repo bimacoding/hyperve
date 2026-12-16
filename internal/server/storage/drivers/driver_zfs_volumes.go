@@ -181,9 +181,9 @@ func (d *zfs) CreateVolume(vol Volume, filler *VolumeFiller, op *operations.Oper
 			opts = []string{"volmode=none"}
 		}
 
-		// Add custom property incus:content_type which allows distinguishing between regular volumes, block_mode enabled volumes, and ISO volumes.
+		// Add custom property hyperve:content_type which allows distinguishing between regular volumes, block_mode enabled volumes, and ISO volumes.
 		if vol.volType == VolumeTypeCustom {
-			opts = append(opts, fmt.Sprintf("incus:content_type=%s", vol.contentType))
+			opts = append(opts, fmt.Sprintf("hyperve:content_type=%s", vol.contentType))
 		}
 
 		// Avoid double caching in the ARC cache and in the guest OS filesystem cache.
@@ -960,8 +960,8 @@ func (d *zfs) CreateVolumeFromCopy(vol Volume, srcVol Volume, copySnapshots bool
 		}
 
 		if vol.volType == VolumeTypeCustom {
-			// Regenerate incus:content_type, which was lost when cloning
-			args = append(args, "-o", fmt.Sprintf("incus:content_type=%s", vol.contentType))
+			// Regenerate hyperve:content_type, which was lost when cloning
+			args = append(args, "-o", fmt.Sprintf("hyperve:content_type=%s", vol.contentType))
 		}
 
 		args = append(args, srcSnapshot, d.dataset(vol, false))
@@ -2011,9 +2011,9 @@ func (d *zfs) ValidateVolume(vol Volume, removeUnknownKeys bool) error {
 	commonRules := d.commonVolumeRules()
 
 	// Disallow block.* settings for regular custom block volumes. These settings only make sense
-	// when using custom filesystem volumes with block mode enabled. Incus will create the filesystem
+	// when using custom filesystem volumes with block mode enabled. HyperVE will create the filesystem
 	// for these volumes, and use the mount options. When attaching a regular block volumes to a VM,
-	// these are not mounted by Incus and therefore don't need these config keys.
+	// these are not mounted by HyperVE and therefore don't need these config keys.
 	if vol.IsVMBlock() || vol.volType == VolumeTypeCustom && vol.contentType == ContentTypeBlock {
 		delete(commonRules, "zfs.block_mode")
 		delete(commonRules, "block.filesystem")
@@ -2451,7 +2451,7 @@ func (d *zfs) ListVolumes() ([]Volume, error) {
 	// However for custom block volumes it does not also end the volume name in zfsBlockVolSuffix (unlike the
 	// LVM and Ceph drivers), so we must also retrieve the dataset type here and look for "volume" types
 	// which also indicate this is a block volume.
-	cmd := exec.Command("zfs", "list", "-H", "-o", "name,type,incus:content_type", "-r", "-t", "filesystem,volume", d.config["zfs.pool_name"])
+	cmd := exec.Command("zfs", "list", "-H", "-o", "name,type,hyperve:content_type", "-r", "-t", "filesystem,volume", d.config["zfs.pool_name"])
 	stdout, err := cmd.StdoutPipe()
 	if err != nil {
 		return nil, err
@@ -2479,7 +2479,7 @@ func (d *zfs) ListVolumes() ([]Volume, error) {
 
 		zfsVolName := parts[0]
 		zfsContentType := parts[1]
-		incusContentType := parts[2]
+		hyperveContentType := parts[2]
 
 		var volType VolumeType
 		var volName string
@@ -2525,9 +2525,9 @@ func (d *zfs) ListVolumes() ([]Volume, error) {
 			v := NewVolume(d, d.name, volType, contentType, volName, make(map[string]string), d.config)
 
 			if isBlock {
-				// Get correct content type from incus:content_type property.
-				if incusContentType != "-" {
-					v.contentType = ContentType(incusContentType)
+				// Get correct content type from hyperve:content_type property.
+				if hyperveContentType != "-" {
+					v.contentType = ContentType(hyperveContentType)
 				}
 
 				if v.contentType == ContentTypeBlock {

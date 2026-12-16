@@ -12,8 +12,8 @@ Configure network address sets </howto/network_address_sets>
 Configure network forwards </howto/network_forwards>
 Configure network integrations </howto/network_integrations>
 Configure network zones </howto/network_zones>
-Configure Incus as BGP server </howto/network_bgp>
-Display Incus IPAM information </howto/network_ipam>
+Configure HyperVE as BGP server </howto/network_bgp>
+Display HyperVE IPAM information </howto/network_ipam>
 /reference/network_bridge
 /reference/network_ovn
 /reference/network_external

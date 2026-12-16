@@ -76,7 +76,7 @@ func (d *linstor) Validate(config map[string]string) error {
 		// ---
 		//  type: string
 		//  scope: global
-		//  default: `incus`
+		//  default: `hyperve`
 		//  shortdesc: Name of the LINSTOR resource group that will be used for the storage pool
 		LinstorResourceGroupNameConfigKey: validate.IsAny,
 
@@ -103,7 +103,7 @@ func (d *linstor) Validate(config map[string]string) error {
 		// ---
 		//  type: string
 		//  scope: global
-		//  default: `incus-volume-`
+		//  default: `hyperve-volume-`
 		//  shortdesc: The prefix to use for the internal names of LINSTOR-managed volumes. Cannot be updated after the storage pool is created
 		LinstorVolumePrefixConfigKey: validate.IsShorterThan(24),
 
@@ -148,7 +148,7 @@ func (d *linstor) Validate(config map[string]string) error {
 		// ---
 		//  type: string
 		//  scope: global
-		//  default: `incus`
+		//  default: `hyperve`
 		//  shortdesc: LINSTOR storage pool name. Alias for `linstor.resource_group.name`. Use either either one or the other or make sure they have the same value.
 		"source": validate.IsAny,
 	}
@@ -273,7 +273,7 @@ func (d *linstor) Delete(op *operations.Operation) error {
 
 			d.logger.Debug("Deleted Linstor resource group")
 		} else {
-			d.logger.Debug("Linstor resource group is not owned by Incus, skipping delete")
+			d.logger.Debug("Linstor resource group is not owned by HyperVE, skipping delete")
 		}
 	}
 

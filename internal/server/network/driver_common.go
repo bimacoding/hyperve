@@ -14,7 +14,7 @@ import (
 	"strings"
 	"unicode"
 
-	incus "github.com/lxc/incus/v7/client"
+	hyperve "github.com/lxc/incus/v7/client"
 	internalInstance "github.com/lxc/incus/v7/internal/instance"
 	"github.com/lxc/incus/v7/internal/iprange"
 	"github.com/lxc/incus/v7/internal/server/bgp"
@@ -295,7 +295,7 @@ func (n *common) Config() map[string]string {
 	return n.config
 }
 
-// IsManaged returns whether the network is managed by Incus.
+// IsManaged returns whether the network is managed by HyperVE.
 func (n *common) IsManaged() bool {
 	return n.managed
 }
@@ -416,7 +416,7 @@ func (n *common) update(applyNetwork api.NetworkPut, targetNode string, clientTy
 			// Don't forward node specific keys (these will be merged in on recipient node).
 			sendNetwork.Config = db.StripNodeSpecificNetworkConfig(n.netType, applyNetwork.Config)
 
-			err = notifier(func(client incus.InstanceServer) error {
+			err = notifier(func(client hyperve.InstanceServer) error {
 				return client.UseProject(n.project).UpdateNetwork(n.name, sendNetwork, "")
 			})
 			if err != nil {

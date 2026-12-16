@@ -505,10 +505,10 @@ profile "{{ .name }}" flags=(attach_disconnected,mediate_deleted) {
   mount fstype=proc -> /usr/lib/*/lxc/**,
   mount fstype=sysfs -> /usr/lib/*/lxc/**,
 
-  # Allow nested Incus
-  mount none -> /var/lib/incus/shmounts/,
-  mount /var/lib/incus/shmounts/ -> /var/lib/incus/shmounts/,
-  mount options=bind /var/lib/incus/shmounts/** -> /var/lib/incus/**,
+  # Allow nested HyperVE
+  mount none -> /var/lib/hyperve/shmounts/,
+  mount /var/lib/hyperve/shmounts/ -> /var/lib/hyperve/shmounts/,
+  mount options=bind /var/lib/hyperve/shmounts/** -> /var/lib/hyperve/**,
 
   # FIXME: There doesn't seem to be a way to ask for:
   # mount options=(ro,nosuid,nodev,noexec,remount,bind),

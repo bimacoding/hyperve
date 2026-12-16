@@ -324,13 +324,13 @@ type NetworkStateOVN struct {
 	Chassis string `json:"chassis" yaml:"chassis"`
 
 	// OVN logical router name
-	// Example: incus-net1-lr
+	// Example: hyperve-net1-lr
 	//
 	// API extension: network_state_ovn_lr
 	LogicalRouter string `json:"logical_router" yaml:"logical_router"`
 
 	// OVN logical switch name
-	// Example: incus-net1-ls-int
+	// Example: hyperve-net1-ls-int
 	//
 	// API extension: network_state_ovn_ls
 	LogicalSwitch string `json:"logical_switch" yaml:"logical_switch"`

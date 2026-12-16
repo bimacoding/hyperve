@@ -3,21 +3,21 @@ test_console() {
 
     ensure_import_testimage
 
-    incus init testimage cons1
+    hyperve init testimage cons1
 
-    incus start cons1
+    hyperve start cons1
 
     # Make sure there's something in the console ringbuffer.
-    echo 'some content' | incus exec cons1 -- tee /dev/console
-    echo 'some more content' | incus exec cons1 -- tee /dev/console
+    echo 'some content' | hyperve exec cons1 -- tee /dev/console
+    echo 'some more content' | hyperve exec cons1 -- tee /dev/console
 
     # Retrieve the ringbuffer contents.
-    incus console cons1 --show-log | grep 'some content'
+    hyperve console cons1 --show-log | grep 'some content'
 
-    incus stop --force cons1
+    hyperve stop --force cons1
 
     # Retrieve on-disk representation of the console ringbuffer.
-    incus console cons1 --show-log | grep 'some more content'
+    hyperve console cons1 --show-log | grep 'some more content'
 
-    incus delete --force cons1
+    hyperve delete --force cons1
 }

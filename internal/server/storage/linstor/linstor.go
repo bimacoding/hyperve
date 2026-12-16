@@ -22,7 +22,7 @@ type Client struct {
 	Client *linstorClient.Client
 }
 
-// linstorLogger wraps the Incus logger to use it with golinstor.
+// linstorLogger wraps the HyperVE logger to use it with golinstor.
 type linstorLogger struct{}
 
 // wrapLogger wraps a logger for golinstor.

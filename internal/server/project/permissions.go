@@ -1150,7 +1150,7 @@ func checkRestrictions(project api.Project, instances []api.Instance, profiles [
 			if ((isContainerOrProfile && !allowContainerLowLevel) || (isVMOrProfile && !allowVMLowLevel)) && key == "raw.idmap" {
 				// If the low-level raw.idmap is used check whether the raw.idmap host IDs
 				// are allowed based on the project's allowed ID map Host UIDs and GIDs.
-				idmaps, err := idmap.NewSetFromIncusIDMap(value)
+				idmaps, err := idmap.NewSetFromHyperVEIDMap(value)
 				if err != nil {
 					return err
 				}

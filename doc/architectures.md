@@ -1,9 +1,9 @@
 (architectures)=
 # Architectures
 
-Incus can run on just about any architecture that is supported by the Linux kernel and by Go.
+HyperVE can run on just about any architecture that is supported by the Linux kernel and by Go.
 
-Some entities in Incus are tied to an architecture, for example, the instances, instance snapshots and images.
+Some entities in HyperVE are tied to an architecture, for example, the instances, instance snapshots and images.
 
 The following table lists all supported architectures including their unique identifier and the name used to refer to them.
 The architecture names are typically aligned with the Linux kernel architecture names.
@@ -27,15 +27,15 @@ The architecture names are typically aligned with the Linux kernel architecture 
 | 15   | `loongarch64` | 64bit Loongarch             |                     |
 
 ```{note}
-Incus cares only about the kernel architecture, not the particular userspace flavor as determined by the toolchain.
+HyperVE cares only about the kernel architecture, not the particular userspace flavor as determined by the toolchain.
 
-That means that Incus considers ARMv7 hard-float to be the same as ARMv7 soft-float and refers to both as `armv7l`.
+That means that HyperVE considers ARMv7 hard-float to be the same as ARMv7 soft-float and refers to both as `armv7l`.
 If useful to the user, the exact userspace ABI may be set as an image and container property, allowing easy query.
 ```
 
 ## Virtual-machine support
 
-Incus only supports running virtual-machines on the following host architectures:
+HyperVE only supports running virtual-machines on the following host architectures:
 
 - `x86_64`
 - `aarch64`

@@ -8,4 +8,4 @@ explanation/security
 explanation/bpf-tokens
 authentication
 authorization
-Expose Incus to the network <howto/server_expose>
+Expose HyperVE to the network <howto/server_expose>

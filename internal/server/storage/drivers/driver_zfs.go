@@ -136,7 +136,7 @@ func (d *zfs) Info() Info {
 }
 
 // ensureInitialDatasets creates missing initial datasets or configures existing ones with current policy.
-// With existing set, policy errors only warn and a pool without any Incus dataset is refused.
+// With existing set, policy errors only warn and a pool without any HyperVE dataset is refused.
 func (d *zfs) ensureInitialDatasets(existing bool) error {
 	// Build the list of datasets to query.
 	datasets := []string{d.config["zfs.pool_name"]}
@@ -172,9 +172,9 @@ func (d *zfs) ensureInitialDatasets(existing bool) error {
 		currentConfig[fields[0]][fields[1]] = fields[2]
 	}
 
-	// Refuse to populate an existing pool (or dataset) that was never used by Incus.
+	// Refuse to populate an existing pool (or dataset) that was never used by HyperVE.
 	if existing && !slices.ContainsFunc(datasets[1:], func(dataset string) bool { return currentConfig[dataset] != nil }) {
-		return fmt.Errorf("ZFS pool (or dataset) %q doesn't contain any Incus datasets", d.config["zfs.pool_name"])
+		return fmt.Errorf("ZFS pool (or dataset) %q doesn't contain any HyperVE datasets", d.config["zfs.pool_name"])
 	}
 
 	// Check that the root dataset is correctly configured.
@@ -333,8 +333,8 @@ func (d *zfs) Create() error {
 					return err
 				}
 
-				if d.state.OS.IncusOS != nil {
-					err := d.setDatasetProperties(d.config["zfs.pool_name"], "incusos:use=incus")
+				if d.state.OS.HyperVEOS != nil {
+					err := d.setDatasetProperties(d.config["zfs.pool_name"], "hyperveos:use=hyperve")
 					if err != nil {
 						return err
 					}
@@ -358,9 +358,9 @@ func (d *zfs) Create() error {
 			return fmt.Errorf(`Provided ZFS pool (or dataset) isn't empty, run "sudo zfs list -r %s" to see existing entries`, d.config["zfs.pool_name"])
 		}
 	} else if len(devices) == 1 && devices[0] == loopPath {
-		// Check for IncusOS.
-		if d.state.OS.IncusOS != nil {
-			return errors.New("Loop backed pools aren't supported on IncusOS")
+		// Check for HyperVEOS.
+		if d.state.OS.HyperVEOS != nil {
+			return errors.New("Loop backed pools aren't supported on HyperVEOS")
 		}
 
 		// Validate pool_name.
@@ -678,7 +678,7 @@ func (d *zfs) importPool() (bool, error) {
 
 	// We need to explicitly import the keys here so containers can start. This
 	// is always needed because even if the admin has set up auto-import of
-	// keys on the system, because incus manually imports and exports the pools
+	// keys on the system, because hyperve manually imports and exports the pools
 	// the keys can get unloaded.
 	//
 	// We could do "zpool import -l" to request the keys during import, but by

@@ -1,9 +1,9 @@
 (move-instances)=
-# How to move existing Incus instances between servers
+# How to move existing HyperVE instances between servers
 
-To move an instance from one Incus server to another, use the [`incus move`](incus_move.md) command:
+To move an instance from one HyperVE server to another, use the [`hyperve move`](hyperve_move.md) command:
 
-    incus move [<source_remote>:]<source_instance_name> <target_remote>:[<target_instance_name>]
+    hyperve move [<source_remote>:]<source_instance_name> <target_remote>:[<target_instance_name>]
 
 ```{note}
 When moving a container, you must stop it first.
@@ -12,9 +12,9 @@ See {ref}`live-migration-containers` for more information.
 When moving a virtual machine, you must either enable {ref}`live-migration-vms` or stop it first.
 ```
 
-Alternatively, you can use the [`incus copy`](incus_copy.md) command if you want to duplicate the instance:
+Alternatively, you can use the [`hyperve copy`](hyperve_copy.md) command if you want to duplicate the instance:
 
-    incus copy [<source_remote>:]<source_instance_name> <target_remote>:[<target_instance_name>]
+    hyperve copy [<source_remote>:]<source_instance_name> <target_remote>:[<target_instance_name>]
 
 In both cases, you don't need to specify the source remote if it is your default remote, and you can leave out the target instance name if you want to use the same instance name.
 If you want to move the instance to a specific cluster member, specify it with the `--target` flag.
@@ -36,7 +36,7 @@ You can add the `--mode` flag to choose a transfer mode, depending on your netwo
 
 In a restricted project, `pull` and `push` mode are only allowed if the server they connect to is listed in {config:option}`project-restricted:restricted.migrations.servers`.
 
-If you need to adapt the configuration for the instance to run on the target server, you can either specify the new configuration directly (using `--config`, `--device`, `--storage` or `--target-project`) or through profiles (using `--no-profiles` or `--profile`). See [`incus move --help`](incus_move.md) for all available flags.
+If you need to adapt the configuration for the instance to run on the target server, you can either specify the new configuration directly (using `--config`, `--device`, `--storage` or `--target-project`) or through profiles (using `--no-profiles` or `--profile`). See [`hyperve move --help`](hyperve_move.md) for all available flags.
 
 (live-migration)=
 ## Live migration
@@ -75,7 +75,7 @@ In most real-world scenarios, you should stop the container, move it over and th
 If you want to use live migration for containers, you must first make sure that CRIU is installed on both systems.
 
 To optimize the memory transfer for a container, set the {config:option}`instance-migration:migration.incremental.memory` property to `true` to make use of the pre-copy features in CRIU.
-With this configuration, Incus instructs CRIU to perform a series of memory dumps for the container.
-After each dump, Incus sends the memory dump to the specified remote.
+With this configuration, HyperVE instructs CRIU to perform a series of memory dumps for the container.
+After each dump, HyperVE sends the memory dump to the specified remote.
 In an ideal scenario, each memory dump will decrease the delta to the previous memory dump, thereby increasing the percentage of memory that is already synced.
-When the percentage of synced memory is equal to or greater than the threshold specified via {config:option}`instance-migration:migration.incremental.memory.goal`, or the maximum number of allowed iterations specified via {config:option}`instance-migration:migration.incremental.memory.iterations` is reached, Incus instructs CRIU to perform a final memory dump and transfers it.
+When the percentage of synced memory is equal to or greater than the threshold specified via {config:option}`instance-migration:migration.incremental.memory.goal`, or the maximum number of allowed iterations specified via {config:option}`instance-migration:migration.incremental.memory.iterations` is reached, HyperVE instructs CRIU to perform a final memory dump and transfers it.

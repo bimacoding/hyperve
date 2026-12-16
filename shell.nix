@@ -20,6 +20,6 @@ pkgs.mkShell {
     ]))
   ];
   inputsFrom = [
-    pkgs.incus
+    pkgs.hyperve
   ];
 }
