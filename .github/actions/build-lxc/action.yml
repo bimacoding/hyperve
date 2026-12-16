@@ -15,7 +15,7 @@ runs:
       run: |
         set -eux
 
-        git clone --depth=1 https://github.com/lxc/lxc ~/lxc
+        git clone --depth=1 https://github.com/bimacoding/lxc ~/lxc
         cd ~/lxc
         meson setup build \
           --prefix=/usr \
@@ -45,7 +45,7 @@ runs:
           libfuse3-dev \
           systemd-dev
 
-        git clone --depth=1 https://github.com/lxc/lxcfs ~/lxcfs
+        git clone --depth=1 https://github.com/bimacoding/lxcfs ~/lxcfs
         cd ~/lxcfs
         meson setup build --prefix=/usr -Ddocs=false -Dtests=false
         meson compile -C build

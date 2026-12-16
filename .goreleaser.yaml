@@ -71,10 +71,10 @@ before:
     - go mod download
     - go mod vendor
     - sh -c "git show-ref HEAD | cut -d' ' -f1 > .gitref"
-    - git clone --depth=1 https://github.com/cowsql/cowsql vendor/cowsql
+    - git clone --depth=1 https://github.com/bimacoding/cowsql vendor/cowsql
     - sh -c "cd vendor/cowsql && git show-ref HEAD | cut -d' ' -f1 > .gitref"
     - rm -Rf vendor/cowsql/.git
-    - git clone --depth=1 https://github.com/cowsql/raft vendor/raft
+    - git clone --depth=1 https://github.com/bimacoding/raft vendor/raft
     - sh -c "cd vendor/raft && git show-ref HEAD | cut -d' ' -f1 > .gitref"
     - rm -Rf vendor/raft/.git
     - go run ./cmd/generate-catalogs po po/catalogs

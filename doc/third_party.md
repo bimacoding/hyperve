@@ -8,7 +8,7 @@ For Incus, this means the ability to create projects, profiles, networks, storag
 In most cases, one will then use Ansible to deploy the workloads
 themselves once the instances and everything else they need as been put in place.
 
-The integration with Incus is done through a [dedicated provider](https://github.com/lxc/terraform-provider-incus).
+The integration with Incus is done through a [dedicated provider](https://github.com/bimacoding/terraform-provider-incus).
 
 ## Ansible
 [Ansible](https://www.ansible.com) is an infrastructure as code tool with particular focus on software provisioning and configuration management.
@@ -24,7 +24,7 @@ That allows for easily deploying software inside of Incus instances without need
 A [plugin](https://developer.hashicorp.com/packer/integrations/bketelsen/incus) exists that allows Packer to generate Incus images directly.
 
 ## Distrobuilder
-[Distrobuilder](https://github.com/lxc/distrobuilder) is an image building tool most known for producing the official LXC and Incus images.
+[Distrobuilder](https://github.com/bimacoding/distrobuilder) is an image building tool most known for producing the official LXC and Incus images.
 It consumes YAML definitions for its images and generates LXC container images as well as Incus container and VM images.
 
 The focus of Distrobuilder is in producing clean images from scratch, as opposed to repacking existing images.

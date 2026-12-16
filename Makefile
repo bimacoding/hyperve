@@ -116,7 +116,7 @@ endif
 # doc: Build Incus dependencies
 deps:
 	@if [ ! -e "$(RAFT_PATH)" ]; then \
-		git clone --depth=1 "https://github.com/cowsql/raft" "$(RAFT_PATH)"; \
+		git clone --depth=1 "https://github.com/bimacoding/raft" "$(RAFT_PATH)"; \
 	elif [ -e "$(RAFT_PATH)/.git" ]; then \
 		cd "$(RAFT_PATH)"; git pull; \
 	fi
@@ -128,7 +128,7 @@ deps:
 
 	# cowsql
 	@if [ ! -e "$(COWSQL_PATH)" ]; then \
-		git clone --depth=1 "https://github.com/cowsql/cowsql" "$(COWSQL_PATH)"; \
+		git clone --depth=1 "https://github.com/bimacoding/cowsql" "$(COWSQL_PATH)"; \
 	elif [ -e "$(COWSQL_PATH)/.git" ]; then \
 		cd "$(COWSQL_PATH)"; git pull; \
 	fi
